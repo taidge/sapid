@@ -29,6 +29,9 @@ without a rich-document round trip. View changes never rewrite their value.
 application-owned uploads. `max_bytes`, `readonly` and `enabled` guard edits
 before callbacks. Formatting uses actual host selections and pauses during IME.
 Use `label("Live preview", translated)` and English action names for localization.
+Labels accept static strings, Cages or Bonds; language changes retain the source
+input, selection and mode. Unstyled appearance also applies to the insertion
+menu and URL dialog controls.
 `toolbar_extra` accepts application-owned actions; `render_preview` replaces the
 default preview for authenticated resource policies. Custom renderers own URL
 and sanitization decisions. The default preview does not load remote images.
