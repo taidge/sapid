@@ -27,7 +27,7 @@ pub struct MarkdownEditor {
     changed: Option<Box<dyn FnMut(String)>>,
     mode_changed: Option<Box<dyn FnMut(MarkdownMode)>>,
     controller: Option<Cage<Option<MarkdownController>>>,
-    labels: BTreeMap<String, String>,
+    labels: BTreeMap<String, Vary<String>>,
     preview: Option<Preview>,
     extra: Option<Children>,
 }
@@ -90,7 +90,7 @@ impl MarkdownEditor {
         self
     }
     /// Override an accessible label, keyed by the English default shown in docs.
-    pub fn label(mut self, key: impl Into<String>, value: impl Into<String>) -> Self {
+    pub fn label(mut self, key: impl Into<String>, value: impl Into<Vary<String>>) -> Self {
         self.labels.insert(key.into(), value.into());
         self
     }
@@ -135,7 +135,12 @@ impl Widget for MarkdownEditor {
                     .is_some_and(|editor| !editor.composing().get())
         });
         let labels = self.labels.clone();
-        let label = |key: &str| labels.get(key).cloned().unwrap_or_else(|| key.into());
+        let label = |key: &str| {
+            labels
+                .get(key)
+                .cloned()
+                .unwrap_or_else(|| key.to_owned().into())
+        };
         let theme = self.common.theme.clone();
         let unstyled = self.common.unstyled;
         let mut toolbar = crate::button_group()
@@ -267,9 +272,9 @@ impl Widget for MarkdownEditor {
             let image = label("Insert image");
             move || {
                 if insert_kind.get() == Some(true) {
-                    image.clone()
+                    image.get()
                 } else {
-                    link.clone()
+                    link.get()
                 }
             }
         });
@@ -286,7 +291,7 @@ impl Widget for MarkdownEditor {
             if current.get() == insert_base.get() {
                 String::new()
             } else {
-                changed_message.clone()
+                changed_message.get()
             }
         });
         let weak = scope.downgrade();
@@ -294,9 +299,14 @@ impl Widget for MarkdownEditor {
         let url_label = label("URL");
         let cancel_label = label("Cancel");
         let apply_label = label("Insert");
-        crate::dialog(format!("{id}-url"))
+        if unstyled {
+            insert = insert.unstyled();
+        }
+        let mut dialog = crate::dialog(format!("{id}-url"))
             .theme(theme.clone())
+            .class("sapid-markdown-url-dialog")
             .title(dialog_title)
+            .close_label(label("Close"))
             .show_trigger(false)
             .open(scope.bond(move || insert_kind.get().is_some()))
             .on_open_change(move |open| {
@@ -306,45 +316,55 @@ impl Widget for MarkdownEditor {
             })
             .content(move || {
                 let weak = weak.clone();
+                let mut field = crate::text_field()
+                    .theme(dialog_theme.clone())
+                    .name(url_label.clone())
+                    .placeholder("https://example.com")
+                    .value(destination)
+                    .on_value_change(move |next| destination.revise(|value| *value = next));
+                let mut cancel = crate::button()
+                    .theme(dialog_theme.clone())
+                    .variant(crate::ButtonVariant::Subtle)
+                    .label(cancel_label.clone())
+                    .on_press(move || insert_kind.revise(|value| *value = None));
+                let mut apply = crate::button()
+                    .theme(dialog_theme.clone())
+                    .label(apply_label.clone())
+                    .enabled(valid)
+                    .on_press(move || {
+                        if !valid.get_untracked() {
+                            return;
+                        }
+                        let image = insert_kind.get_untracked() == Some(true);
+                        insert_kind.revise(|value| *value = None);
+                        let command = if image {
+                            Command::Image {
+                                destination: destination.get_untracked(),
+                            }
+                        } else {
+                            Command::Link {
+                                destination: destination.get_untracked(),
+                            }
+                        };
+                        run(&weak, controller, command);
+                    });
+                if unstyled {
+                    field = field.unstyled();
+                    cancel = cancel.unstyled();
+                    apply = apply.unstyled();
+                }
                 crate::stack().theme(dialog_theme.clone()).gap(12.).fill((
-                    crate::text_field()
-                        .theme(dialog_theme.clone())
-                        .name(url_label.clone())
-                        .placeholder("https://example.com")
-                        .value(destination)
-                        .on_value_change(move |next| destination.revise(|value| *value = next)),
+                    field,
                     glory::ui::text().content(message),
-                    crate::group().theme(dialog_theme.clone()).fill((
-                        crate::button()
-                            .theme(dialog_theme.clone())
-                            .variant(crate::ButtonVariant::Subtle)
-                            .label(cancel_label.clone())
-                            .on_press(move || insert_kind.revise(|value| *value = None)),
-                        crate::button()
-                            .theme(dialog_theme.clone())
-                            .label(apply_label.clone())
-                            .enabled(valid)
-                            .on_press(move || {
-                                if !valid.get_untracked() {
-                                    return;
-                                }
-                                let image = insert_kind.get_untracked() == Some(true);
-                                insert_kind.revise(|value| *value = None);
-                                let command = if image {
-                                    Command::Image {
-                                        destination: destination.get_untracked(),
-                                    }
-                                } else {
-                                    Command::Link {
-                                        destination: destination.get_untracked(),
-                                    }
-                                };
-                                run(&weak, controller, command);
-                            }),
-                    )),
+                    crate::group()
+                        .theme(dialog_theme.clone())
+                        .fill((cancel, apply)),
                 ))
-            })
-            .show_in(scope)?;
+            });
+        if unstyled {
+            dialog = dialog.unstyled();
+        }
+        dialog.show_in(scope)?;
         let modes = [
             ("Source", MarkdownMode::Source),
             ("Live preview", MarkdownMode::Live),

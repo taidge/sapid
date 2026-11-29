@@ -92,3 +92,42 @@ fn controlled_edits_are_proposals_and_uncontrolled_edits_are_accepted() {
         assert_eq!(proposals.get(), vec!["changed".to_owned()]);
     }
 }
+
+#[test]
+fn reactive_labels_keep_the_input_and_unstyled_reaches_the_insert_trigger() {
+    let app = App::memory();
+    let label = app.scope().cage("Source".to_owned());
+    let value = app.scope().cage("# Draft\n\n中文😀".to_owned());
+    app.mount(
+        markdown_editor()
+            .unstyled()
+            .value(value)
+            .label("Source", label),
+    )
+    .unwrap();
+    let source = find_input(&app);
+    label.revise(|label| *label = "源码".into());
+    app.flush().unwrap();
+    assert_eq!(find_input(&app), source);
+    assert_eq!(value.get(), "# Draft\n\n中文😀");
+    let tree = app.tree();
+    let mut pending = tree.roots().to_vec();
+    let mut translated = false;
+    let mut insert_unstyled = false;
+    while let Some(id) = pending.pop() {
+        let node = tree.node(id).unwrap();
+        if let Props::Button(button) = node.descriptor.view().props {
+            translated |= button.label == "源码";
+            if button.label == "Insert" {
+                insert_unstyled = node
+                    .descriptor
+                    .view()
+                    .classes
+                    .iter()
+                    .any(|class| class == "sapid-unstyled");
+            }
+        }
+        pending.extend(node.children.iter().copied());
+    }
+    assert!(translated && insert_unstyled);
+}
