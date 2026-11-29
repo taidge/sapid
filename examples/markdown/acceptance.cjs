@@ -1,4 +1,7 @@
-const { chromium, expect } = require(process.env.PLAYWRIGHT_MODULE || '@playwright/test');
+const moduleName = process.env.PLAYWRIGHT_MODULE || 'playwright/test';
+const playwright = require(moduleName);
+const { chromium } = playwright;
+const { expect } = playwright.expect ? playwright : require(`${moduleName}/test`);
 const path = require('node:path');
 const fs = require('node:fs/promises');
 
