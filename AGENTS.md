@@ -12,8 +12,8 @@
 
 - Use Rust builders or the optional Glory DSL implementing the same `Widget`; keep `Cage`,
   `Bond`, and `Vary`. Host selection belongs to the application.
-- The library uses Glory from crates.io. The development examples and the
-  upstream MSRV check exercise the sibling `../glory` checkout.
+- The library pins Glory's GitHub revision for Markdown support. The development
+  examples patch that Git source to the sibling `../glory` checkout.
   Preserve unrelated changes there. Keep browser/SSR/native types outside
   widget state and use existing semantic controls rather than HTML wrappers.
 - Controlled sources are read-only inputs. Callbacks propose changes; local

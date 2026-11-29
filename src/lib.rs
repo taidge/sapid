@@ -826,12 +826,16 @@ pub use lightbox::{
 };
 
 #[cfg(feature = "editor")]
+mod markdown_editor;
+#[cfg(feature = "editor")]
 mod rich_editor;
 #[cfg(feature = "editor")]
 pub use glory::render::{
     RichBlock, RichBlockKind, RichDocument, RichFormat, RichMarks, RichPoint, RichRun,
     RichSelection,
 };
+#[cfg(feature = "editor")]
+pub use markdown_editor::{MarkdownEditor, MarkdownMode, markdown_editor};
 #[cfg(feature = "editor")]
 pub use rich_editor::{
     EditorController, EditorHistory, EditorToolbarAction, MAX_EDITOR_HISTORY,

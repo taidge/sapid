@@ -40,7 +40,7 @@ if __name__ == "__main__":
     options = parser.parse_args()
     result = prepare_library_lock(options.manifest_path, toolchain=options.toolchain)
     if Path(options.manifest_path).resolve() == Path(__file__).resolve().parents[1] / "Cargo.toml":
-        for relative in ("examples/native/Cargo.toml", "examples/web/Cargo.toml"):
+        for relative in ("examples/native/Cargo.toml", "examples/web/Cargo.toml", "examples/markdown/Cargo.toml"):
             manifest = Path(__file__).resolve().parents[1] / relative
             if manifest.is_file():
                 prepare_library_lock(manifest, toolchain=options.toolchain)

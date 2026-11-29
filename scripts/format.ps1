@@ -6,6 +6,7 @@ foreach ($target in @(
     @{ Manifest = 'Cargo.toml'; Package = 'sapid' },
     @{ Manifest = 'examples/web/Cargo.toml'; Package = 'sapid-web-example' },
     @{ Manifest = 'examples/native/Cargo.toml'; Package = 'sapid-native-acceptance' },
+    @{ Manifest = 'examples/markdown/Cargo.toml'; Package = 'sapid-markdown-example' },
     @{ Manifest = 'benchmarks/wasm-size/Cargo.toml'; Package = 'sapid-wasm-size' }
 )) {
     $manifest = $target.Manifest

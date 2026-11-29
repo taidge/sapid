@@ -40,7 +40,7 @@ lto = true
 codegen-units = 1
 
 # Exercise the sibling Glory source with a single set of public widget types.
-[patch.crates-io]
+[patch."https://github.com/glory-rs/glory"]
 glory = { path = "../../../glory/crates/glory" }
 
 [[bin]]

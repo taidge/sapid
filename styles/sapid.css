@@ -1,4 +1,32 @@
 /* Opt-in interaction styles. Rust Theme owns the same semantic tokens. */
+.sapid-markdown-editor{min-width:0;overflow:hidden}
+.sapid-markdown-toolbar{align-items:center;border-bottom:1px solid var(--sp-border,#d6d9df)}
+.sapid-markdown-formatting{display:flex;gap:2px;flex-wrap:wrap}
+.sapid-markdown-formatting button{min-width:32px;min-height:32px;padding:4px 8px}
+.sapid-markdown-action-bold{font-weight:700}
+.sapid-markdown-action-italic{font-style:italic}
+.sapid-markdown-action-strikethrough{text-decoration:line-through}
+.sapid-markdown-modes{margin-inline-start:auto;align-items:center}
+.sapid-markdown-mode{font-size:12px}
+.sapid-markdown-mode[aria-pressed=true]{background:var(--sp-accent-soft);color:var(--sp-accent-text)}
+.sapid-markdown-body{min-width:0;align-items:stretch}
+.sapid-markdown-body-live>.sapid-markdown-source-pane,.sapid-markdown-body-live>.sapid-markdown-preview-pane{flex-basis:50%;width:50%;box-sizing:border-box}
+.sapid-markdown-body-live>.sapid-markdown-preview-pane{border-inline-start:1px solid var(--sp-border,#d6d9df)}
+.sapid-markdown-source{box-sizing:border-box;display:block;resize:vertical;line-height:1.65;font:inherit;font-family:ui-monospace,monospace;outline-offset:-2px}
+.sapid-markdown-preview-pane{overflow-wrap:anywhere;overflow-x:auto;line-height:1.65}
+.glory-markdown-document>:first-child{margin-top:0}
+.glory-markdown-document>:last-child{margin-bottom:0}
+.glory-markdown-h1{font-size:1.7em;font-weight:700;line-height:1.3;margin-block:0 0.75em}
+.glory-markdown-h2{font-size:1.4em;font-weight:650;line-height:1.35;margin-block:1em 0.65em}
+.glory-markdown-h3,.glory-markdown-h4,.glory-markdown-h5,.glory-markdown-h6{font-size:1.15em;font-weight:650;line-height:1.4;margin-block:1em 0.5em}
+.glory-markdown-code,.glory-markdown-pre,.glory-markdown-literal{font-family:ui-monospace,monospace;font-size:.9em}
+.glory-markdown-p{margin-block:0 1em;white-space:pre-wrap}
+.glory-markdown-pre,.glory-markdown-literal{display:block;white-space:pre-wrap;padding:12px;border-radius:6px;background:var(--sp-disabled,#f3f4f6)}
+.glory-markdown-table{border-collapse:collapse;width:100%}
+.glory-markdown-th,.glory-markdown-td{padding:6px 10px;border:1px solid var(--sp-border,#d6d9df);text-align:start}
+.glory-markdown-blockquote{margin-inline:0;padding-inline-start:12px;border-inline-start:3px solid var(--sp-border,#d6d9df)}
+.glory-markdown-li:has(>.glory-markdown-checked),.glory-markdown-li:has(>.glory-markdown-unchecked){list-style:none}
+@media(max-width:640px){.sapid-markdown-body-live{flex-direction:column!important}.sapid-markdown-body-live>.sapid-markdown-source-pane,.sapid-markdown-body-live>.sapid-markdown-preview-pane{width:100%;flex-basis:auto}.sapid-markdown-body-live>.sapid-markdown-preview-pane{border-inline-start:0;border-top:1px solid var(--sp-border,#d6d9df)}}
 .sapid-alert{text-align:start}
 .sapid-progress-striped::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(45deg,rgba(255,255,255,.23) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.23) 50%,rgba(255,255,255,.23) 75%,transparent 75%);background-size:16px 16px}
 .sapid-indicator-marker{box-sizing:border-box}

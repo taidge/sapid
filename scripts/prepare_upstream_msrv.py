@@ -31,8 +31,12 @@ def prepare(project_root):
     requirements = {}
     for section in ("dependencies", "dev-dependencies"):
         dependency = product[section]["glory"]
-        if dependency.get("git") or dependency.get("registry"):
+        if dependency.get("registry"):
             raise ValueError("Expected a crates.io or sibling Glory dependency")
+        if dependency.get("git") and (dependency["git"].removesuffix('.git').rstrip('/') != 'https://github.com/glory-rs/glory'
+                or not re.fullmatch('[0-9a-f]{40}', dependency.get('rev', ''))
+                or dependency.get('branch') or dependency.get('tag')):
+            raise ValueError("Expected an immutable official Glory Git dependency")
         if "path" in dependency and (root / dependency["path"]).resolve() != crate.resolve():
             raise ValueError("Glory must refer to the checked-out sibling facade")
         requirements[section] = dependency["version"]
@@ -44,7 +48,8 @@ def prepare(project_root):
         source = f'version = "={version}"'
         if "path" not in tomllib.loads(match[0])["glory"]:
             source += ', path = "../glory/crates/glory"'
-        line, changed = re.subn(r'\bversion\s*=\s*"[^"]+"', source, match[0])
+        line = re.sub(r',\s*(?:git|rev)\s*=\s*"[^"]+"', '', match[0])
+        line, changed = re.subn(r'\bversion\s*=\s*"[^"]+"', source, line)
         if changed != 1:
             raise ValueError("Expected an explicit Glory version in each inline dependency")
         count += 1
