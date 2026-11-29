@@ -1,5 +1,9 @@
 # Markdown editor example
 
+The widgets CI runs `scripts/check-markdown.ps1` with the pinned browser tools.
+The same script builds and serves this fixture and runs all browser checks locally;
+pass `-Playwright` when the module is outside Node's default module search path.
+
 Build with `cargo build --manifest-path examples/markdown/Cargo.toml --target
 wasm32-unknown-unknown`, run wasm-bindgen with `--target web` on the resulting
 library, then copy `index.html` and `styles/sapid.css` beside its generated files.

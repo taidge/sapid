@@ -179,6 +179,8 @@ jobs:
         run: ./scripts/check.ps1 -Web -Native -Bindgen $env:SAPID_BINDGEN
       - name: Mixed DSL hydration and native acceptance
         run: ./scripts/check-dsl.ps1 -Browser -Native -Bindgen $env:SAPID_BINDGEN
+      - name: Markdown source browser acceptance
+        run: ./scripts/check-markdown.ps1 -BuildRoot "$env:SAPID_BUILD_ROOT/markdown" -Bindgen $env:SAPID_BINDGEN -Playwright $env:SAPID_PLAYWRIGHT
       - name: Check out the independently versioned browser harness
         if: inputs.acceptance_ref != ''
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
