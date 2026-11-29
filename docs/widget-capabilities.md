@@ -3814,7 +3814,7 @@ Documentation:
 
 ### Evidence P10-08
 
-真实有限富文档/UTF16选区/marks/段落与heading、应用受控拒绝、独立32项2MiB历史、Web composition/source仲裁/真实plain clipboard；补齐 controlled、placeholder、subtle、无工具栏/只读/禁用的公开示例。FORMAT13共享mapper/SSRstream/oracle，Web43原9+classic11+extra3全过；Native编辑与相关AX明确typed拒绝，不用Textarea冒充；任意Tiptap插件/HTML、表格、任务、媒体与源码模式保留为协议边界。 补有限可配置toolbar_actions、H1–H6与接受选区pressed状态，紧凑可换行按钮与真实undo/redo可用性；文章主例和4段独立编译文档/源码。保留有限文档、纯文本粘贴及原生拒绝边界。
+真实有限富文档/UTF16选区/marks/段落与heading、应用受控拒绝、独立32项2MiB历史、Web composition/source仲裁/真实plain clipboard；补齐 controlled、placeholder、subtle、无工具栏/只读/禁用的公开示例。FORMAT13共享mapper/SSRstream/oracle，Web43原9+classic11+extra3全过；Native编辑与相关AX明确typed拒绝，不用Textarea冒充；任意Tiptap插件/HTML、表格、任务、媒体与源码模式保留为协议边界。 补有限可配置toolbar_actions、H1–H6与接受选区pressed状态，紧凑可换行按钮与真实undo/redo可用性；文章主例和4段独立编译文档/源码。保留有限文档、纯文本粘贴及原生拒绝边界。 新增独立 MarkdownEditor：源码为唯一内容值，复用 Glory 可选解析、UTF16 选区命令、受控历史和安全语义预览；紧凑工具栏、插入菜单、链接/图片 URL 对话框、源码/实时预览/预览切换保持输入节点。浏览器11项验证真实选区、快速续写、剪贴板、组合协议和390px布局；另有受控/模式身份组件测试。保留源码编辑边界，不宣称行内所见即所得或真实OS输入法验收。
 
 Implementation:
 
@@ -3825,6 +3825,9 @@ Implementation:
 - `../glory/crates/render/src/rich_document.rs`
 - `examples/web/src/dedicated_demos/rich_text_editor.rs`
 - `examples/web/src/showcase_editor_docs/`
+- `src/markdown_editor.rs`
+- `docs/markdown-editor.md`
+- `examples/markdown/src/lib.rs`
 
 Tests:
 
@@ -3846,6 +3849,12 @@ Tests:
 - `D:/BuildCache/sapid/remediation/geometry-remediation.json (48 passed, Chromium 156.0.8078.4, four themes / two widths)`
 - `D:/BuildCache/sapid/remediation-geometry-unit-final.log (65 passed)`
 - `D:/BuildCache/sapid/remediation-geometry-native-final.log (14 passed; RichEditor native editing remains unsupported)`
+- `tests/markdown_editor.rs`
+- `examples/markdown/acceptance.cjs`
+
+Documentation:
+
+- `docs/markdown-editor.md: source preservation, modes, URL policy and host boundaries`
 
 ### Evidence P12-01
 
