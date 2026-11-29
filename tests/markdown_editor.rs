@@ -1,0 +1,94 @@
+#![cfg(feature = "editor")]
+use glory::render::{Event, Props};
+use glory::ui::App;
+use sapid::{MarkdownMode, markdown_editor};
+
+fn find_input(app: &App) -> glory::render::NodeId {
+    let tree = app.tree();
+    let mut pending = tree.roots().to_vec();
+    while let Some(id) = pending.pop() {
+        let node = tree.node(id).unwrap();
+        if matches!(node.descriptor.view().props, Props::Input(_)) {
+            return id;
+        }
+        pending.extend(node.children.iter().copied());
+    }
+    panic!("missing source input");
+}
+
+#[test]
+fn modes_keep_the_source_node_and_exact_markdown_value() {
+    let app = App::memory();
+    let scope = app.scope();
+    let original = "# Hello  \n\n- [ ] Task\n\n:::custom\nuntouched\n:::\n";
+    let value = scope.cage(original.to_owned());
+    let mode = scope.cage(MarkdownMode::Source);
+    let controller = scope.cage(None);
+    app.mount(
+        markdown_editor()
+            .value(value)
+            .mode(mode)
+            .controller_ref(controller),
+    )
+    .unwrap();
+    let node = find_input(&app);
+    for next in [
+        MarkdownMode::Preview,
+        MarkdownMode::Live,
+        MarkdownMode::Source,
+    ] {
+        mode.revise(|mode| *mode = next);
+        app.flush().unwrap();
+        assert_eq!(find_input(&app), node);
+        assert_eq!(value.get(), original);
+    }
+    let tree = app.tree();
+    let Props::Input(input) = tree.node(node).unwrap().descriptor.view().props else {
+        panic!()
+    };
+    assert_eq!(input.value, original);
+    drop(tree);
+    app.clear().unwrap();
+    assert!(controller.get().is_none());
+}
+
+#[test]
+fn controlled_edits_are_proposals_and_uncontrolled_edits_are_accepted() {
+    for controlled in [false, true] {
+        let app = App::memory();
+        let value = app.scope().cage("initial".to_owned());
+        let proposals = app.scope().cage(Vec::new());
+        let editor = markdown_editor()
+            .default_value("initial")
+            .on_value_change(move |next| proposals.revise(|values| values.push(next)));
+        app.mount(if controlled {
+            editor.value(value)
+        } else {
+            editor
+        })
+        .unwrap();
+        let node = find_input(&app);
+        let revision = {
+            let tree = app.tree();
+            let Props::Input(input) = tree.node(node).unwrap().descriptor.view().props else {
+                panic!()
+            };
+            input.revision
+        };
+        app.dispatch(
+            node,
+            Event::ValueChanged {
+                value: "changed".into(),
+                composing: false,
+                revision,
+            },
+        )
+        .unwrap();
+        let tree = app.tree();
+        let Props::Input(input) = tree.node(node).unwrap().descriptor.view().props else {
+            panic!()
+        };
+        assert_eq!(input.value, if controlled { "initial" } else { "changed" });
+        assert_eq!(proposals.get(), vec!["changed".to_owned()]);
+    }
+}

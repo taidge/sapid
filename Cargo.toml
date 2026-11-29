@@ -15,18 +15,18 @@ accent-matching = ["dep:unicode-normalization"]
 code = []
 files = []
 phone = ["dep:phonenumber"]
-editor = []
+editor = ["glory/markdown"]
 json = ["dep:serde_json"]
 dates = []
 
 [dependencies]
 unicode-normalization = { version = "=0.1.26", optional = true, default-features = false }
 phonenumber = { version = "=0.3.10", optional = true }
-glory = { version = "0.9.1", default-features = false }
+glory = { version = "0.9.1", git = "https://github.com/glory-rs/glory", rev = "95dcc7c8819af66b726d9bf7e809e4aec457153f", default-features = false }
 serde_json = { version = "=1.0.154", features = ["raw_value"], optional = true }
 
 [dev-dependencies]
-glory = { version = "0.9.1", default-features = false, features = ["ssr", "dsl"] }
+glory = { version = "0.9.1", git = "https://github.com/glory-rs/glory", rev = "95dcc7c8819af66b726d9bf7e809e4aec457153f", default-features = false, features = ["ssr", "dsl"] }
 
 [lints.rust]
 unsafe_code = "forbid"

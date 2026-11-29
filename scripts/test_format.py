@@ -25,6 +25,7 @@ class WorkspaceFormattingTests(unittest.TestCase):
             shutil.copyfile(ROOT / "rustfmt.toml", root / "rustfmt.toml")
             for relative, name in [(".", "sapid"), ("examples/web", "sapid-web-example"),
                                    ("examples/native", "sapid-native-acceptance"),
+                                   ("examples/markdown", "sapid-markdown-example"),
                                    ("benchmarks/wasm-size", "sapid-wasm-size"), ("../sibling", "sibling")]:
                 package = root / relative
                 (package / "src").mkdir(parents=True)

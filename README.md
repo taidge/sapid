@@ -20,6 +20,10 @@ Sapid adds ready-to-use controls, layouts, navigation, themes and specialized
 widgets to [Glory](https://glory.taidge.org/). Compose them with Rust builders or
 Glory's optional `view!` syntax, while your application chooses its rendering host.
 
+[`markdown_editor()`](docs/markdown-editor.md) provides source-preserving Markdown
+editing, a compact toolbar and live previews with the optional `editor` feature.
+Try the focused [Markdown example](examples/markdown/README.md).
+
 - **One widget model.** Sapid and Glory use the same `Widget` contract and
   `Cage` / `Bond` / `Vary` reactive state.
 - **Explicit state ownership.** Controlled inputs propose changes through typed

@@ -39,6 +39,19 @@ class UpstreamMsrvTests(unittest.TestCase):
         return subprocess.run(["cargo", "+1.95.0", *arguments], cwd=self.product,
                               text=True, capture_output=True, timeout=120)
 
+    def test_official_pinned_git_source_is_retargeted_without_mixing_git_and_path(self):
+        source = self.manifest.read_text(encoding='utf-8')
+        source = source.replace('path = "../glory/crates/glory"', 'git = "https://github.com/glory-rs/glory", rev = "' + 'a'*40 + '"')
+        self.manifest.write_text(source, encoding='utf-8')
+        prepare(self.product)
+        manifest = tomllib.loads(self.manifest.read_text(encoding='utf-8'))
+        for section in ('dependencies', 'dev-dependencies'):
+            self.assertEqual(manifest[section]['glory']['path'], '../glory/crates/glory')
+            self.assertNotIn('git', manifest[section]['glory'])
+            self.assertNotIn('rev', manifest[section]['glory'])
+        checked = self.cargo('check', '--offline', '--all-targets')
+        self.assertEqual(checked.returncode, 0, checked.stderr)
+
     def test_fresh_cargo_fails_on_drift_then_checks_both_feature_sets_against_upstream(self):
         before = self.cargo("check", "--offline", "--all-targets")
         self.assertNotEqual(before.returncode, 0)
