@@ -193,7 +193,7 @@ AreaChart、BarChart、LineChart 与 CompositeChart 各自展示 usage、stack/l
 - 页面与状态：[showcase.rs](../examples/web/src/showcase.rs)。
 - 首页：[showcase_home.rs](../examples/web/src/showcase_home.rs)。
 - 实际控件示例：[showcase_examples.rs](../examples/web/src/showcase_examples.rs)。
-- 160 项目录：[生成器](../scripts/showcase-catalog.py)读取 canonical inventory、能力账本和 Mantine 9.7.4 审计快照，
+- 160 项目录：[生成器](https://github.com/taidge/sapid/blob/main/scripts/showcase-catalog.py)读取 canonical inventory、能力账本和 Mantine 9.7.4 审计快照，
   `--check` 检测目录漂移；[生成结果](../examples/web/src/showcase_catalog.rs)保留真实支持范围。
   Core 分组与顺序和 Mantine 一致；[API 元数据](../examples/web/src/showcase_api.rs)
   只从当前 Widget 的实际 Rust 实现生成。
@@ -202,8 +202,8 @@ AreaChart、BarChart、LineChart 与 CompositeChart 各自展示 usage、stack/l
   [showcase_ssr.rs](../examples/web/src/bin/showcase_ssr.rs)。
 - Rust 验收：[showcase_site.rs](../examples/web/tests/showcase_site.rs)与示例模块内测试。
 - 浏览器验收：[showcase-acceptance.js](../examples/web/showcase-acceptance.js)、
-  [统一运行器](../scripts/showcase-acceptance.cjs)和
-  [共享环境](../scripts/showcase-browser-env.cjs)。专项 `.cjs` 只描述页面交互；
+  [统一运行器](https://github.com/taidge/sapid/blob/main/scripts/showcase-acceptance.cjs)和
+  [共享环境](https://github.com/taidge/sapid/blob/main/scripts/showcase-browser-env.cjs)。专项 `.cjs` 只描述页面交互；
   Playwright、构建根、临时目录和报告目录由 `SAPID_PLAYWRIGHT`、
   `SAPID_BUILD_ROOT`、`SAPID_BROWSER_TEMP`、`SAPID_BROWSER_OUTPUT` 注入，
   不包含开发者机器的绝对路径。

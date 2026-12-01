@@ -8,6 +8,7 @@ license = "Apache-2.0"
 description = "Composable semantic widgets for Glory"
 homepage = "https://sapid.taidge.org"
 repository = "https://github.com/taidge/sapid"
+exclude = ["/.github/", "/scripts/"]
 
 [features]
 default = []
