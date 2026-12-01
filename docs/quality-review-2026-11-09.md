@@ -31,7 +31,7 @@ F01–F11 的修复与回归均已完成，独立 agent 复核未发现剩余阻
 
 ### 发布重打包保护
 
-独立评审用 Cargo 1.98 复现：原 path workspace 的根锁保持不变时，`cargo publish --locked` 仍可因 registry 更新生成不同的包内锁。修复后的 [归一化发布流程](../scripts/normalized_publication.py) 在隔离 clone 中使用已审完整 registry 锁，并检查真正的 `target/package/tmp-crate`。非元数据文件的路径集合与内容必须逐一相同；manifest、锁和 `Cargo.toml.orig` 只允许已证明的转换，VCS 仍绑定冻结产品 SHA。
+独立评审用 Cargo 1.98 复现：原 path workspace 的根锁保持不变时，`cargo publish --locked` 仍可因 registry 更新生成不同的包内锁。修复后的 [归一化发布流程](https://github.com/taidge/sapid/blob/c2f0d8a/scripts/normalized_publication.py) 在隔离 clone 中使用已审完整 registry 锁，并检查真正的 `target/package/tmp-crate`。非元数据文件的路径集合与内容必须逐一相同；manifest、锁和 `Cargo.toml.orig` 只允许已证明的转换，VCS 仍绑定冻结产品 SHA。
 
 隔离转换可能诚实地产生 `dirty=true`。该许可仅存在于专用候选验证路径，初始源归档仍拒绝 dirty。转换记录另行绑定原审计摘要，不改写可信审计证据；历史 clean 包与已归一化包的恢复都经过回归测试。原 checkout、Cargo home、target 和 TEMP/TMP 均不因该流程被全局重定向。
 
