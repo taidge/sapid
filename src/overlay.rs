@@ -25,7 +25,7 @@ pub enum DrawerSide {
 /// Finite Popover panel width policy.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub enum PopoverWidth {
-    /// Use the component's intrinsic content width.
+    /// Use the widget's intrinsic content width.
     Auto,
     /// Match the live trigger border-box width in the host.
     Target,

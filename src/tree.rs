@@ -801,7 +801,7 @@ impl Tree {
         }))));
         self
     }
-    /// Enable finite pointer reordering. The component only proposes a drop;
+    /// Enable finite pointer reordering. The widget only proposes a drop;
     /// applications publish the returned declaration with `move_tree_node`.
     pub fn on_drag_drop(mut self, callback: impl FnMut(TreeDrop) + 'static) -> Self {
         self.drag_drop = Some(Rc::new(RefCell::new(Box::new(callback))));
