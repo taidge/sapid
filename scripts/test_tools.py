@@ -62,6 +62,8 @@ class ToolIntegrityTests(unittest.TestCase):
             'node_modules/wrangler/bin/wrangler.js': 'throw Error("Must not execute");',
             'node_modules/playwright/package.json': json.dumps({'name': 'playwright', 'version': '1.64.1'}),
             'node_modules/playwright/cli.js': 'throw Error("Must not execute");',
+            'node_modules/esbuild/package.json': json.dumps({'name': 'esbuild', 'version': '0.28.2'}),
+            'node_modules/esbuild/bin/esbuild': 'throw Error("Must not execute");',
             'node_modules/dependency/index.js': 'module.exports = "original dependency";',
         }
         for relative, content in files.items():

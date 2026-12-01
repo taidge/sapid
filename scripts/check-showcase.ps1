@@ -4,7 +4,8 @@ param(
     [switch]$Release,
     [switch]$StylesOnly,
     [string]$BuildRoot = '',
-    [string]$Bindgen = 'wasm-bindgen'
+    [string]$Bindgen = 'wasm-bindgen',
+    [string]$Esbuild
 )
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
@@ -72,6 +73,11 @@ try {
     if ($Release) { $bindgenArguments += '--remove-name-section' }
     & $Bindgen @bindgenArguments
     if ($LASTEXITCODE -ne 0) { throw 'showcase wasm-bindgen failed' }
+    if ($Release -and $Esbuild) {
+        $entry = Join-Path $showcaseBuild 'sapid_web_example.js'
+        & node $Esbuild $entry --bundle --format=esm --target=es2020 --minify --legal-comments=inline "--outfile=$entry" --allow-overwrite
+        if ($LASTEXITCODE -ne 0) { throw 'Showcase JavaScript bundling failed' }
+    }
     Copy-Item -LiteralPath examples/web/site.css -Destination "$showcaseBuild/site.css"
     Copy-Item -LiteralPath styles/sapid.css -Destination "$showcaseBuild/sapid.css"
     # Keep bindgen snippets and the relative WASM URL in one immutable asset graph.

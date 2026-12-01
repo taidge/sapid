@@ -114,7 +114,6 @@ jobs:
       - name: Install verified build and deployment tools without credentials
         run: |
           $tools = ./scripts/install-build-tools.ps1 -BuildRoot $env:BUILD_ROOT
-          "SAPID_BINDGEN=$($tools.Bindgen)" >> $env:GITHUB_ENV
           "SAPID_PLAYWRIGHT=$($tools.Playwright)" >> $env:GITHUB_ENV
           "SAPID_TOOLS_RECEIPT_SHA256=$($tools.ReceiptSha256)" >> $env:GITHUB_ENV
           node (Join-Path $tools.Playwright 'cli.js') install chromium
@@ -128,8 +127,8 @@ jobs:
         env:
           CHECK_RUST: ${{ inputs.check_rust != false || inputs.source_ref == '' }}
         run: |
-          ./scripts/install-build-tools.ps1 -BuildRoot $env:BUILD_ROOT -VerifyOnly | Out-Null
-          $arguments = @{ Release=$true; BuildRoot=$env:BUILD_ROOT; Bindgen=$env:SAPID_BINDGEN }
+          $tools = ./scripts/install-build-tools.ps1 -BuildRoot $env:BUILD_ROOT -VerifyOnly
+          $arguments = @{ Release=$true; BuildRoot=$env:BUILD_ROOT; Bindgen=$tools.Bindgen; Esbuild=$tools.Esbuild }
           if ($env:CHECK_RUST -eq 'false') { $arguments.StylesOnly = $true }
           ./scripts/check-showcase.ps1 @arguments
       - name: Browser acceptance of actual release assets
