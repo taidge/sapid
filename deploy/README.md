@@ -12,6 +12,10 @@ exact files. Production deployment waits for both jobs, downloads the accepted
 artifact from the same run, and skips commits superseded on `main`. Pull requests
 and release-tag validation never receive Cloudflare credentials or deploy.
 
+The Pages release build bundles the wasm-bindgen entry and its JavaScript imports
+with the locked esbuild before fingerprinting assets. To reproduce that step locally,
+pass the installer's `Esbuild` path to `check-showcase.ps1 -Release -Esbuild <path>`.
+
 Every commit retains all 110 widget browser suites, DSL hydration/native checks,
 and all 38 showcase behavior suites. Showcase category checks use blue/light at
 both 1280px and 390px; the shared site suite still checks palette/dark switching,

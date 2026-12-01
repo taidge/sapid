@@ -44,13 +44,13 @@ function Get-ModuleHashes([string]$Root) {
 }
 function Assert-Packages([string]$Root) {
     $expected = (Get-Content -LiteralPath (Join-Path $packages 'package.json') -Raw | ConvertFrom-Json).dependencies
-    foreach ($name in @('wrangler', 'playwright')) {
+    foreach ($name in @('wrangler', 'playwright', 'esbuild')) {
         $metadata = Join-Path $Root "node_modules/$name/package.json"
         if (-not (Test-Path -LiteralPath $metadata -PathType Leaf)) { throw "Missing local $name package" }
         $installed = Get-Content -LiteralPath $metadata -Raw | ConvertFrom-Json
         if ($installed.name -cne $name -or $installed.version -cne $expected.$name) { throw "Local $name version differs from the locked tool" }
     }
-    foreach ($entry in @('node_modules/wrangler/bin/wrangler.js', 'node_modules/playwright/cli.js')) {
+    foreach ($entry in @('node_modules/wrangler/bin/wrangler.js', 'node_modules/playwright/cli.js', 'node_modules/esbuild/bin/esbuild')) {
         if (-not (Test-Path -LiteralPath (Join-Path $Root $entry) -PathType Leaf)) { throw "Missing local tool entrypoint: $entry" }
     }
 }
@@ -136,6 +136,7 @@ if ($VerifyOnly) {
 }
 [pscustomobject]@{
     Bindgen = $bindgen
+    Esbuild = (Join-Path $nodeTools 'node_modules/esbuild/bin/esbuild')
     NodeTools = $nodeTools
     Wrangler = (Join-Path $nodeTools 'node_modules/wrangler/bin/wrangler.js')
     Playwright = (Join-Path $nodeTools 'node_modules/playwright')
