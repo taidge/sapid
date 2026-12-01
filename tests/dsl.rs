@@ -20,14 +20,14 @@ fn shared_example_renders_the_same_widget_api() {
     }
 }
 
-#[glory::component]
+#[glory::widget]
 fn Custom(scope: &Scope, value: glory::Cage<String>, calls: Rc<Cell<usize>>) -> impl Widget {
     calls.set(calls.get() + 1);
     let label = scope.enter(|| value.map(|v| format!("custom {v}")));
     sapid::button().label(label)
 }
 
-#[glory::component]
+#[glory::widget]
 fn Panel(children: glory::ui::Children) -> impl Widget {
     sapid::card().fill(children)
 }

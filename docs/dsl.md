@@ -1,7 +1,7 @@
 # Sapid in Glory's DSL
 
 Sapid builders, custom widgets and Glory `view!` values implement the same
-`Widget` interface. There is no component registry, second props interface or
+`Widget` interface. There is no widget registry, second props interface or
 Sapid-specific renderer. Enable Glory's optional `dsl` feature in the application;
 Sapid's default dependency graph does not include the macro compiler.
 
@@ -52,9 +52,9 @@ factory or pass arguments. The DSL does not guess methods or choose between crat
 
 Create owned reactive state with `glory::ui::widget(move |scope| { ... })` and
 build the `view!` result into that scope. `Cage`, `Bond`, `Vary`, typed callbacks,
-`Each` and `Show` retain their usual ownership. `#[glory::component]` is optional
+`Each` and `Show` retain their usual ownership. `#[glory::widget]` is optional
 syntax for generating a typed Widget builder from a function, not another
-component contract. Existing handwritten builder examples use this same interface.
+widget contract. Existing handwritten builder examples use this same interface.
 
 The complete [shared example](../examples/fixtures/dsl_demo.rs) covers raw HTML,
 type and factory tags, controlled input, reactive labels and conditional children.

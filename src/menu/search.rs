@@ -1,4 +1,4 @@
-//! Component-owned menu search over the shared editor and command protocol.
+//! Widget-owned menu search over the shared editor and command protocol.
 use super::*;
 
 pub const MAX_MENU_SEARCH_BYTES: usize = 4096;
