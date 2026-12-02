@@ -46,10 +46,10 @@ fn admit(
         columns: &Option<Vary<BTreeSet<String>>>,
     ) -> Result<Accepted> {
         let model = nodes.try_with(|nodes| {
-            TreeModel::validate(nodes).map_err(error)?;
             if let Some(old) = previous.filter(|old| old.model.tree().nodes() == nodes) {
                 Ok(old.model.clone())
             } else {
+                TreeModel::validate(nodes).map_err(error)?;
                 TreeChoiceModel::new(
                     TreeModel::new(nodes.clone()).map_err(error)?,
                     policy,
@@ -96,12 +96,12 @@ fn admit(
 }
 
 fn visible_nodes(
-    nodes: &[TreeNode],
+    tree: &TreeModel,
     query: &str,
     choices: &TreeChoices,
     hide_picked: bool,
 ) -> Result<Vec<TreeNode>> {
-    let filtered = filter_tree_nodes(nodes, query).map_err(error)?;
+    let filtered = tree.filtered_nodes(query).map_err(error)?;
     if !hide_picked || choices.is_empty() {
         return Ok(filtered);
     }
@@ -111,21 +111,17 @@ fn visible_nodes(
         .map(TreePath::leaf)
         .collect::<BTreeSet<_>>();
     let retained = filtered
-        .iter()
+        .into_iter()
         .filter(|node| {
-            let mut current = Some(node.key.as_str());
-            while let Some(key) = current {
-                if hidden.contains(key) {
+            let mut current = tree.index(&node.key);
+            while let Some(index) = current {
+                if hidden.contains(tree.nodes()[index].key.as_str()) {
                     return false;
                 }
-                current = filtered
-                    .iter()
-                    .find(|candidate| candidate.key == key)
-                    .and_then(|candidate| candidate.parent.as_deref());
+                current = tree.parent(index);
             }
             true
         })
-        .cloned()
         .collect::<Vec<_>>();
     TreeModel::validate(&retained).map_err(error)?;
     Ok(retained)
@@ -870,7 +866,7 @@ impl Widget for TreeSelect {
         let nodes = scope.bond(move || {
             accepted.with(|a| {
                 visible_nodes(
-                    a.model.tree().nodes(),
+                    a.model.tree(),
                     &accepted_search.get(),
                     &a.values,
                     hide_picked,
