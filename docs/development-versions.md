@@ -1,11 +1,7 @@
 # Coordinated release versions
 
-Sapid 0.9.1 exposes Glory 0.9 types and requires Glory 0.9.1 or a later compatible 0.9 patch.
-Current development pins the merged Glory Markdown implementation from GitHub.
-The package versions remain 0.9.1; the already published 0.9.1 archives do not
-include these Markdown additions. Development examples patch the Git source to
-the sibling Glory checkout, while independent Git consumers resolve the pinned
-published engines without requiring that directory layout.
+Sapid 0.10.0 exposes Glory 0.10 types and requires Glory 0.10.0 or a later compatible 0.10 patch.
+Development examples use the sibling Glory checkout. Applications resolve Glory from crates.io.
 The tested engine versions are Apace 0.4.0, Takia 0.16.0 and Wingy 0.31.2.
 Use the five sibling source repositories. Frozen publication checks use the
 Glory revision in deploy/dependencies.json.

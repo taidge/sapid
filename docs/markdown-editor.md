@@ -4,9 +4,7 @@ Enable `editor` and use `markdown_editor()` for Markdown input with a compact
 formatting toolbar, insertion menu, undo/redo and Source / Live preview / Preview
 views. Source remains mounted across mode changes.
 
-The library pins the merged Glory Markdown implementation from GitHub. Development
-examples patch that Git source to the sibling checkout; consumers do not require
-the development directory layout. Library versions remain 0.9.1.
+The editor uses the Markdown support in Glory 0.10.0.
 
 ```rust
 use glory::ui::{Widget, widget};

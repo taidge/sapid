@@ -23,7 +23,7 @@ edition="2024"
 [dependencies]
 sapid={path="$sapidPath"}
 glory={path="$gloryPath",default-features=false}
-[patch."https://github.com/glory-rs/glory"]
+[patch.crates-io]
 glory={path="$gloryPath"}
 "@ | Set-Content -LiteralPath "$exportRoot/Cargo.toml"
     $source=Get-Content -LiteralPath $sourcePath -Raw
