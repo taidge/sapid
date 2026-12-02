@@ -33,6 +33,18 @@ pub fn demo() -> impl Widget {
     })
 }
 
+/// Shared by the consecutive server renders and the browser adoption check.
+pub fn adoption_fixture() -> impl Widget {
+    glory::ui::col().fill((
+        sapid::markdown_editor()
+            .name("First editor")
+            .default_value("First draft"),
+        sapid::markdown_editor()
+            .name("Second editor")
+            .default_value("Second draft"),
+    ))
+}
+
 #[cfg(target_arch = "wasm32")]
 mod browser {
     use std::cell::RefCell;
@@ -44,8 +56,13 @@ mod browser {
             .and_then(|window| window.document())
             .and_then(|document| document.get_element_by_id("app"))
             .ok_or_else(|| JsValue::from_str("Missing #app"))?;
-        let app = glory::web::launch(root, super::demo())
-            .map_err(|error| JsValue::from_str(&error.to_string()))?;
+        let app = if root.has_attribute("data-adopt") {
+            glory::web::hydrate(root, super::adoption_fixture())
+                .map_err(|error| JsValue::from_str(&error.to_string()))?
+        } else {
+            glory::web::launch(root, super::demo())
+                .map_err(|error| JsValue::from_str(&error.to_string()))?
+        };
         APP.with(|value| *value.borrow_mut() = Some(app));
         Ok(())
     }
