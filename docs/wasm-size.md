@@ -1,10 +1,10 @@
 # WASM size probes
 
 The active consumer matrix belongs to Sapid:
-[`benchmarks/wasm-size`](../benchmarks/wasm-size/README.md). It has 15 cases:
-an empty WASM module, Glory text, unused Sapid, a reactive Sapid button,
-each of the five optional families both enabled-but-unused and actually mounted,
-and all five unused families together.
+[`benchmarks/wasm-size`](../benchmarks/wasm-size/README.md). It has 21 cases,
+including equivalent reactive counter buttons in Glory and Sapid, separate
+rich-text and Markdown editors, telephone parsing and accent-insensitive search.
+Each of the seven optional families also has an enabled-but-unused case.
 
 Builds inherit the caller environment and Cargo configuration. The runner reads
 `cargo metadata --no-deps --format-version 1` in the benchmark workspace and puts

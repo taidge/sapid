@@ -42,13 +42,26 @@ const server = http.createServer((request, response) => {
       await page.waitForFunction(() => document.body.dataset.ready || document.body.dataset.error);
       const error = await page.locator('body').getAttribute('data-error');
       if (error) throw Error(`${item.name}: ${error}`);
-      if (item.name === 'sapid-button') {
+      if (item.name === 'sapid-button' || item.name === 'glory-button') {
         await page.getByRole('button', { name: 'Count 0', exact: true }).click();
         await page.getByRole('button', { name: 'Count 1', exact: true }).waitFor();
       } else if (item.name === 'editor-used') {
         const editor = page.locator('[contenteditable="true"]');
         await editor.fill('Probe edit');
         await editor.getByText('Probe edit', { exact: true }).waitFor();
+      } else if (item.name === 'markdown-used') {
+        await page.getByRole('textbox', { name: 'Probe Markdown' }).fill('# Edited heading');
+        await page.getByRole('heading', { name: 'Edited heading' }).waitFor();
+      } else if (item.name === 'phone-used') {
+        const input = page.getByRole('textbox', { name: 'Probe telephone' });
+        await input.fill('020 7946 0018 ext. 42');
+        await page.waitForFunction(() => document.querySelector('input[name="probe_phone"]')?.value === 'tel:+44-20-7946-0018;ext=42');
+        await input.fill('123');
+        await page.waitForFunction(() => document.querySelector('input[name="probe_phone"]')?.disabled);
+      } else if (item.name === 'accent-matching-used') {
+        const match = page.locator('.sapid-highlight-match');
+        await match.waitFor();
+        if (await match.textContent() !== 'café') throw Error('Accent-insensitive match lost its original text');
       } else if (item.name === 'json-used') {
         await page.getByRole('textbox', { name: 'Probe JSON', exact: true }).fill('{"ready":false}');
       } else if (item.name === 'files-used') {

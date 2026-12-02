@@ -6,17 +6,19 @@ const crypto = require('node:crypto');
 const zlib = require('node:zlib');
 const fixture = __dirname;
 const repository = path.resolve(fixture, '../..');
-const families = ['code', 'files', 'editor', 'json', 'dates'];
+const families = ['code', 'files', 'editor', 'json', 'dates', 'phone', 'accent-matching'];
 const cases = [
   { name: 'empty', features: [] },
   { name: 'glory-text', features: ['base'] },
   { name: 'sapid-unused', features: ['sapid-base'] },
+  { name: 'glory-button', features: ['glory-button'] },
   { name: 'sapid-button', features: ['button'] },
   ...families.flatMap(name => [
     { name: `${name}-unused`, features: [name] },
     { name: `${name}-used`, features: [`use-${name}`] },
   ]),
-  { name: 'all-unused', features: ['all-unused'] },
+  { name: 'markdown-used', features: ['use-markdown'] },
+  { name: 'all-unused', features: families },
 ];
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 function execute(exe, args, cwd = fixture) {
