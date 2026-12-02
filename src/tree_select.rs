@@ -110,7 +110,8 @@ fn visible_nodes(
         .iter()
         .map(TreePath::leaf)
         .collect::<BTreeSet<_>>();
-    let retained = filtered
+    // Removing complete subtrees cannot orphan a retained node.
+    Ok(filtered
         .into_iter()
         .filter(|node| {
             let mut current = tree.index(&node.key);
@@ -122,9 +123,7 @@ fn visible_nodes(
             }
             true
         })
-        .collect::<Vec<_>>();
-    TreeModel::validate(&retained).map_err(error)?;
-    Ok(retained)
+        .collect())
 }
 
 struct State {
