@@ -34,6 +34,19 @@ const fs = require('node:fs/promises');
         await expect(input).toHaveValue(source);
       }
     });
+    await check('Source mode defers preview changes until the pane is visible', async () => {
+      const pane = page.locator('.sapid-markdown-preview-pane');
+      const original = await pane.textContent();
+      await page.getByRole('button', { name: 'Source', exact: true }).click();
+      await input.fill('# Intermediate');
+      await input.fill('# Latest');
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      expect(await pane.textContent()).toBe(original);
+      await page.getByRole('button', { name: 'Preview', exact: true }).click();
+      await expect(pane.getByRole('heading', { name: 'Latest' })).toBeVisible();
+      await page.getByRole('button', { name: 'Live preview', exact: true }).click();
+      expect(await input.evaluate(element => element === window.sourceNode)).toBe(true);
+    });
     await check('Real Unicode selection, toolbar and undo/redo', async () => {
       await input.fill('😀中文 and plain');
       await input.evaluate(element => { element.focus(); element.setSelectionRange(2, 4); });

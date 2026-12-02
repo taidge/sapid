@@ -540,14 +540,28 @@ impl Widget for MarkdownEditor {
             .show_in(&body_scope)?;
         let preview_scope =
             body_scope.child_in(preview_ref.get().ok_or(glory::ui::Error::Gone)?)?;
+        // Keep the mounted preview at its last visible value. Reading the mode
+        // first also drops the source dependency while the pane is hidden.
+        let visible_source = preview_scope.cage(None::<String>);
+        let preview_mode = mode.source.clone();
+        preview_scope.structural(move || {
+            if preview_mode.get() != MarkdownMode::Source {
+                source.with(|next| {
+                    if visible_source.with_untracked(|old| old.as_ref() != Some(next)) {
+                        visible_source.revise(|old| *old = Some(next.clone()));
+                    }
+                });
+            }
+        });
         if let Some(render) = self.preview.clone() {
-            let source = source.clone();
-            let rows = preview_scope.bond(move || vec![source.get()]);
+            let rows =
+                preview_scope.bond(move || visible_source.get().into_iter().collect::<Vec<_>>());
             glory::ui::each(rows)
                 .key(|value| value.clone())
                 .seed(move |source| render(source))
                 .show_in(&preview_scope)?;
         } else {
+            let source = preview_scope.bond(move || visible_source.get().unwrap_or_default());
             glory::ui::markdown::markdown_preview(source).show_in(&preview_scope)?;
         }
         body_scope.retain(edit_scope)?;
