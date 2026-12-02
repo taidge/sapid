@@ -37,6 +37,12 @@ digest fails the gate instead of generating a new release resolution. After
 updating this evidence format, rerun checks to obtain the required lock artifact
 and digest, including when publishing an older product tag.
 
+Release checks compile the normalized upload candidate with the audited
+registry manifest and lockfile. They record its SHA-256 in the acceptance
+provenance. Before each upload the publisher compares its candidate against
+that digest and runs `cargo publish --locked --no-verify`. The registry-only
+consumer tests run after publication.
+
 A publication retry may reuse the exact successful artifact from an earlier attempt of the same workflow run when all source identities and digests still match. The attempt number remains in provenance; artifacts from another run, future attempt, failed suite, changed source or changed tag fail the gate. Evidence is downloaded and checked before any registry upload, and the remote tag is checked again immediately before every upload attempt, including retries after a registry rate-limit wait. Direct local `--publish` without the workflow's frozen identities and successful evidence is rejected. Local plan validation remains `python scripts/release.py`.
 
 After CI passes, the publisher packages the audited sources and runs

@@ -92,10 +92,18 @@ class NormalizedPublicationTests(unittest.TestCase):
             checkout, owned_target = publication.prepare(root, evidence, original, target, commit)
             self.assertEqual(run(['git', 'rev-parse', 'HEAD'], checkout).strip(), commit)
             with patch.object(publication.subprocess, 'run', wraps=subprocess.run) as calls:
+                verified = publication.build_candidate(root, evidence, commit)
+                dry_run, = [call.args[0] for call in calls.call_args_list if call.args[0][:2] == ['cargo', 'publish']]
+                self.assertIn('--dry-run', dry_run)
+                self.assertNotIn('--no-verify', dry_run)
+            with patch.object(publication.subprocess, 'run', wraps=subprocess.run) as calls:
                 candidate = publication.candidate(checkout, owned_target, evidence, commit)
                 commands = [call.args[0] for call in calls.call_args_list]
-                self.assertTrue(all('--dry-run' in args for args in commands if args[:2] == ['cargo', 'publish']))
+                dry_run, = [args for args in commands if args[:2] == ['cargo', 'publish']]
+                self.assertIn('--dry-run', dry_run)
+                self.assertIn('--no-verify', dry_run)
             self.assertEqual(leaf(candidate), '1.0.0')
+            self.assertEqual(hashlib.sha256(candidate.read_bytes()).hexdigest(), verified)
             with self.assertRaisesRegex(ValueError, 'frozen source'):
                 audit.verify(evidence, commit, 'd' * 40, candidate)
             record = publication.record_transform(evidence, candidate, commit, base / 'transform.json')

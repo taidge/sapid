@@ -201,7 +201,8 @@ def record_acceptance(options):
                 "glory_commit": glory, "acceptance_commit": harness,
                 "fixture_protocol": "HTTP/1.1", "browser_isolation": "suite",
                 "library_lock_sha256": hashlib.sha256(library_lock).hexdigest(),
-                "dependency_audit_sha256": dependency_audit_sha256, **digests}
+                "dependency_audit_sha256": dependency_audit_sha256,
+                "verified_package_sha256": normalized_publication.build_candidate(ROOT, audit, product), **digests}
     Path(options.provenance).write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
 
 
@@ -273,15 +274,18 @@ def validate_release_gate(options, plan, tag, head):
             raise ValueError('Dependency audit lock differs from checked publication lock')
     except (OSError, ValueError, KeyError, TypeError) as failure:
         raise SystemExit(f"Invalid dependency audit evidence: {failure}") from failure
+    return evidence
 
 
 def validate_packaged_publication(options, plan, tag, head, archive, *, normalized=False):
     """Recheck trusted evidence and the newly packaged graph before every upload."""
-    validate_release_gate(options, plan, tag, head)
+    evidence = validate_release_gate(options, plan, tag, head)
     audit_directory = Path(options.provenance).parent / 'dependency-audit'
     try:
         database = json.loads((audit_directory / 'registry-package.json').read_text())['database']
         registry_audit.verify(audit_directory, head, database, archive, normalized_publication=normalized)
+        if normalized and audit_digest(archive) != evidence.get('verified_package_sha256'):
+            raise ValueError('Candidate differs from the package compiled in release checks')
     except (OSError, ValueError, KeyError, TypeError, tarfile.TarError) as failure:
         raise SystemExit(f'Packaged registry audit rejected publication: {failure}') from failure
 
@@ -344,7 +348,7 @@ def main():
         if run("git", "status", "--porcelain", capture=True):
             raise SystemExit("Publication requires a clean checkout")
         head = run("git", "rev-parse", "HEAD", capture=True)
-        validate_release_gate(options, plan, tag, head)
+        acceptance = validate_release_gate(options, plan, tag, head)
     if options.attach_acceptance:
         assets = acceptance_assets(options.provenance, os.environ.get("GITHUB_RUN_ID"), os.environ.get("GITHUB_RUN_ATTEMPT"))
         run("gh", "release", "upload", tag, "--repo", plan["repository"], *map(str, assets))
@@ -450,7 +454,7 @@ def main():
             run("cargo", "package", "--locked", "--no-verify", "--manifest-path", package["manifest_path"], "-p", name)
             validate_archive(package_targets[name] / "package" / f"{name}-{package_version}.crate", head)
             audit_directory = Path(options.provenance).parent / 'dependency-audit'
-            checkout, publication_target = normalized_publication.prepare(
+            checkout, build_directory = normalized_publication.prepare(
                 ROOT, audit_directory, package_targets[name] / 'package' / f'{name}-{package_version}.crate',
                 target, head)
             transform = output / f'{name}-normalized-publication.json'
@@ -459,8 +463,7 @@ def main():
             def before_upload():
                 # The dry run produces the actual publish temporary archive.
                 # The original path workspace never supplies its lock graph.
-                validate_release_gate(options, plan, tag, head)
-                candidate = normalized_publication.candidate(checkout, publication_target, audit_directory, head)
+                candidate = normalized_publication.candidate(checkout, build_directory, audit_directory, head)
                 validate_packaged_publication(options, plan, tag, head, candidate, normalized=True)
                 normalized_publication.record_transform(audit_directory, candidate, head, transform)
             publish(command, before_upload=before_upload, cwd=checkout)
@@ -486,6 +489,8 @@ def main():
         checksum = hashlib.sha256(archive.read_bytes()).hexdigest()
         if checksum != published["checksum"]:
             raise SystemExit(f"Registry checksum differs from packaged artifact: {name}")
+        if not existing and checksum != acceptance.get("verified_package_sha256"):
+            raise SystemExit(f"Registry archive differs from the package compiled in release checks: {name}")
         audit_directory = Path(options.provenance).parent / 'dependency-audit'
         database = json.loads((audit_directory / 'registry-package.json').read_text())['database']
         transformed = registry_audit.verify_published(audit_directory, expected_commit, database, archive)

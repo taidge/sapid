@@ -228,7 +228,7 @@ jobs:
             ${{ github.workspace }}/sapid/target/verification/sapid/dependency-audit/audit-*.lock
             ${{ github.workspace }}/sapid/target/verification/sapid/dependency-audit/registry-*
           if-no-files-found: warn
-      - name: Record successful acceptance provenance
+      - name: Compile normalized release package and record acceptance provenance
         if: inputs.release_ref != ''
         id: provenance
         env:

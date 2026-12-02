@@ -398,6 +398,20 @@ class ReleaseProvenanceTests(unittest.TestCase):
                                                            self.product_commit, archive))
         self.assertEqual(uploads, [])
 
+    def test_upload_requires_the_checksum_from_successful_package_compilation(self):
+        archive = self.base / 'candidate.crate'
+        archive.write_bytes(b'candidate')
+        with patch.object(publisher, 'validate_release_gate', return_value=self.evidence), \
+             patch.object(publisher.registry_audit, 'verify'):
+            for checksum in (None, '0' * 64):
+                self.evidence['verified_package_sha256'] = checksum
+                with self.assertRaisesRegex(SystemExit, 'differs from the package compiled'):
+                    publisher.validate_packaged_publication(self.options, self.plan, 'v0.6.0',
+                                                            self.product_commit, archive, normalized=True)
+            self.evidence['verified_package_sha256'] = publisher.audit_digest(archive)
+            publisher.validate_packaged_publication(self.options, self.plan, 'v0.6.0',
+                                                    self.product_commit, archive, normalized=True)
+
     def test_audit_must_cover_the_checked_publication_lock(self):
         path = self.audit / 'audit-0.lock'
         path.write_text('another lock resolution')
@@ -520,9 +534,12 @@ class ReleaseProvenanceTests(unittest.TestCase):
         self.assertEqual(self.root_lock.read_bytes(), original)
 
     def test_recording_provenance_requires_and_copies_the_actual_checked_root_lock(self):
-        with patch.object(publisher, 'ROOT', self.root), patch.dict(os.environ, self.environment):
+        with patch.object(publisher, 'ROOT', self.root), patch.dict(os.environ, self.environment), \
+             patch.object(publisher.normalized_publication, 'build_candidate', return_value='f' * 64) as build:
             publisher.record_acceptance(self.options)
             evidence = json.loads(self.provenance.read_text())
+            build.assert_called_once_with(self.root, self.audit, self.product_commit)
+            self.assertEqual(evidence['verified_package_sha256'], 'f' * 64)
             self.assertEqual(self.checked_lock.read_bytes(), self.root_lock.read_bytes())
             self.assertEqual(evidence['library_lock_sha256'], hashlib.sha256(self.root_lock.read_bytes()).hexdigest())
             self.root_lock.unlink()
@@ -628,6 +645,7 @@ class ReleaseProvenanceTests(unittest.TestCase):
 
     def test_recording_provenance_checks_the_actual_product_fixtures(self):
         with patch.object(publisher, 'ROOT', self.root), patch.dict(os.environ, self.environment), \
+             patch.object(publisher.normalized_publication, 'build_candidate', return_value='f' * 64), \
              patch.object(publisher.urllib.request, 'urlopen') as registry:
             publisher.record_acceptance(self.options)
             self.assertEqual(json.loads(self.provenance.read_text())['product_commit'], self.product_commit)

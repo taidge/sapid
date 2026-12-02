@@ -55,28 +55,40 @@ def prepare(root, audit_directory, archive, target, expected_commit):
         '--manifest-path', str(checkout / 'Cargo.toml')], cwd=checkout, text=True))
     if Path(metadata['workspace_root']).resolve() != workspace.resolve():
         raise ValueError('Normalized publication joined an unexpected workspace')
-    owned_target = Path(metadata['target_directory'])
-    if not owned_target.is_absolute():
-        raise ValueError('Normalized publication target is not absolute')
-    return checkout, owned_target
+    build_directory = Path(metadata['build_directory'])
+    if not build_directory.is_absolute():
+        raise ValueError('Normalized publication build directory is not absolute')
+    return checkout, build_directory
 
 
-def candidate(checkout, target, audit_directory, expected_commit):
-    checkout, target, audit_directory = Path(checkout), Path(target), Path(audit_directory)
+def candidate(checkout, build_directory, audit_directory, expected_commit, *, verify_build=False):
+    checkout, build_directory, audit_directory = Path(checkout), Path(build_directory), Path(audit_directory)
     package = tomllib.loads((checkout / 'Cargo.toml').read_text(encoding='utf-8'))['package']
-    archive = target / 'package/tmp-crate' / f"{package['name']}-{package['version']}.crate"
-    if not archive.resolve().is_relative_to(target.resolve()):
-        raise ValueError('Publication candidate lies outside its owning target')
+    archive = build_directory / 'package/tmp-crate' / f"{package['name']}-{package['version']}.crate"
+    if not archive.resolve().is_relative_to(build_directory.resolve()):
+        raise ValueError('Publication candidate lies outside its owning build directory')
     archive.unlink(missing_ok=True)
     # Inspect the actual temporary archive built by publish, rather than an
     # earlier top-level .crate which Cargo does not overwrite on this path.
-    subprocess.run(['cargo', 'publish', '--dry-run', '--locked', '--no-verify', '--allow-dirty',
+    verification = [] if verify_build else ['--no-verify']
+    subprocess.run(['cargo', 'publish', '--dry-run', '--locked', *verification, '--allow-dirty',
                     '--registry', 'crates-io', '--manifest-path', str(checkout / 'Cargo.toml')],
                    cwd=checkout, check=True)
     proof = json.loads((audit_directory / 'registry-package.json').read_text())
     registry.verify(audit_directory, expected_commit, proof['database'], archive,
                     normalized_publication=True)
     return archive
+
+
+def build_candidate(root, audit_directory, expected_commit):
+    metadata = json.loads(subprocess.check_output(
+        ['cargo', 'metadata', '--locked', '--no-deps', '--format-version', '1'], cwd=root, text=True))
+    target = Path(metadata['target_directory'])
+    package = tomllib.loads((audit_directory / 'registry-package.toml').read_text(encoding='utf-8'))['package']
+    archive = target / 'package' / f"{package['name']}-{package['version']}.crate"
+    checkout, build_directory = prepare(root, audit_directory, archive, target, expected_commit)
+    verified = candidate(checkout, build_directory, audit_directory, expected_commit, verify_build=True)
+    return registry.sha(verified.read_bytes())
 
 
 def record_transform(audit_directory, candidate_archive, expected_commit, destination, *, published=False):
