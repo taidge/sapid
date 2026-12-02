@@ -171,3 +171,47 @@ fn reactive_labels_keep_the_input_and_unstyled_reaches_the_insert_trigger() {
     }
     assert!(translated && insert_unstyled);
 }
+
+#[test]
+fn hidden_preview_waits_for_the_latest_source() {
+    let app = App::memory();
+    let scope = app.scope();
+    let mode = scope.cage(MarkdownMode::Source);
+    let value = scope.cage(String::from("initial"));
+    let rendered = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+    let seen = rendered.clone();
+    app.mount(
+        markdown_editor()
+            .mode(mode)
+            .value(value)
+            .render_preview(move |text| {
+                seen.borrow_mut().push(text.clone());
+                Box::new(glory::ui::text().content(text))
+            }),
+    )
+    .unwrap();
+    let editor = find_input(&app);
+    let edit = |text: &str| {
+        value.revise(|v| *v = text.into());
+        app.flush().unwrap();
+    };
+    let switch = |next| {
+        mode.revise(|m| *m = next);
+        app.flush().unwrap();
+    };
+    edit("first");
+    edit("second");
+    assert!(rendered.borrow().is_empty());
+    switch(MarkdownMode::Preview);
+    switch(MarkdownMode::Live);
+    edit("third");
+    switch(MarkdownMode::Source);
+    switch(MarkdownMode::Live);
+    switch(MarkdownMode::Source);
+    edit("fourth");
+    edit("last");
+    assert_eq!(&*rendered.borrow(), &["second", "third"]);
+    switch(MarkdownMode::Live);
+    assert_eq!(&*rendered.borrow(), &["second", "third", "last"]);
+    assert_eq!(find_input(&app), editor);
+}
