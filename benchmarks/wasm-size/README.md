@@ -23,9 +23,12 @@ The runner does not copy or redirect build sources and does not alter environmen
 flags. Reports preserve relevant release overrides; comparisons reject different
 toolchains, profile settings, targets, locks, partial baselines or missing cases.
 
-There are 15 cases: empty, Glory text, unused Sapid, Sapid button, five unused and
-five used optional families, and all-unused. Each used family mounts a concrete
-widget. Browser evidence validates the measured WASM/JS hashes before mounting,
+The 21 cases cover the empty module, Glory text, unused Sapid, equivalent Glory
+and Sapid counter buttons, all seven optional families enabled individually or
+together without use, and concrete consumers for each family. `editor-used`
+mounts the rich-text editor and `markdown-used` exercises Markdown editing and
+preview. The phone probe submits a normalized telephone value and the accent
+probe matches unaccented search text against the original accented spelling. Browser evidence validates the measured WASM/JS hashes before mounting,
 exercises appropriate interaction and verifies DOM cleanup after unmounting.
 
 The comparison defaults to a 5% growth budget for each WASM/JS raw, Brotli and

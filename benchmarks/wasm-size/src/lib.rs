@@ -13,6 +13,17 @@ thread_local! {
 #[allow(unreachable_code)] // Each measured build selects at most one use case.
 fn ui(scope: &glory::Scope) -> Box<dyn Widget> {
     let _ = scope;
+    #[cfg(feature = "glory-button")]
+    {
+        let count = scope.cage(0_u32);
+        return Box::new(
+            glory::ui::button()
+                .label(count.map(|n| format!("Count {n}")))
+                .on(glory::render::EventKind::Activate, move |_| {
+                    count.revise(|n| *n += 1)
+                }),
+        );
+    }
     #[cfg(feature = "button")]
     {
         let count = scope.cage(0_u32);
@@ -32,6 +43,22 @@ fn ui(scope: &glory::Scope) -> Box<dyn Widget> {
     );
     #[cfg(feature = "use-editor")]
     return Box::new(sapid::rich_text_editor().name("Probe editor"));
+    #[cfg(feature = "use-markdown")]
+    return Box::new(sapid::markdown_editor().name("Probe Markdown"));
+    #[cfg(feature = "use-phone")]
+    return Box::new(
+        sapid::phone_input("size-phone")
+            .label("Probe telephone")
+            .default_value(sapid::PhoneDraft::new("GB", ""))
+            .form_name("probe_phone"),
+    );
+    #[cfg(feature = "use-accent-matching")]
+    return Box::new(
+        sapid::highlight()
+            .content("a café nearby")
+            .query("cafe")
+            .ignore_accents(true),
+    );
     #[cfg(feature = "use-json")]
     return Box::new(
         sapid::json_input("size-json")
