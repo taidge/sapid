@@ -3,6 +3,46 @@ use glory::render::{Event, Props};
 use glory::ui::App;
 use sapid::{MarkdownMode, markdown_editor};
 
+#[test]
+fn independent_renders_keep_editor_ids_stable_and_distinct() {
+    let page = || glory::ui::view().fill((markdown_editor(), markdown_editor()));
+    let html = glory::ssr::snapshot(page()).unwrap().html;
+    assert_eq!(html, glory::ssr::snapshot(page()).unwrap().html);
+    let attrs = |name: &str| -> Vec<&str> {
+        html.split(&format!(" {name}=\""))
+            .skip(1)
+            .map(|rest| rest.split_once('"').unwrap().0)
+            .collect()
+    };
+    let ids = attrs("id");
+    assert_eq!(
+        ids.len(),
+        ids.iter().collect::<std::collections::HashSet<_>>().len()
+    );
+    let controls = attrs("aria-controls");
+    assert!(
+        controls
+            .iter()
+            .collect::<std::collections::HashSet<_>>()
+            .len()
+            >= 2
+    );
+    assert!(controls.iter().all(|target| ids.contains(target)));
+
+    let app = |key| {
+        glory::ssr::snapshot(markdown_editor().namespace(key))
+            .unwrap()
+            .html
+    };
+    let left = app("left");
+    assert_eq!(left, app("left"));
+    assert!(left.contains("markdown-key-left-insert"));
+    assert!(app("right").contains("markdown-key-right-insert"));
+    assert!(glory::ssr::snapshot(markdown_editor().namespace("")).is_err());
+    assert!(glory::ssr::snapshot(markdown_editor().namespace("a".repeat(44))).is_ok());
+    assert!(glory::ssr::snapshot(markdown_editor().namespace("a".repeat(45))).is_err());
+}
+
 fn find_input(app: &App) -> glory::render::NodeId {
     let tree = app.tree();
     let mut pending = tree.roots().to_vec();

@@ -19,6 +19,7 @@ pub enum MarkdownMode {
 type Preview = Rc<dyn Fn(String) -> Box<dyn Widget>>;
 pub struct MarkdownEditor {
     common: Common,
+    namespace: Option<String>,
     value: Value<String>,
     mode: Value<MarkdownMode>,
     readonly: Vary<bool>,
@@ -34,6 +35,7 @@ pub struct MarkdownEditor {
 pub fn markdown_editor() -> MarkdownEditor {
     MarkdownEditor {
         common: Common::default(),
+        namespace: None,
         value: Value::default(),
         mode: Value::default(),
         readonly: false.into(),
@@ -49,6 +51,13 @@ pub fn markdown_editor() -> MarkdownEditor {
 }
 impl MarkdownEditor {
     common_methods!();
+    /// Set a stable token for this editor's menu and dialog IDs. Supply distinct
+    /// tokens when editors in independent Glory apps share a document. Use up
+    /// to 44 ASCII letters, digits, hyphens or underscores.
+    pub fn namespace(mut self, namespace: impl Into<String>) -> Self {
+        self.namespace = Some(namespace.into());
+        self
+    }
     pub fn value(mut self, value: impl Into<Vary<String>>) -> Self {
         self.value.source = Some(value.into());
         self
@@ -118,6 +127,13 @@ fn run(
 }
 impl Widget for MarkdownEditor {
     fn build(&mut self, scope: &Scope) -> Result {
+        let id = match &self.namespace {
+            Some(key) => {
+                glory::render::SemanticId::new(key.as_str())?;
+                format!("markdown-key-{key}")
+            }
+            None => format!("markdown-{}-{}", scope.id().slot(), scope.id().generation()),
+        };
         let value = std::mem::take(&mut self.value).mount(scope);
         let mode = std::mem::take(&mut self.mode).mount(scope);
         let controller = self.controller.unwrap_or_else(|| scope.cage(None));
@@ -205,12 +221,6 @@ impl Widget for MarkdownEditor {
             }
             toolbar = toolbar.button(button);
         }
-        let id = format!(
-            "markdown-{}-{}-{}",
-            scope.id().runtime().value(),
-            scope.id().slot(),
-            scope.id().generation()
-        );
         let insert_kind = scope.cage(None::<bool>);
         let destination = scope.cage(String::new());
         let insert_base = scope.cage(String::new());
