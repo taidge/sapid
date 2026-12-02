@@ -352,34 +352,41 @@ pub fn expanded_tree_branches(nodes: &[TreeNode]) -> Result<BTreeSet<String>, Tr
 /// Case-insensitive label/key filtering that retains every matching node's
 /// current ancestors. The returned declaration remains bounded and valid.
 pub fn filter_tree_nodes(nodes: &[TreeNode], query: &str) -> Result<Vec<TreeNode>, TreeError> {
-    let model = TreeModel::new(nodes.iter().cloned())?;
-    let query = query.trim();
-    if query.len() > MAX_TREE_LABEL_BYTES || query.contains(['\0', '\r']) {
-        return Err(TreeError::State);
-    }
-    if query.is_empty() {
-        return Ok(nodes.to_vec());
-    }
-    let query = query.to_lowercase();
-    let mut retained = BTreeSet::new();
-    for (index, node) in model.nodes.iter().enumerate() {
-        if node.label.to_lowercase().contains(&query) || node.key.to_lowercase().contains(&query) {
-            let mut current = Some(index);
-            while let Some(index) = current {
-                retained.insert(index);
-                current = model.parents[index];
+    TreeModel::new(nodes.iter().cloned())?.filtered_nodes(query)
+}
+
+impl TreeModel {
+    pub(crate) fn filtered_nodes(&self, query: &str) -> Result<Vec<TreeNode>, TreeError> {
+        let query = query.trim();
+        if query.len() > MAX_TREE_LABEL_BYTES || query.contains(['\0', '\r']) {
+            return Err(TreeError::State);
+        }
+        if query.is_empty() {
+            return Ok(self.nodes.clone());
+        }
+        let query = query.to_lowercase();
+        let mut retained = BTreeSet::new();
+        for (index, node) in self.nodes.iter().enumerate() {
+            if node.label.to_lowercase().contains(&query)
+                || node.key.to_lowercase().contains(&query)
+            {
+                let mut current = Some(index);
+                while let Some(index) = current {
+                    retained.insert(index);
+                    current = self.parents[index];
+                }
             }
         }
+        let filtered = self
+            .nodes
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| retained.contains(index))
+            .map(|(_, node)| node.clone())
+            .collect::<Vec<_>>();
+        TreeModel::validate(&filtered)?;
+        Ok(filtered)
     }
-    let filtered = model
-        .nodes
-        .iter()
-        .enumerate()
-        .filter(|(index, _)| retained.contains(index))
-        .map(|(_, node)| node.clone())
-        .collect::<Vec<_>>();
-    TreeModel::validate(&filtered)?;
-    Ok(filtered)
 }
 
 /// Move one complete current subtree before, after or inside another node.
