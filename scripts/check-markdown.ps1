@@ -19,7 +19,9 @@ try {
     New-Item -ItemType Directory -Force $web | Out-Null
     python scripts/library_lock.py --manifest-path $manifest
     if ($LASTEXITCODE) { throw 'Markdown fixture lock preparation failed' }
-    cargo build --locked --manifest-path $manifest --target wasm32-unknown-unknown
+    cargo run --locked --manifest-path $manifest --bin markdown_ssr -- (Join-Path $web 'adoption.html')
+    if ($LASTEXITCODE) { throw 'Markdown SSR fixture failed' }
+    cargo build --locked --lib --manifest-path $manifest --target wasm32-unknown-unknown
     if ($LASTEXITCODE) { throw 'Markdown fixture build failed' }
     & $Bindgen "$target/wasm32-unknown-unknown/debug/sapid_markdown_example.wasm" --target web --out-dir $web
     if ($LASTEXITCODE) { throw 'Markdown fixture bindings failed' }

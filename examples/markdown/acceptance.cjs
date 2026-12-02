@@ -146,6 +146,31 @@ const fs = require('node:fs/promises');
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       await page.screenshot({ path: path.join(output, 'mobile.png'), fullPage: true });
     });
+    await check('Strict adoption preserves both editors and their menu associations', async () => {
+      await page.goto(new URL('adoption.html', page.url()).href);
+      await page.evaluate(async () => {
+        const inputs = [...document.querySelectorAll('textarea')];
+        if (inputs.length !== 2) throw Error('Expected two server-rendered editors');
+        inputs[1].focus();
+        inputs[1].setSelectionRange(2, 6);
+        const menus = [...document.querySelectorAll('button[aria-haspopup="menu"]')];
+        const panels = menus.map(button => document.getElementById(button.getAttribute('aria-controls')));
+        if (panels.length !== 2 || panels.includes(null) || panels[0] === panels[1]) {
+          throw Error('Server-rendered editor menus must control distinct panels');
+        }
+        const { default: init } = await import('./sapid_markdown_example.js');
+        await init();
+        if (!inputs.every((node, i) => node === document.querySelectorAll('textarea')[i]) ||
+            document.activeElement !== inputs[1] || inputs[1].selectionStart !== 2 || inputs[1].selectionEnd !== 6 ||
+            !menus.every((button, i) => button.isConnected && document.getElementById(button.getAttribute('aria-controls')) === panels[i])) {
+          throw Error('Editor identity, selection, focus or menu association changed during hydration');
+        }
+      });
+      const buttons = page.getByRole('button', { name: 'Insert', exact: true });
+      await buttons.nth(1).click();
+      await expect(buttons.nth(1)).toHaveAttribute('aria-expanded', 'true');
+      await expect(buttons.nth(0)).toHaveAttribute('aria-expanded', 'false');
+    });
     expect(errors).toEqual([]);
     await fs.writeFile(path.join(output, 'results.json'), JSON.stringify({ passed: checks, errors }, null, 2));
     console.log(JSON.stringify({ passed: checks.length, checks }));
