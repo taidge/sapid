@@ -251,7 +251,10 @@ impl ScheduleData {
         let start = ticks(at_minute(date, time.start)?);
         let end = ticks(at_minute(date, time.end)?);
         let extent = (end - start) as f64;
-        let mut rows = Vec::new();
+        let mut result: Vec<ScheduleDayPlacement> = Vec::new();
+        let mut group = 0;
+        let mut group_end = start;
+        let mut lane_ends = Vec::new();
         for (index, occurrence) in occurrences.iter().enumerate() {
             let event = self
                 .event(*occurrence)
@@ -261,19 +264,12 @@ impl ScheduleData {
             }
             let a = ticks(occurrence.interval().start()).max(start);
             let b = ticks(occurrence.interval().end()).min(end);
-            if a < b {
-                rows.push((index, a, b));
+            if a >= b {
+                continue;
             }
-        }
-        let mut result = Vec::with_capacity(rows.len());
-        let mut group = 0;
-        let mut group_end = start;
-        let mut lane_ends = Vec::new();
-        for (index, a, b) in rows {
             if a >= group_end {
                 let lanes = lane_ends.len() as u16;
                 for item in &mut result[group..] {
-                    let item: &mut ScheduleDayPlacement = item;
                     item.lanes = lanes;
                 }
                 group = result.len();
