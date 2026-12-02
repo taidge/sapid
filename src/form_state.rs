@@ -613,8 +613,13 @@ impl<T> FormField<T> {
         Ok(())
     }
     pub fn validate(&self) -> Result<(), FormError> {
+        self.0.ensure_live()?;
         if let Some(form) = self.0.form.upgrade() {
+            let ticket = form.ticket.get();
             form.cancel_submit();
+            if form.ticket.get() != ticket {
+                return Err(FormError::Superseded);
+            }
         }
         self.0.clone().validate()
     }
@@ -632,8 +637,16 @@ impl<T> FormField<T> {
             .map_err(|e| FormError::Batch(e.to_string()))?
     }
     pub fn cancel(&self) {
+        let Some(form) = self.0.form.upgrade() else {
+            return;
+        };
+        if !self.0.is_live() || !form.is_live() {
+            return;
+        }
+        let ticket = form.ticket.get();
         self.0.cancel();
-        if let Some(form) = self.0.form.upgrade() {
+        // Dropping a validation future can synchronously start another submission.
+        if self.0.is_live() && form.is_live() && form.ticket.get() == ticket {
             form.cancel_submit();
             form.publish();
         }
