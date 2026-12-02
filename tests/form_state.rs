@@ -728,3 +728,78 @@ fn disposing_form_and_fields_in_the_same_owner_never_reads_retired_status() {
     assert_eq!(field.changed(), Err(FormError::Retired));
     assert_eq!(form.cancel(), Err(FormError::Retired));
 }
+
+#[test]
+fn retired_field_cannot_cancel_a_replacement_submission() {
+    for validate in [true, false] {
+        let app = App::memory();
+        let form = FormState::new(app.scope());
+        let child = app.scope().child().unwrap();
+        let old = form
+            .register(&child, "row", child.cage(1), FieldOptions::default())
+            .unwrap();
+        child.dispose();
+        form.register(
+            app.scope(),
+            "row",
+            app.scope().cage(2),
+            FieldOptions::default(),
+        )
+        .unwrap();
+        let slot = Rc::new(RefCell::new(None));
+        let pending = slot.clone();
+        form.submit(move |token| *pending.borrow_mut() = Some(token))
+            .unwrap();
+        if validate {
+            assert!(matches!(old.validate(), Err(FormError::Retired)));
+        } else {
+            old.cancel();
+        }
+        assert!(slot.borrow_mut().take().unwrap().complete(Ok(())));
+    }
+}
+
+#[test]
+fn cancelling_a_field_preserves_a_submit_started_by_its_future_destructor() {
+    struct OnDrop(Option<Box<dyn FnOnce()>>);
+    impl Drop for OnDrop {
+        fn drop(&mut self) {
+            if let Some(callback) = self.0.take() {
+                callback();
+            }
+        }
+    }
+    let executor = Rc::new(Executor::new(4));
+    let app = App::with_host(executor.clone(), glory::render::memory::Memory::new);
+    let form = FormState::new(app.scope());
+    let nested = form.clone();
+    let first = Cell::new(true);
+    let field = form
+        .register(
+            app.scope(),
+            "pending",
+            app.scope().cage(()),
+            FieldOptions::default().validate_async(move |_| {
+                if first.replace(false) {
+                    let nested = nested.clone();
+                    let guard = OnDrop(Some(Box::new(move || {
+                        nested
+                            .submit(|token| assert!(token.complete(Ok(()))))
+                            .unwrap();
+                    })));
+                    Box::pin(async move {
+                        let _guard = guard;
+                        std::future::pending().await
+                    })
+                } else {
+                    Box::pin(async { vec![] })
+                }
+            }),
+        )
+        .unwrap();
+    app.flush().unwrap();
+    field.validate().unwrap();
+    field.cancel();
+    assert!(executor.poll_one());
+    assert_eq!(form.state().get().submit, SubmitStatus::Succeeded);
+}
