@@ -313,3 +313,35 @@ fn radio_uses_shared_roving_and_typeahead_and_preserves_rejected_selection() {
             .typeahead
     );
 }
+
+#[test]
+fn prefix_search_observes_updated_logical_positions() {
+    let app = App::memory();
+    let scope = app.scope();
+    let collection = Collection::new(scope, CollectionLimits::default()).unwrap();
+    let mut rows = Vec::new();
+    for (index, key) in ["first", "second", "third"].into_iter().enumerate() {
+        let reference = scope.cage(None);
+        let position = scope.cage(index);
+        glory::ui::button()
+            .label("Alpha")
+            .node_ref(reference)
+            .show_in(scope)
+            .unwrap();
+        collection
+            .register_ordered(scope, key, reference, true, "Alpha", position)
+            .unwrap();
+        rows.push((reference.get().unwrap(), position));
+    }
+    rows[1].1.revise(|value| *value = 2);
+    rows[2].1.revise(|value| *value = 1);
+    let mut search = Typeahead::new(TypeaheadConfig::default()).unwrap();
+    assert_eq!(
+        search
+            .search(&collection, rows[0].0, "a", 10)
+            .unwrap()
+            .unwrap()
+            .node,
+        rows[2].0
+    );
+}

@@ -254,41 +254,35 @@ impl Collection {
         }
         Ok(registry.entries.clone())
     }
+    fn mounted_with<T>(
+        &self,
+        mut read: impl FnMut(MountedItem, Vary<String>) -> Result<T>,
+    ) -> Result<Vec<T>> {
+        let mut items = Vec::new();
+        for (registered, entry) in self.entries()?.into_iter().enumerate() {
+            let Some(node) = entry.reference.try_get()? else {
+                continue;
+            };
+            let position = entry
+                .position
+                .as_ref()
+                .map(Vary::try_get)
+                .transpose()?
+                .unwrap_or(registered);
+            let item = MountedItem {
+                member: entry.member,
+                key: entry.key,
+                node,
+                enabled: entry.enabled.try_get()?,
+            };
+            items.push((position, read(item, entry.label)?));
+        }
+        // Stable sort preserves registration order for equal logical positions.
+        items.sort_by_key(|(position, _)| *position);
+        Ok(items.into_iter().map(|(_, item)| item).collect())
+    }
     pub fn mounted(&self) -> Result<Vec<MountedItem>> {
-        let mut items = self
-            .entries()?
-            .into_iter()
-            .enumerate()
-            .filter_map(|(registered, entry)| match entry.reference.try_get() {
-                Ok(Some(node)) => Some(
-                    entry
-                        .enabled
-                        .try_get()
-                        .and_then(|enabled| {
-                            Ok((
-                                entry
-                                    .position
-                                    .as_ref()
-                                    .map(Vary::try_get)
-                                    .transpose()?
-                                    .unwrap_or(registered),
-                                registered,
-                                MountedItem {
-                                    member: entry.member,
-                                    key: entry.key,
-                                    node,
-                                    enabled,
-                                },
-                            ))
-                        })
-                        .map_err(Into::into),
-                ),
-                Ok(None) => None,
-                Err(error) => Some(Err(error.into())),
-            })
-            .collect::<Result<Vec<_>>>()?;
-        items.sort_by_key(|(position, registered, _)| (*position, *registered));
-        Ok(items.into_iter().map(|(_, _, item)| item).collect())
+        self.mounted_with(|item, _| Ok(item))
     }
     pub fn registered_len(&self) -> Result<usize> {
         self.pulse.try_get()?;
@@ -441,30 +435,15 @@ impl Typeahead {
         if query.len() > self.config.query_bytes {
             return Err(invalid("typeahead query budget exhausted"));
         }
-        let entries = collection.entries()?;
-        let mut candidates = Vec::with_capacity(entries.len());
-        for entry in entries {
-            let Some(node) = entry.reference.try_get()? else {
-                continue;
-            };
-            let enabled = entry.enabled.try_get()?;
-            let matches = entry.label.try_with(|label| {
+        let candidates = collection.mounted_with(|item, label| {
+            let matches = label.try_with(|label| {
                 if label.len() > collection.limits.label_bytes {
                     return Err(invalid("collection label exceeds its byte budget"));
                 }
-                // Lowercase only this bounded mounted label, outside registry borrows.
-                Ok(enabled && label.to_lowercase().starts_with(&query))
+                Ok(item.enabled && label.to_lowercase().starts_with(&query))
             })??;
-            candidates.push((
-                MountedItem {
-                    member: entry.member,
-                    key: entry.key,
-                    node,
-                    enabled,
-                },
-                matches,
-            ));
-        }
+            Ok((item, matches))
+        })?;
         // Invalid label/access/clock/budget leaves the previous query untouched.
         let Some(current) = candidates.iter().position(|(item, _)| item.node == from) else {
             return Ok(None);
