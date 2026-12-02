@@ -325,6 +325,22 @@ fn all_document_content_escapes_without_changing_business_text() {
 }
 
 #[test]
+fn dense_highlight_keeps_one_run_with_absent_and_overlapping_queries() {
+    let text = "a".repeat(32 * 1024);
+    let html = glory::ssr::render(
+        highlight().content(text.clone()).queries(
+            [
+                "a", "aa", "missing", "later", "rare", "none", "skip", "end", "xyz", "absent",
+            ]
+            .map(str::to_owned),
+        ),
+    )
+    .unwrap();
+    assert_eq!(html.matches("<mark").count(), 1);
+    assert!(html.contains(&format!(">{text}</mark>")));
+}
+
+#[test]
 fn whole_word_highlights_preserve_spelling_and_utf8_boundaries() {
     let html = glory::ssr::render(
         highlight()

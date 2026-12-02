@@ -979,26 +979,34 @@ fn highlight_ranges(
         ranges.push((start, end, marked));
         Ok(())
     };
+    let find_next = |query: &str, mut from: usize| {
+        let word = |ch: char| ch.is_alphanumeric() || ch == '_';
+        while let Some(offset) = content[from..].find(query) {
+            let start = from + offset;
+            if !whole_words
+                || (!content[..start].chars().next_back().is_some_and(word)
+                    && !content[start + query.len()..]
+                        .chars()
+                        .next()
+                        .is_some_and(word))
+            {
+                return Some(start);
+            }
+            from = start + content[start..].chars().next()?.len_utf8();
+        }
+        None
+    };
+    let mut candidates: Vec<_> = queries.iter().map(|q| find_next(q, 0)).collect();
     while cursor < content.len() {
         let next = queries
             .iter()
-            .filter_map(|query| {
-                let mut from = cursor;
-                let word = |ch: char| ch.is_alphanumeric() || ch == '_';
-                while let Some(offset) = content[from..].find(query.as_ref()) {
-                    let start = from + offset;
-                    if !whole_words
-                        || (!content[..start].chars().next_back().is_some_and(word)
-                            && !content[start + query.len()..]
-                                .chars()
-                                .next()
-                                .is_some_and(word))
-                    {
-                        return Some((start, query.len()));
-                    }
-                    from = start + content[start..].chars().next()?.len_utf8();
+            .zip(&mut candidates)
+            .filter_map(|(query, candidate)| {
+                // A later match is still valid; an exhausted query stays exhausted.
+                if candidate.is_some_and(|start| start < cursor) {
+                    *candidate = find_next(query, cursor);
                 }
-                None
+                candidate.map(|start| (start, query.len()))
             })
             .min_by(|left, right| left.0.cmp(&right.0).then_with(|| right.1.cmp(&left.1)));
         let Some((start, len)) = next else {
