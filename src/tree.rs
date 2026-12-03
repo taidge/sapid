@@ -245,10 +245,10 @@ fn accept_model(scope: &Scope, source: &Vary<Vec<TreeNode>>) -> Result<Cage<Rc<T
     scope.structural(move || {
         let Some(scope) = weak.upgrade() else { return };
         let next = source.try_with(|nodes| {
-            TreeModel::validate(nodes).map_err(error)?;
             if glory::core::untracked(|| model.with(|old| old.nodes() == nodes)) {
                 return Ok(None);
             }
+            TreeModel::validate(nodes).map_err(error)?;
             TreeModel::new(nodes.clone())
                 .map(|next| Some(Rc::new(next)))
                 .map_err(error)

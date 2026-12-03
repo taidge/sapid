@@ -365,27 +365,29 @@ impl TreeModel {
             return Ok(self.nodes.clone());
         }
         let query = query.to_lowercase();
-        let mut retained = BTreeSet::new();
+        let mut retained = vec![false; self.nodes.len()];
         for (index, node) in self.nodes.iter().enumerate() {
             if node.label.to_lowercase().contains(&query)
                 || node.key.to_lowercase().contains(&query)
             {
                 let mut current = Some(index);
                 while let Some(index) = current {
-                    retained.insert(index);
+                    if retained[index] {
+                        break;
+                    }
+                    retained[index] = true;
                     current = self.parents[index];
                 }
             }
         }
-        let filtered = self
+        // Keeping each match's full ancestor chain preserves the admitted tree.
+        Ok(self
             .nodes
             .iter()
             .enumerate()
-            .filter(|(index, _)| retained.contains(index))
+            .filter(|(index, _)| retained[*index])
             .map(|(_, node)| node.clone())
-            .collect::<Vec<_>>();
-        TreeModel::validate(&filtered)?;
-        Ok(filtered)
+            .collect())
     }
 }
 
@@ -708,6 +710,28 @@ mod tests {
         let mut bad = child;
         bad.parent = None;
         assert_eq!(file_tree_nodes([root, bad]), Err(TreeError::Path));
+    }
+
+    #[test]
+    fn matching_siblings_keep_shared_ancestors_in_declaration_order() {
+        let nodes = [
+            TreeNode::new("a", "Match A").parent("folder"),
+            TreeNode::new("other", "Other"),
+            TreeNode::new("folder", "Folder")
+                .parent("root")
+                .kind(TreeKind::Branch),
+            TreeNode::new("b", "Match B").parent("folder"),
+            TreeNode::new("root", "Root").kind(TreeKind::Branch),
+        ];
+        let result = filter_tree_nodes(&nodes, "match").unwrap();
+        TreeModel::validate(&result).unwrap();
+        assert_eq!(
+            result
+                .iter()
+                .map(|node| node.key.as_str())
+                .collect::<Vec<_>>(),
+            ["a", "folder", "b", "root"]
+        );
     }
 
     #[test]
