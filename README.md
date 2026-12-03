@@ -33,7 +33,7 @@ Try the focused [Markdown example](examples/markdown/README.md).
 - **Documented capabilities.** Each catalog item records implementation scope,
   tests and host boundaries instead of promising uniform platform support.
 
-> **Sapid 0.10.0 targets Glory 0.10.0 and compatible 0.10 patches.**
+> **Sapid 0.10.1 targets Glory 0.10.0 and compatible 0.10 patches.**
 > Rust **1.95+** is required. For source development, keep `sapid`, `glory`,
 > `apace`, `takia` and `wingy` as sibling repositories. See [development versions](docs/development-versions.md).
 
@@ -43,7 +43,7 @@ Add Sapid and Glory to your application:
 
 ```toml
 [dependencies]
-sapid = "0.10.0"
+sapid = "0.10.1"
 glory = { version = "0.10.0", default-features = false }
 ```
 
