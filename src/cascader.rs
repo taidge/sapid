@@ -13,9 +13,7 @@ pub struct Cascader {
 }
 pub fn cascader(key: impl Into<String>) -> Cascader {
     Cascader {
-        inner: crate::tree_select(key)
-            .cascading_columns()
-            .class("sapid-cascader"),
+        inner: crate::tree_select(key).cascading_columns(),
     }
 }
 macro_rules! forward {
