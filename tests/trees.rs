@@ -537,3 +537,108 @@ fn drag_drop_marks_finite_rows_and_allow_drop_requires_a_consumer() {
     );
     assert_eq!(invalid.stats().nodes, 0);
 }
+
+#[test]
+fn keyed_row_selectors_update_focus_selection_expansion_and_checks_across_remounts() {
+    use glory::render::TreeCheckState;
+    use std::collections::BTreeMap;
+
+    let app = App::memory();
+    let root = app.scope().cage(None);
+    let expanded = app.scope().cage(BTreeSet::from(["branch".to_owned()]));
+    let selected = app.scope().cage(BTreeSet::from(["n0".to_owned()]));
+    let checked = app
+        .scope()
+        .cage(BTreeMap::from([("n1".to_owned(), TreeCheckState::Checked)]));
+
+    let mut tree_nodes = vec![TreeNode::new("branch", "Branch").kind(TreeKind::Branch)];
+    for i in 0..128 {
+        tree_nodes.push(TreeNode::new(format!("n{i}"), format!("Item {i}")).parent("branch"));
+    }
+
+    app.mount(
+        tree("large-keyed")
+            .nodes(tree_nodes)
+            .node_ref(root)
+            .expanded(expanded)
+            .selected(selected)
+            .checked(checked),
+    )
+    .unwrap();
+
+    let r = root.get().unwrap();
+    let branch = named(&app, "Branch");
+    let item0 = named(&app, "Item 0");
+    let item1 = named(&app, "Item 1");
+    assert_eq!(tab(&app), branch);
+
+    navigate(&app, r, branch, TreeCommand::Next);
+    app.flush().unwrap();
+    assert_eq!(tab(&app), item0);
+    assert_eq!(
+        items(&app)
+            .into_iter()
+            .filter(|id| app.tree().node(*id).unwrap().descriptor.view().focus == FocusMode::TabStop)
+            .count(),
+        1
+    );
+
+    checked.revise(|map| {
+        map.remove("n1");
+        map.insert("n0".into(), TreeCheckState::Mixed);
+    });
+    app.flush().unwrap();
+    assert_eq!(
+        app.tree()
+            .node(item0)
+            .unwrap()
+            .descriptor
+            .view()
+            .semantics
+            .as_ref()
+            .unwrap()
+            .tree_checked,
+        Some(TreeCheckState::Mixed)
+    );
+    assert_eq!(
+        app.tree()
+            .node(item1)
+            .unwrap()
+            .descriptor
+            .view()
+            .semantics
+            .as_ref()
+            .unwrap()
+            .tree_checked,
+        Some(TreeCheckState::Unchecked)
+    );
+
+    // Collapse and re-expand to retire and remount child rows cleanly.
+    expanded.revise(|set| {
+        set.clear();
+    });
+    app.flush().unwrap();
+    assert_eq!(items(&app).len(), 1);
+
+    expanded.revise(|set| {
+        set.insert("branch".into());
+    });
+    selected.revise(|set| {
+        set.clear();
+        set.insert("n1".into());
+    });
+    app.flush().unwrap();
+    let remounted_item0 = named(&app, "Item 0");
+    assert_eq!(
+        app.tree()
+            .node(remounted_item0)
+            .unwrap()
+            .descriptor
+            .view()
+            .semantics
+            .as_ref()
+            .unwrap()
+            .tree_checked,
+        Some(TreeCheckState::Mixed)
+    );
+}
