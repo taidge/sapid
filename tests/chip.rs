@@ -229,3 +229,75 @@ fn chip_ssr_uses_native_choice_semantics_and_never_pressed_or_tab_states() {
             && !snapshot.html.contains("tabpanel")
     );
 }
+#[test]
+fn chip_and_chip_group_emit_portable_capsule_styles_and_respect_unstyled_and_overrides() {
+    let app = App::memory();
+    let theme = sapid::Theme::default();
+    let invalid = app.scope().cage(false);
+    let custom_border = glory::style::Color(12, 34, 56, 255);
+    app.mount(
+        glory::ui::group().fill((
+            chip().label("Capsule").invalid(invalid),
+            chip()
+                .label("Custom")
+                .style(glory::style::Style::new().border_color(custom_border)),
+            chip().label("Plain").unstyled(),
+            chip_group("single-pills")
+                .default_value("a")
+                .items([chip_item("a", "A"), chip_item("b", "B")]),
+            chip_group("multi-pills")
+                .mode(ChipMode::Multiple)
+                .default_values(["m1".to_owned()])
+                .items([chip_item("m1", "M1"), chip_item("m2", "M2")]),
+        )),
+    )
+    .unwrap();
+
+    let chips = find(&app, "sapid-chip");
+    let capsule_style = |id: NodeId| {
+        app.tree()
+            .node(id)
+            .unwrap()
+            .descriptor
+            .view()
+            .style
+            .to_owned()
+    };
+    assert_eq!(capsule_style(chips[0]).radius, Some(999.0));
+    assert_eq!(capsule_style(chips[0]).background, Some(theme.input));
+    assert_eq!(capsule_style(chips[0]).border_color, Some(theme.border));
+    assert_eq!(capsule_style(chips[1]).border_color, Some(custom_border));
+    assert_eq!(capsule_style(chips[2]).radius, None);
+    assert_eq!(capsule_style(chips[2]).background, None);
+
+    app.dispatch(chips[0], Event::CheckedChanged(true)).unwrap();
+    assert_eq!(capsule_style(chips[0]).border_color, Some(theme.accent));
+
+    invalid.revise(|v| *v = true);
+    app.flush().unwrap();
+    assert_eq!(capsule_style(chips[0]).border_color, Some(theme.danger));
+
+    let radios = find(&app, "sapid-radio");
+    assert_eq!(capsule_style(radios[0]).radius, Some(999.0));
+    assert_eq!(capsule_style(radios[0]).border_color, Some(theme.accent));
+    assert_eq!(capsule_style(radios[1]).border_color, Some(theme.border));
+    assert_eq!(
+        capsule_style(find(&app, "sapid-radio-group-items")[0]).flex_wrap,
+        Some(glory::style::FlexWrap::Wrap)
+    );
+
+    let multi_items = find(&app, "sapid-checkbox-group-item");
+    assert_eq!(capsule_style(multi_items[0]).radius, Some(999.0));
+    assert_eq!(
+        capsule_style(multi_items[0]).border_color,
+        Some(theme.accent)
+    );
+    assert_eq!(
+        capsule_style(multi_items[1]).border_color,
+        Some(theme.border)
+    );
+    assert_eq!(
+        capsule_style(find(&app, "sapid-checkbox-group")[0]).flex_wrap,
+        Some(glory::style::FlexWrap::Wrap)
+    );
+}

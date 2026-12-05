@@ -5,13 +5,46 @@ use glory::render::{Event, EventKind, FocusMode, NodeId, Orientation};
 use glory::ui::{Result, Widget};
 use glory::{Cage, Scope, Vary};
 
+pub(crate) fn pill_style(
+    theme: &crate::Theme,
+    checked: bool,
+    invalid: bool,
+) -> glory::style::Style {
+    let border = if invalid {
+        theme.danger
+    } else if checked {
+        theme.accent
+    } else {
+        theme.border
+    };
+    glory::style::Style {
+        align: Some(glory::style::Align::Center),
+        background: Some(theme.input),
+        ..glory::style::Style::new()
+            .display(glory::style::Display::InlineFlex)
+            .max_width(glory::style::Limit::Percent(100.0))
+            .padding(glory::style::Edges {
+                top: 6.0,
+                bottom: 6.0,
+                left: 12.0,
+                right: 12.0,
+            })
+            .margin(glory::style::Edges::all(0.0))
+            .gap(0.0)
+            .radius(999.0)
+            .border_width(glory::style::Edges::all(1.0))
+            .border_style(glory::style::BorderStyle::Solid)
+            .border_color(border)
+    }
+}
+
 pub struct Chip {
     inner: Option<crate::Checkbox>,
     class: Vary<String>,
 }
 pub fn chip() -> Chip {
     Chip {
-        inner: Some(crate::checkbox()),
+        inner: Some(crate::checkbox().pill()),
         class: "".into(),
     }
 }
@@ -248,6 +281,7 @@ impl Widget for ChipGroup {
             ChipMode::Single => {
                 let value = std::mem::take(&mut self.single);
                 let mut group = crate::radio_group(&self.key)
+                    .pill_items()
                     .label(self.label.clone())
                     .orientation(Orientation::Horizontal)
                     .theme(self.common.theme.clone())
@@ -295,16 +329,19 @@ impl Widget for ChipGroup {
             ChipMode::Multiple => {
                 let value = std::mem::take(&mut self.multiple);
                 let custom_style = self.common.style.clone();
+                let unstyled = self.common.unstyled;
                 let style = scope.bond(move || {
-                    crate::appearance::merge(
-                        glory::style::Style::new()
-                            .display(glory::style::Display::Flex)
-                            .flex_direction(glory::style::FlexDirection::Row)
-                            .gap(8.0),
-                        custom_style.get(),
-                    )
+                    let mut base = glory::style::Style::new()
+                        .display(glory::style::Display::Flex)
+                        .flex_direction(glory::style::FlexDirection::Row)
+                        .gap(8.0);
+                    if !unstyled {
+                        base.flex_wrap = Some(glory::style::FlexWrap::Wrap);
+                    }
+                    crate::appearance::merge(base, custom_style.get())
                 });
                 let mut group = crate::checkbox_group(&self.key)
+                    .pill_items()
                     .max_values(self.max_values)
                     .label(self.label.clone())
                     .theme(self.common.theme.clone())
