@@ -1,7 +1,7 @@
 #![cfg(feature = "dates")]
 use glory::prelude::*;
 use glory::render::{EventKind, NodeId, Props};
-use sapid::prelude::*;
+use sapid::{MAX_CALENDAR_EXCLUDED_DATES, MAX_DATE_PICKER_PRESETS, prelude::*};
 use std::{
     cell::{Cell, RefCell},
     rc::Rc,
