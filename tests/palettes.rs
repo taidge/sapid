@@ -404,3 +404,17 @@ fn structural_stylesheet_only_references_defined_theme_or_local_custom_propertie
         ".sapid-switch:where(:not(.sapid-unstyled)) input{appearance:none;width:var(--sp-switch-width,46px);height:var(--sp-switch-height,24px);"
     ));
 }
+
+#[test]
+fn builtin_presets_keep_borrowed_static_names_across_clones() {
+    for preset in [
+        Theme::default(),
+        Theme::blue_light(),
+        Theme::blue_dark(),
+        Theme::green_light(),
+        Theme::green_dark(),
+    ] {
+        assert!(matches!(preset.name, std::borrow::Cow::Borrowed(_)));
+        assert!(matches!(preset.clone().name, std::borrow::Cow::Borrowed(_)));
+    }
+}

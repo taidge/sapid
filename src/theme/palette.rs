@@ -26,12 +26,16 @@ macro_rules! palette {
         }
         #[derive(Clone,Debug,PartialEq)]
         pub struct Theme {
-            pub name:String, pub scheme:ColorScheme, pub shades:[Color;10],pub series:[Color;8],
+            pub name:std::borrow::Cow<'static,str>, pub scheme:ColorScheme, pub shades:[Color;10],pub series:[Color;8],
             $(pub $field:Color,)+ pub radius:f64,pub tokens:ThemeTokens,
         }
         impl Theme {
+            pub(super) fn from_builtin(name:&'static str,scheme:ColorScheme,colors:Palette)->Self {
+                Self { name:std::borrow::Cow::Borrowed(name),scheme,shades:colors.shades,series:colors.series,
+                    $($field:colors.$field,)+radius:4.,tokens:ThemeTokens::default() }
+            }
             /// Apply an already resolved palette; no mode-dependent colors are synthesized.
-            pub fn from_palette(name:impl Into<String>,scheme:ColorScheme,colors:Palette)->Result<Self,glory::render::Error> {
+            pub fn from_palette(name:impl Into<std::borrow::Cow<'static,str>>,scheme:ColorScheme,colors:Palette)->Result<Self,glory::render::Error> {
                 let theme=Self { name:name.into(),scheme,shades:colors.shades,series:colors.series,
                     $($field:colors.$field,)+radius:4.,tokens:ThemeTokens::default() };
                 theme.validate()?; Ok(theme)
