@@ -29,7 +29,10 @@ pub fn sections(id: &str, theme: sapid::Theme) -> Vec<DetailSection> {
                 title: $title,
                 note: $note,
                 example: Box::new($module::demo(theme.clone())),
-                source: include_str!(concat!(stringify!($module), ".rs")),
+                source: crate::showcase_source_archive::get(concat!(
+                    "showcase_data_input_docs/",
+                    stringify!($module)
+                )),
             }
         };
     }

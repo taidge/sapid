@@ -17,7 +17,7 @@ mod year_picker_input_properties;
 
 struct Example {
     title: &'static str,
-    source: &'static str,
+    source: fn() -> String,
     build: fn(sapid::Theme) -> Box<dyn glory::ui::Widget>,
 }
 fn find(id: &str) -> Option<Example> {
@@ -25,7 +25,12 @@ fn find(id: &str) -> Option<Example> {
         ($module:ident, $title:literal) => {
             Example {
                 title: $title,
-                source: include_str!(concat!(stringify!($module), ".rs")),
+                source: || {
+                    crate::showcase_source_archive::get(concat!(
+                        "showcase_field_docs/",
+                        stringify!($module)
+                    ))
+                },
                 build: |theme| Box::new($module::demo(theme)),
             }
         };
@@ -56,7 +61,7 @@ pub fn section(id: &str, theme: sapid::Theme) -> Option<DetailSection> {
         title: example.title,
         note: "Change the field appearance and its label, description and validation message.",
         example: (example.build)(theme),
-        source: example.source,
+        source: (example.source)(),
     })
 }
 pub fn navigation(id: &str) -> Option<(&'static str, &'static str)> {

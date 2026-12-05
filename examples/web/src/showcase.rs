@@ -523,7 +523,12 @@ fn saved_actions(
     })
 }
 
-fn source(code: &'static str, theme: Theme, full: bool) -> impl Widget {
+fn source(
+    code: impl Into<std::borrow::Cow<'static, str>>,
+    theme: Theme,
+    full: bool,
+) -> impl Widget {
+    let code: std::rc::Rc<str> = code.into().into();
     widget(move |scope| {
         let expanded = scope.cage(full);
         // Only the first 250px are visible in a collapsed example. Tokenize the
@@ -532,11 +537,13 @@ fn source(code: &'static str, theme: Theme, full: bool) -> impl Widget {
             .match_indices('\n')
             .nth(15)
             .map_or(code.len(), |(end, _)| end);
+        let copy_code = code.to_string();
+        let shown_code = code.clone();
         let shown = scope.bond(move || {
             if expanded.get() {
-                code.to_owned()
+                shown_code.to_string()
             } else {
-                code[..preview_end].to_owned()
+                shown_code[..preview_end].to_owned()
             }
         });
         let class = scope.bond(move || {
@@ -562,7 +569,7 @@ fn source(code: &'static str, theme: Theme, full: bool) -> impl Widget {
                         .theme(theme.clone())
                         .size(sapid::Size::ExtraSmall)
                         .label("Copy code")
-                        .source(code),
+                        .source(copy_code),
                 )),
                 view().class("site-code-body").fill(
                     sapid::code_highlight()

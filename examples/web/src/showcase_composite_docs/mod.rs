@@ -33,7 +33,10 @@ pub fn sections(slug: &str, theme: sapid::Theme) -> Vec<DetailSection> {
                 title: $title,
                 note: $note,
                 example: Box::new($module::demo(theme.clone())),
-                source: include_str!(concat!(stringify!($module), ".rs")),
+                source: crate::showcase_source_archive::get(concat!(
+                    "showcase_composite_docs/",
+                    stringify!($module)
+                )),
             }
         };
     }
@@ -44,70 +47,90 @@ pub fn sections(slug: &str, theme: sapid::Theme) -> Vec<DetailSection> {
                 title: "Custom accordion styles",
                 note: "The expanded fruit lifts above the surrounding controls.",
                 example: Box::new(accordion_custom_styles::demo(theme.clone())),
-                source: include_str!("accordion_custom_styles.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_composite_docs/accordion_custom_styles",
+                ),
             },
             DetailSection {
                 id: "accordion-plus",
                 title: "Change chevron",
                 note: "Expand an item to rotate its plus icon.",
                 example: Box::new(accordion_plus::demo(theme.clone())),
-                source: include_str!("accordion_plus.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_composite_docs/accordion_plus",
+                ),
             },
             DetailSection {
                 id: "accordion-style-selectors",
                 title: "Component Styles API",
                 note: "Hover or focus a selector to outline the corresponding component element.",
                 example: Box::new(accordion_style_selectors::demo(theme.clone())),
-                source: include_str!("accordion_style_selectors.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_composite_docs/accordion_style_selectors",
+                ),
             },
             DetailSection {
                 id: "accordion-transition-none",
                 title: "Without transition",
                 note: "Open and close a panel with a transition duration of 0 milliseconds.",
                 example: Box::new(accordion_transition_none::demo(theme.clone())),
-                source: include_str!("accordion_transition_none.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_composite_docs/accordion_transition_none",
+                ),
             },
             DetailSection {
                 id: "accordion-transition-slow",
                 title: "Slow transition",
                 note: "Open and close a panel with a transition duration of 500 milliseconds.",
                 example: Box::new(accordion_transition_slow::demo(theme.clone())),
-                source: include_str!("accordion_transition_slow.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_composite_docs/accordion_transition_slow",
+                ),
             },
             DetailSection {
                 id: "accordion-labels",
                 title: "Custom control label",
                 note: "Each control contains an avatar, a title and a description.",
                 example: Box::new(accordion_labels::demo(theme.clone())),
-                source: include_str!("accordion_labels.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_composite_docs/accordion_labels",
+                ),
             },
             DetailSection {
                 id: "accordion-icons",
                 title: "With icons",
                 note: "Each disclosure keeps its own leading icon and direction indicator.",
                 example: Box::new(accordion_icons::demo(theme.clone())),
-                source: include_str!("accordion_icons.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_composite_docs/accordion_icons",
+                ),
             },
             DetailSection {
                 id: "accordion-composed",
                 title: "Compose controls",
                 note: "The adjacent action runs independently of disclosure activation.",
                 example: Box::new(accordion_composed::demo(theme.clone())),
-                source: include_str!("accordion_composed.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_composite_docs/accordion_composed",
+                ),
             },
             DetailSection {
                 id: "accordion-no-collapse",
                 title: "Disable collapse",
                 note: "Select another question to switch panels while keeping one answer open.",
                 example: Box::new(accordion_no_collapse::demo(theme.clone())),
-                source: include_str!("accordion_no_collapse.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_composite_docs/accordion_no_collapse",
+                ),
             },
             DetailSection {
                 id: "accordion-unstyled",
                 title: "Unstyled Accordion",
                 note: "Expand each answer using the unstyled control.",
                 example: Box::new(accordion_unstyled::demo(theme.clone())),
-                source: include_str!("accordion_unstyled.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_composite_docs/accordion_unstyled",
+                ),
             },
             section!(
                 accordion_variants,
@@ -178,14 +201,18 @@ pub fn sections(slug: &str, theme: sapid::Theme) -> Vec<DetailSection> {
                 title: "Opposite content",
                 note: "Timestamps occupy the column opposite the event description.",
                 example: Box::new(timeline_opposite::demo(theme.clone())),
-                source: include_str!("timeline_opposite.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_composite_docs/timeline_opposite",
+                ),
             },
             DetailSection {
                 id: "timeline-alternate",
                 title: "Alternate items",
                 note: "Timeline items alternate across the central line.",
                 example: Box::new(timeline_alternate::demo(theme.clone())),
-                source: include_str!("timeline_alternate.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_composite_docs/timeline_alternate",
+                ),
             },
             section!(
                 timeline_progress,
