@@ -1,5 +1,9 @@
 //! A focus-preserving listbox over intrinsic combobox/option refinements.
-use std::{cell::RefCell, collections::BTreeMap, rc::Rc};
+use std::{
+    cell::RefCell,
+    collections::{BTreeMap, HashMap},
+    rc::Rc,
+};
 
 use glory::render::{
     ChoiceCommand, ComboboxKind, Event, EventKind, FocusMode, FormControl, Layer, LayerFocus,
@@ -858,6 +862,20 @@ impl Widget for Select {
                 })
                 .show_in(&items_scope)?;
         }
+        let option_class = format!("sapid-select-option {}", self.common.theme.class());
+        let option_base_style = if self.common.unstyled {
+            Style::new()
+        } else {
+            let mut base = self.common.theme.control(self.common.size);
+            base.border_width = Some(Edges::all(0.0));
+            base.background = Some(Color(0, 0, 0, 0));
+            base
+        };
+        let initial_selected = selected.get_untracked();
+        let initial_active = state.cursor.current().ok().flatten();
+        let option_total = config.options().count();
+        let mut selected_slots = HashMap::with_capacity(option_total);
+        let mut active_slots = Vec::with_capacity(option_total);
         for entry in config.entries.iter() {
             match entry {
                 SelectEntry::Option(option) => mount_option(
@@ -869,10 +887,16 @@ impl Widget for Select {
                         key: &self.key,
                         owner: &panel_id,
                         common: &self.common,
+                        option_class: &option_class,
+                        base_style: &option_base_style,
                         content: self.option_content.get(option.key.as_str()),
                         check_position: self.check_position,
                         aligned_labels: self.aligned_labels,
+                        initial_selected: initial_selected.as_deref(),
+                        initial_active: initial_active.as_ref(),
                     },
+                    &mut selected_slots,
+                    &mut active_slots,
                 )?,
                 entry => {
                     let SelectEntry::Group(group) = entry else {
@@ -902,16 +926,59 @@ impl Widget for Select {
                                 key: &self.key,
                                 owner: &panel_id,
                                 common: &self.common,
+                                option_class: &option_class,
+                                base_style: &option_base_style,
                                 content: self.option_content.get(option.key.as_str()),
                                 check_position: self.check_position,
                                 aligned_labels: self.aligned_labels,
+                                initial_selected: initial_selected.as_deref(),
+                                initial_active: initial_active.as_ref(),
                             },
+                            &mut selected_slots,
+                            &mut active_slots,
                         )?;
                     }
                     items_scope.retain(group_scope)?;
                 }
             }
         }
+        let mut prev_selected = initial_selected;
+        scope.structural(move || {
+            let next = selected.get();
+            if next == prev_selected {
+                return;
+            }
+            if let Some(old) = prev_selected.take()
+                && let Some(slot) = selected_slots.get(&old)
+            {
+                let _ = slot.try_revise(|v| *v = false);
+            }
+            if let Some(cur) = next.as_ref()
+                && let Some(slot) = selected_slots.get(cur)
+            {
+                let _ = slot.try_revise(|v| *v = true);
+            }
+            prev_selected = next;
+        });
+        let cursor_state = state.clone();
+        let mut prev_active = initial_active;
+        scope.structural(move || {
+            let next = cursor_state.cursor.current().ok().flatten();
+            if next == prev_active {
+                return;
+            }
+            if let Some(old) = prev_active.take()
+                && let Some((_, slot)) = active_slots.iter().find(|(m, _)| m == &old)
+            {
+                let _ = slot.try_revise(|v| *v = false);
+            }
+            if let Some(cur) = next.as_ref()
+                && let Some((_, slot)) = active_slots.iter().find(|(m, _)| m == cur)
+            {
+                let _ = slot.try_revise(|v| *v = true);
+            }
+            prev_active = next;
+        });
         content.retain(items_scope)?;
         let form_meta = metadata;
         let proxy_meta = scope.bond(move || {
@@ -1070,9 +1137,13 @@ struct OptionPresentation<'a> {
     key: &'a str,
     owner: &'a SemanticId,
     common: &'a Common,
+    option_class: &'a str,
+    base_style: &'a Style,
     content: Option<&'a SelectOptionContent>,
     check_position: SelectCheckPosition,
     aligned_labels: bool,
+    initial_selected: Option<&'a str>,
+    initial_active: Option<&'a crate::collection::CollectionMember>,
 }
 
 fn mount_option(
@@ -1081,14 +1152,20 @@ fn mount_option(
     option: &glory::render::SelectOption,
     group_disabled: bool,
     presentation: OptionPresentation<'_>,
+    selected_slots: &mut HashMap<String, Cage<bool>>,
+    active_slots: &mut Vec<(crate::collection::CollectionMember, Cage<bool>)>,
 ) -> Result {
     let OptionPresentation {
         key,
         owner,
         common,
+        option_class,
+        base_style,
         content,
         check_position,
         aligned_labels,
+        initial_selected,
+        initial_active,
     } = presentation;
     let parent = scope;
     let item_scope = parent.child()?;
@@ -1103,9 +1180,11 @@ fn mount_option(
         enabled,
         option.label.clone(),
     )?;
-    let selected = state.selected;
-    let option_key = option.key.as_str().to_owned();
-    let check_key = option_key.clone();
+    let option_key = option.key.as_str();
+    let is_selected = scope.cage(initial_selected == Some(option_key));
+    selected_slots.insert(option_key.to_owned(), is_selected);
+    let is_active = scope.cage(initial_active == Some(&member));
+    active_slots.push((member.clone(), is_active));
     let semantic_owner = owner.clone();
     let metadata = scope.bond(move || {
         Some(Box::new(Semantics {
@@ -1113,43 +1192,36 @@ fn mount_option(
             option: Some(OptionSemantics {
                 owner: semantic_owner.clone(),
             }),
-            selected: Some(selected.get().as_deref() == Some(&option_key)),
+            selected: Some(is_selected.get()),
             ..Default::default()
         }))
     });
     let controller = state.clone();
     let weak = scope.downgrade();
-    let choose_key = option.key.as_str().to_owned();
+    let choose_key = option_key.to_owned();
     let pointer = state.clone();
     let weak_pointer = scope.downgrade();
-    let pointer_member = member.clone();
-    let mut base = if common.unstyled {
-        Style::new()
-    } else {
-        common.theme.control(common.size)
-    };
-    if !common.unstyled {
-        base.border_width = Some(Edges::all(0.0));
-        base.background = Some(Color(0, 0, 0, 0));
-    }
-    let styled = state.clone();
-    let styled_member = member.clone();
-    let accent = common.theme.accent_soft;
-    let foreground = common.theme.accent_text;
-    let plain = common.unstyled;
-    let style = scope.bond(move || {
-        let mut value = base.clone();
-        if !plain && styled.cursor.current().ok().flatten().as_ref() == Some(&styled_member) {
-            value.background = Some(accent);
-            value.color = Some(foreground);
-        }
-        value
-    });
+    let pointer_member = member;
     let mut option_button = glory::ui::button()
         .label(option.label.clone())
         .focus(FocusMode::Programmatic)
-        .class(format!("sapid-select-option {}", common.theme.class()))
-        .style(style)
+        .class(option_class.to_owned());
+    if common.unstyled {
+        option_button = option_button.style(Style::new());
+    } else {
+        let base = base_style.clone();
+        let accent = common.theme.accent_soft;
+        let foreground = common.theme.accent_text;
+        option_button = option_button.style(scope.bond(move || {
+            let mut value = base.clone();
+            if is_active.get() {
+                value.background = Some(accent);
+                value.color = Some(foreground);
+            }
+            value
+        }));
+    }
+    let mut option_button = option_button
         .semantics(metadata)
         .node_ref(reference)
         .enabled(enabled)
@@ -1177,7 +1249,7 @@ fn mount_option(
             }
         });
     if content.is_some() || check_position != SelectCheckPosition::Hidden {
-        let checked = scope.bond(move || selected.get().as_deref() == Some(check_key.as_str()));
+        let checked = scope.bond(move || is_selected.get());
         let check = || option_check(scope, checked, aligned_labels);
         let mut row: Vec<Box<dyn Widget>> = Vec::with_capacity(4);
         if check_position == SelectCheckPosition::Left {
