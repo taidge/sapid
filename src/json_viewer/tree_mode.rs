@@ -91,11 +91,7 @@ pub(super) fn show(state: Rc<State>, projection: Cage<Rc<Projection>>, scope: &S
     let data = scope.bond(move || projection.with(|value| value.nodes.clone()));
     let expand_state = state.clone();
     let expanded = scope.bond(move || {
-        let accepted = expand_state
-            .accepted_paths
-            .get()
-            .into_iter()
-            .collect::<BTreeSet<_>>();
+        let accepted = expand_state.expanded_set.get();
         let search = expand_state.search.get();
         projection.with(|value| {
             value

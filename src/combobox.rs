@@ -1,6 +1,6 @@
 //! An editable combobox retaining the host Input editing protocol.
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, HashSet},
     rc::{Rc, Weak},
 };
 
@@ -396,13 +396,16 @@ fn validate_values(config: &SelectProps, values: &[String]) -> Result {
     if values.len() > MAX_MULTI_SELECT_VALUES {
         return Err(invalid("multiple selection exceeds 256 selected keys"));
     }
-    for (index, key) in values.iter().enumerate() {
-        if key.len() > 64
-            || values[..index].contains(key)
-            || !config
-                .options()
-                .any(|(option, _)| option.key.as_str() == key)
-        {
+    if values.is_empty() {
+        return Ok(());
+    }
+    let known: HashSet<&str> = config
+        .options()
+        .map(|(option, _)| option.key.as_str())
+        .collect();
+    let mut seen = HashSet::with_capacity(values.len());
+    for key in values {
+        if key.len() > 64 || !seen.insert(key.as_str()) || !known.contains(key.as_str()) {
             return Err(invalid(
                 "multiple selection requires unique known bounded keys",
             ));
@@ -479,6 +482,7 @@ struct State {
 struct Multiple {
     values: Control<Vec<String>>,
     selected: Cage<Vec<String>>,
+    selected_set: glory::Bond<Rc<HashSet<String>>>,
     changed: Callback<Vec<String>>,
     maximum: usize,
     hide_picked: bool,
@@ -572,9 +576,9 @@ impl State {
     }
     fn option_admitted(&self, key: &str) -> bool {
         self.multiple.as_ref().is_none_or(|multiple| {
-            multiple.selected.with(|values| {
-                values.len() < multiple.maximum || values.iter().any(|value| value == key)
-            })
+            multiple
+                .selected_set
+                .with(|values| values.len() < multiple.maximum || values.contains(key))
         })
     }
     fn select_all(&self, clear: bool) -> Result {
@@ -598,18 +602,21 @@ impl State {
                 validate_search(search)?;
                 Ok::<_, glory::ui::Error>(search.to_lowercase())
             })??;
+            let mut seen: HashSet<String> = values.iter().cloned().collect();
             for (option, group_disabled) in self.config.options() {
                 if !option.disabled
                     && !group_disabled
                     && self.filter.matches(&option.label, &query)
-                    && !values.iter().any(|key| key == option.key.as_str())
+                    && !seen.contains(option.key.as_str())
                 {
                     if values.len() == multiple.maximum {
                         return Err(invalid(
                             "multiple select-all exceeds configured selection limit",
                         ));
                     }
-                    values.push(option.key.as_str().to_owned());
+                    let key = option.key.as_str().to_owned();
+                    seen.insert(key.clone());
+                    values.push(key);
                 }
             }
             if multiple
@@ -1073,9 +1080,12 @@ impl Widget for Combobox {
                 }
                 validate_values(&check_config, values)
             })?;
+            let selected_set = scope
+                .bond(move || selected.with(|values| Rc::new(values.iter().cloned().collect())));
             Some(Multiple {
                 values,
                 selected,
+                selected_set,
                 changed: Callback::new(self.values_changed.take()),
                 maximum,
                 hide_picked: self.hide_picked_options,
@@ -1144,20 +1154,18 @@ impl Widget for Combobox {
         let picked = multiple
             .as_ref()
             .filter(|m| m.hide_picked)
-            .map(|m| m.selected);
+            .map(|m| m.selected_set);
         let matches = scope.bond(move || {
             let query = query.get();
-            let picked = picked.map(|values| values.get()).unwrap_or_default();
-            let picked = picked
-                .iter()
-                .map(String::as_str)
-                .collect::<std::collections::HashSet<_>>();
+            let picked = picked.map(|set| set.get());
             let mut matches = Matches::default();
             for (index, (option, _)) in options.options().enumerate() {
                 if matches.rows.len() == limit {
                     break;
                 }
-                if !picked.contains(option.key.as_str())
+                if !picked
+                    .as_ref()
+                    .is_some_and(|set| set.contains(option.key.as_str()))
                     && (query.is_empty() || filter.matches(&option.label, &query))
                 {
                     matches
@@ -2051,14 +2059,17 @@ impl Widget for Combobox {
                     ..Default::default()
                 }))
             });
-            let proxy_multiple = state.multiple.as_ref().map(|multiple| multiple.selected);
+            let proxy_multiple = state
+                .multiple
+                .as_ref()
+                .map(|multiple| multiple.selected_set);
             let declared = config.clone();
             let selection = scope.bond(move || {
                 if let Some(selected) = proxy_multiple {
                     selected.with(|keys| {
                         declared
                             .options()
-                            .filter(|(option, _)| keys.iter().any(|key| key == option.key.as_str()))
+                            .filter(|(option, _)| keys.contains(option.key.as_str()))
                             .map(|(option, _)| option.key.clone())
                             .collect::<Vec<_>>()
                     })
@@ -2209,7 +2220,10 @@ fn mount_option(
         option.label.clone(),
     )?;
     let selected = state.selected;
-    let multiple = state.multiple.as_ref().map(|multiple| multiple.selected);
+    let multiple = state
+        .multiple
+        .as_ref()
+        .map(|multiple| multiple.selected_set);
     let option_key = option.key.as_str().to_owned();
     let semantic_owner = owner.clone();
     let checked = scope.bond(move || {
