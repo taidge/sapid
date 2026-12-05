@@ -1,7 +1,7 @@
 # Sapid 全量验收记录
 
 2026-10-29 的 Glory 新 `main` 同步、`Vary` API、引擎固定版本及重新执行的验证，
-见 [Glory main 迁移记录](glory-main-migration-2026-10-29.md)。下文保留原目录验收批次。
+见 [Glory main 迁移记录](https://github.com/taidge/sapid/blob/main/docs/glory-main-migration-2026-10-29.md)。下文保留原目录验收批次。
 
 本文的 `D:/BuildCache/...` 链接是原始执行机器上的历史产物位置，不是仓库文件或公开下载地址。
 跨机器复核时，按 [验收证据归档说明](../RELEASING.md#acceptance-evidence) 获取对应 CI run 或
