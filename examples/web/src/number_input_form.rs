@@ -134,7 +134,7 @@ pub fn form(scope: &Scope, theme: Theme) -> (impl Widget + use<>, State) {
         },
     )
 }
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", not(feature = "public-showcase")))]
 mod browser {
     use super::*;
     use glory::web::WebApp;
@@ -226,7 +226,7 @@ mod browser {
             let id = state.reference.get().ok_or_else(|| js("missing input"))?;
             app.app()
                 .scope()
-                .batch(|| {
+                .batch(|| -> glory::ui::Result<()> {
                     for _ in 0..2 {
                         app.app().dispatch(
                             id,
@@ -236,7 +236,7 @@ mod browser {
                             },
                         )?;
                     }
-                    glory::ui::Result::Ok(())
+                    Ok(())
                 })
                 .map_err(js)?
                 .map_err(js)?;

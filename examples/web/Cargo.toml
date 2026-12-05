@@ -14,7 +14,7 @@ resolver = "3"
 crate-type = ["cdylib", "rlib"]
 
 [features]
-# The public site does not expose the four legacy gallery mounting protocols.
+# The public site excludes the legacy 8794 fixture mounting protocols.
 # Default builds retain them for the independent 8794 acceptance fixtures.
 public-showcase = []
 wry-showcase = ["glory/wry"]
@@ -38,6 +38,8 @@ web-sys = { version = "=0.3.107", features = ["Window", "Document", "Element", "
 opt-level = "z"
 lto = true
 codegen-units = 1
+debug = false
+strip = "debuginfo"
 
 # Exercise the sibling Glory source with a single set of public widget types.
 [patch.crates-io]
