@@ -51,7 +51,7 @@ async (hostPage) => {
       const read=page.getByRole('checkbox',{name:'Read',exact:true}),write=page.getByRole('checkbox',{name:'Write',exact:true}),fixed=page.getByRole('checkbox',{name:'Inherited',exact:true});
       assert(await mixed.evaluate(e=>e.tagName==='INPUT'&&e.type==='checkbox'&&e.indeterminate&&!e.checked),`${mode}: mixed native state`);
       assert(await featured.locator('..').evaluate(e=>e.getBoundingClientRect().width<200),`${mode}: chip remains content-sized in Field`);
-      assert(await toggle.evaluate(e=>getComputedStyle(e).appearance==='none'&&Math.abs(e.getBoundingClientRect().width-34)<1),`${mode}: switch track styling`);
+      assert(await toggle.evaluate(e=>getComputedStyle(e).appearance==='none'&&Math.abs(e.getBoundingClientRect().width-46)<1&&Math.abs(e.getBoundingClientRect().height-24)<1),`${mode}: switch track styling`);
       assert(await toggle.evaluate(e=>e.tagName==='INPUT'&&e.type==='checkbox'&&!e.checked&&e.required),`${mode}: switch native Field control`);
       assert(await all.evaluate(e=>e.indeterminate)&&await fixed.isDisabled(),`${mode}: group mixed/disabled`);
       await mixed.evaluate(e=>window.savedMixed=e);await toggle.evaluate(e=>window.savedSwitch=e);
