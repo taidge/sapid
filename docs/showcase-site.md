@@ -1,9 +1,9 @@
 # Glory + Sapid 展示站
 
 2026-11-04 对全部 181 个 Mantine 共同页面的逐页复核见
-[页面审查清单](shared-page-review-2026-11-04.md)。报告包含桌面/窄屏/深色截图审查、
+[页面审查清单](https://github.com/taidge/sapid/blob/main/docs/shared-page-review-2026-11-04.md)。报告包含桌面/窄屏/深色截图审查、
 已复现问题、功能定义差异和后续优先级；它不把当前有限实现状态等同于完整上游功能对齐。
-逐项修复及验收进度见 [修复记录](shared-page-remediation.md)。
+逐项修复及验收进度见 [修复记录](https://github.com/taidge/sapid/blob/main/docs/shared-page-remediation.md)。
 
 2026-11-06 的修复记录已完成全部 181 个共有页面，包含优先 27 页的交互回归。
 文档页面主标题和分节标题统一为常规字重 400；日程日期分组另以 16px 常规字重呈现。

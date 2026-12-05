@@ -5,7 +5,7 @@
 
 ## 2026-11-22 逐例核对
 
-[Mantine 9.8.2 对照清单](showcase-mantine-examples.json) 按官方页面的示例顺序记录本地章节、配置名和 Styles API 选择器。
+[Mantine 9.8.2 对照清单](https://github.com/taidge/sapid/blob/main/docs/showcase-mantine-examples.json) 按官方页面的示例顺序记录本地章节、配置名和 Styles API 选择器。
 同一页的同名章节按出现位置区分。已有独立示例记为 `paired`，一个本地章节只覆盖部分行为时记为 `partial`，尚未找到对应实现时记为 `missing`。
 
 在 Sapid 仓库运行 `node scripts/showcase-example-review.cjs local` 和 `node scripts/showcase-example-review.cjs upstream` 可分别采集两侧截图。

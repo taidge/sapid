@@ -78,7 +78,7 @@ accepts the next proposal so an exit is always available.
 
 The two thumbnail assets are local fictional samples from the built-in image
 generator; their complete prompts and provenance are in
-[generated-showcase-media.json](generated-showcase-media.json). They make no
+[generated-showcase-media.json](https://github.com/taidge/sapid/blob/main/docs/generated-showcase-media.json). They make no
 claim about a real person or location. Native image transport is an independent
 explicit host capability, not a grant inferred from a URL in an example.
 

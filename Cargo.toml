@@ -8,7 +8,28 @@ license = "Apache-2.0"
 description = "Composable semantic widgets for Glory"
 homepage = "https://sapid.taidge.org"
 repository = "https://github.com/taidge/sapid"
-exclude = ["/.github/", "/scripts/"]
+exclude = [
+    "/.github/",
+    "/scripts/",
+    "/AGENTS.md",
+    "/rustfmt.toml",
+    "/typos.toml",
+    "/deploy/tools/",
+    "/docs/capability-evidence-review-2026-11-06.md",
+    "/docs/capability-matrix.json",
+    "/docs/ci-remediation-2026-11-06.md",
+    "/docs/generated-showcase-media.json",
+    "/docs/glory-main-migration-2026-10-29.md",
+    "/docs/mantine-api-audit.json",
+    "/docs/mantine-api-decisions.json",
+    "/docs/quality-review-2026-10-30.md",
+    "/docs/quality-review-2026-11-09.md",
+    "/docs/shared-page-remediation.json",
+    "/docs/shared-page-remediation.md",
+    "/docs/shared-page-review-2026-11-04.json",
+    "/docs/shared-page-review-2026-11-04.md",
+    "/docs/showcase-mantine-examples.json",
+]
 
 [features]
 default = []
@@ -21,10 +42,10 @@ json = ["dep:serde_json"]
 dates = []
 
 [dependencies]
-unicode-normalization = { version = "=0.1.26", optional = true, default-features = false }
-phonenumber = { version = "=0.3.10", optional = true }
+unicode-normalization = { version = "0.1.26", optional = true, default-features = false }
+phonenumber = { version = "0.3.10", optional = true }
 glory = { version = "0.10.0", default-features = false }
-serde_json = { version = "=1.0.154", features = ["raw_value"], optional = true }
+serde_json = { version = "1.0.154", features = ["raw_value"], optional = true }
 
 [dev-dependencies]
 glory = { version = "0.10.0", default-features = false, features = ["ssr", "dsl"] }

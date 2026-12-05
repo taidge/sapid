@@ -195,7 +195,7 @@ polymorphic component、任意 Recharts/Tiptap/Embla 插件或全局 provider。
 | [Modals manager](https://mantine.dev/x/modals/) | ModalsManager：app-local 有界队列、confirm/cancel、结果/更新 | 缺任意 React context modal 注册；有限 typed request 可以扩展，不采纳全局 registry/任意组件注入。 | P2 |
 | [Rich text editor](https://mantine.dev/x/tiptap/) | RichTextEditor：有限 RichDocument、格式/selection/history、controlled、placeholder、subtle 与无工具栏/只读/禁用状态 | 不是 Tiptap plugin/HTML 编辑器；任意 extension、表格、任务、图片上传、源码模式、语法高亮和协同编辑属于显式架构边界，必须先扩展 Glory 的有限文档/编辑协议，不能用字符串 HTML 或页面脚本伪装。 | 边界 |
 
-完整 Props、功能章节与本地入口见 [API 表面索引](mantine-api-surface.md)；机器事实见 [快照](mantine-api-audit.json)。
+完整 Props、功能章节与本地入口见 [API 表面索引](mantine-api-surface.md)；机器事实见 [快照](https://github.com/taidge/sapid/blob/main/docs/mantine-api-audit.json)。
 
 ## 本轮验证与复现
 
