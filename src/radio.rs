@@ -106,6 +106,7 @@ pub struct RadioGroup {
     member_gap: f64,
     stretch_segments: Option<Vary<bool>>,
     segment_radius: Option<Vary<f64>>,
+    pill_items: bool,
 }
 pub fn radio_group(key: impl Into<String>) -> RadioGroup {
     RadioGroup {
@@ -127,10 +128,15 @@ pub fn radio_group(key: impl Into<String>) -> RadioGroup {
         member_gap: 8.,
         stretch_segments: None,
         segment_radius: None,
+        pill_items: false,
     }
 }
 impl RadioGroup {
     common_methods!();
+    pub(crate) fn pill_items(mut self) -> Self {
+        self.pill_items = true;
+        self
+    }
     pub(crate) fn stretch_segments(mut self, value: Vary<bool>, radius: Option<Vary<f64>>) -> Self {
         self.segment_radius = radius;
         self.stretch_segments = Some(value);
@@ -427,6 +433,27 @@ impl Widget for RadioGroup {
             let flag = item.common.enabled.clone();
             let root = enabled.clone();
             let member_enabled: Vary<bool> = scope.bond(move || root.get() && flag.get()).into();
+            if self.pill_items && !item.common.unstyled {
+                let custom = item.common.style.clone();
+                let theme = item.common.theme.clone();
+                let states = metadata.clone();
+                let active = member_enabled.clone();
+                let item_key = item.key.clone();
+                item.common.style = scope
+                    .bond(move || {
+                        let checked = selected.with(|value| value == &item_key);
+                        let invalid = states.get().is_some_and(|s| s.invalid);
+                        let mut style = crate::appearance::merge(
+                            crate::chip::pill_style(&theme, checked, invalid),
+                            custom.get(),
+                        );
+                        if !active.get() {
+                            style.color.get_or_insert(theme.disabled_text);
+                        }
+                        style
+                    })
+                    .into();
+            }
             let member_label = item.label.clone();
             let member_key = item.key.clone();
             let token = tokens[index];
@@ -512,7 +539,7 @@ impl Widget for RadioGroup {
                 })
                 .into();
         }
-        let items_base = glory::style::Style::new()
+        let mut items_base = glory::style::Style::new()
             .display(glory::style::Display::Flex)
             .flex_direction(if axis == Orientation::Horizontal {
                 glory::style::FlexDirection::Row
@@ -520,6 +547,9 @@ impl Widget for RadioGroup {
                 glory::style::FlexDirection::Column
             })
             .gap(self.member_gap);
+        if self.pill_items && !self.common.unstyled {
+            items_base.flex_wrap = Some(glory::style::FlexWrap::Wrap);
+        }
         let items_style: Vary<glory::style::Style> =
             if let Some(stretch) = self.stretch_segments.clone() {
                 let radius = self.segment_radius.take();
