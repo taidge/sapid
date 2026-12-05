@@ -335,3 +335,72 @@ fn formerly_embedded_status_shadow_and_checker_colors_follow_custom_roles() {
     }
     assert_eq!((alerts, papers, checkers), (2, 1, 1));
 }
+
+#[test]
+fn structural_stylesheet_only_references_defined_theme_or_local_custom_properties() {
+    use std::collections::BTreeSet;
+
+    fn extract_declarations(css: &str) -> BTreeSet<String> {
+        let mut names = BTreeSet::new();
+        let bytes = css.as_bytes();
+        let mut index = 0;
+        while index + 2 < bytes.len() {
+            if bytes[index] == b'-'
+                && bytes[index + 1] == b'-'
+                && bytes[index + 2].is_ascii_lowercase()
+            {
+                let start = index;
+                index += 2;
+                while index < bytes.len()
+                    && (bytes[index].is_ascii_lowercase()
+                        || bytes[index].is_ascii_digit()
+                        || bytes[index] == b'-')
+                {
+                    index += 1;
+                }
+                let end = index;
+                while index < bytes.len() && bytes[index].is_ascii_whitespace() {
+                    index += 1;
+                }
+                if index < bytes.len() && bytes[index] == b':' {
+                    names.insert(css[start..end].to_owned());
+                }
+            } else {
+                index += 1;
+            }
+        }
+        names
+    }
+
+    let css = sapid::STRUCTURAL_CSS;
+    let mut allowed = extract_declarations(&Theme::light().stylesheet().unwrap());
+    allowed.extend(extract_declarations(css));
+    allowed.extend(
+        [
+            "--sp-segment-indicator",
+            "--sp-segment-selected-text",
+            "--sp-segment-duration",
+            "--sp-segment-easing",
+        ]
+        .into_iter()
+        .map(str::to_owned),
+    );
+
+    let mut unknown = BTreeSet::new();
+    for segment in css.split("var(--").skip(1) {
+        let end = segment
+            .find(|ch: char| !(ch.is_ascii_lowercase() || ch.is_ascii_digit() || ch == '-'))
+            .unwrap_or(segment.len());
+        let name = format!("--{}", &segment[..end]);
+        if !allowed.contains(&name) {
+            unknown.insert(name);
+        }
+    }
+    assert!(
+        unknown.is_empty(),
+        "undefined CSS custom properties in styles/sapid.css: {unknown:?}"
+    );
+    assert!(css.contains(
+        ".sapid-switch:where(:not(.sapid-unstyled)) input{appearance:none;width:var(--sp-switch-width,46px);height:var(--sp-switch-height,24px);"
+    ));
+}

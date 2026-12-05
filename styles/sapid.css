@@ -135,17 +135,13 @@
 
 /* The semantic switch remains a native checkbox input for keyboard activation. */
 .sapid-switch:where(:not(.sapid-unstyled)){display:inline-flex;align-items:center;gap:9px;cursor:pointer}
-.sapid-switch.sapid-size-extra-small{--sp-switch-width:26px;--sp-switch-height:14px;--sp-switch-thumb-radius:4px;--sp-switch-thumb-clear:4.5px;--sp-switch-thumb-box:12px}
-.sapid-switch.sapid-size-small{--sp-switch-width:30px;--sp-switch-height:16px;--sp-switch-thumb-radius:5px;--sp-switch-thumb-clear:5.5px;--sp-switch-thumb-box:14px}
-.sapid-switch.sapid-size-large{--sp-switch-width:42px;--sp-switch-height:24px;--sp-switch-thumb-radius:7px;--sp-switch-thumb-clear:7.5px;--sp-switch-thumb-box:22px}
-.sapid-switch.sapid-size-extra-large{--sp-switch-width:50px;--sp-switch-height:28px;--sp-switch-thumb-radius:8px;--sp-switch-thumb-clear:8.5px;--sp-switch-thumb-box:26px}
-.sapid-switch:where(:not(.sapid-unstyled)) input{appearance:none;width:var(--sp-switch-width,34px);height:var(--sp-switch-height,20px);margin:0;border:1px solid var(--sp-border);border-radius:999px;background-color:var(--sp-border);background-image:radial-gradient(circle,var(--sp-control-thumb) 0 var(--sp-switch-thumb-radius,6px),transparent var(--sp-switch-thumb-clear,6.5px));background-size:var(--sp-switch-thumb-box,18px) var(--sp-switch-thumb-box,18px);background-position:left center;background-repeat:no-repeat;cursor:inherit;transition:background-color .12s,background-position .12s}
-.sapid-switch:where(:not(.sapid-unstyled)) input:checked{background-color:var(--sp-accent);background-position:right center}
-.sapid-switch:where(:not(.sapid-unstyled)) input:focus-visible{outline:2px solid var(--sp-ring);outline-offset:2px}
+.sapid-switch.sapid-size-extra-small{--sp-switch-width:32px;--sp-switch-height:16px}
+.sapid-switch.sapid-size-small{--sp-switch-width:38px;--sp-switch-height:20px}
+.sapid-switch.sapid-size-large{--sp-switch-width:56px;--sp-switch-height:30px}
+.sapid-switch.sapid-size-extra-large{--sp-switch-width:72px;--sp-switch-height:36px}
+.sapid-switch:where(:not(.sapid-unstyled)) input{appearance:none;width:var(--sp-switch-width,46px);height:var(--sp-switch-height,24px);margin:0;cursor:inherit}
 .sapid-switch:where(:not(.sapid-unstyled)):has(input:disabled){color:var(--sp-disabled-text);cursor:not-allowed;opacity:.65}
 .sapid-switch:where(:not(.sapid-unstyled)) input[readonly]{cursor:default}
-.sapid-switch:where(:not(.sapid-unstyled)) input[aria-invalid=true]{outline:1px solid var(--sp-danger);outline-offset:2px}
-@media(prefers-reduced-motion:reduce){.sapid-switch:where(:not(.sapid-unstyled)) input{transition:none}}
 .sapid-checkbox-group:where(:not(.sapid-unstyled)){margin:0;min-inline-size:0;border:0;padding:0}
 
 /* Preserve a checked highlight while the host is measuring the indicator. */
@@ -360,7 +356,7 @@ fieldset.sapid-file-input,fieldset.sapid-dropzone{margin:0;padding:0;border:0;mi
 
 .sapid-file-status-compact{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
-.sapid-schedule-year-weekday{text-align:center;font-size:11px;line-height:24px;color:var(--sapid-muted,#78838e)}
+.sapid-schedule-year-weekday{text-align:center;font-size:11px;line-height:24px;color:var(--sp-muted,#78838e)}
 .sapid-schedule-year-day{justify-content:center;min-width:0}
 
 .sapid-spoiler-animated { transition: max-height 200ms ease; }
@@ -408,7 +404,7 @@ fieldset.sapid-file-input,fieldset.sapid-dropzone{margin:0;padding:0;border:0;mi
 .sapid-json-numbered .sapid-json-node,.sapid-json-numbered [role=treeitem] {counter-increment:sapid-json-line}
 .sapid-json-numbered .sapid-json-node,.sapid-json-numbered [role=treeitem] {position:relative}
 .sapid-json-numbered .sapid-json-node {padding-left:3ch!important}
-.sapid-json-numbered .sapid-json-node::before,.sapid-json-numbered [role=treeitem]::before {content:counter(sapid-json-line);color:var(--sapid-muted,#868e96);font:inherit;font-variant-numeric:tabular-nums;text-align:right;user-select:none;pointer-events:none}
+.sapid-json-numbered .sapid-json-node::before,.sapid-json-numbered [role=treeitem]::before {content:counter(sapid-json-line);color:var(--sp-muted,#868e96);font:inherit;font-variant-numeric:tabular-nums;text-align:right;user-select:none;pointer-events:none}
 .sapid-json-numbered .sapid-json-node::before {position:absolute;left:0;width:2ch}
 .sapid-json-numbered [role=treeitem]::before {width:3ch;padding-right:.5ch;border-right:1px solid currentColor}
 
@@ -521,7 +517,7 @@ fieldset.sapid-file-input,fieldset.sapid-dropzone{margin:0;padding:0;border:0;mi
   grid-column: 1;
 }
 .sapid-tour-compact .sapid-tour-navigation > button:not(:nth-child(2)) {
-  background: var(--sp-panel,#fff) !important;
+  background: var(--sp-surface,#fff) !important;
   border: 1px solid var(--sp-border,#ced4da) !important;
   color: var(--sp-text,#212529) !important;
 }
