@@ -1,7 +1,7 @@
 #[path = "../../fixtures/dsl_demo.rs"]
 pub mod fixture;
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", not(feature = "public-showcase")))]
 mod browser {
     use super::fixture;
     use glory::web::WebApp;

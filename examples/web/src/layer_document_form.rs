@@ -65,7 +65,7 @@ pub fn form(scope: &Scope, key: &'static str, theme: Theme) -> (impl Widget + us
         ));
     (widget, State { open, reject })
 }
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", not(feature = "public-showcase")))]
 mod browser {
     use super::*;
     use glory::web::WebApp;
