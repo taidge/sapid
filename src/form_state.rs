@@ -25,6 +25,20 @@ pub struct FormFieldState {
     /// Validator output exceeded the configured storage budget; submission fails.
     pub validation_overflow: bool,
 }
+impl FormFieldState {
+    pub const OVERFLOW_MESSAGE: &'static str = "Validation error limit exceeded";
+
+    pub fn is_invalid(&self) -> bool {
+        !self.errors.is_empty() || self.validation_overflow
+    }
+
+    pub fn primary_error(&self) -> Option<&str> {
+        self.errors
+            .first()
+            .map(String::as_str)
+            .or(self.validation_overflow.then_some(Self::OVERFLOW_MESSAGE))
+    }
+}
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub enum SubmitStatus {
     #[default]
@@ -589,6 +603,39 @@ impl<T> FormField<T> {
     pub fn state(&self) -> Bond<FormFieldState> {
         self.0.read
     }
+    /// Bind validation status and primary error text (including overflow fallback)
+    /// onto an existing [`crate::Field`] builder.
+    pub fn bind_field(&self, scope: &Scope, field: crate::Field) -> crate::Field {
+        self.field_with_overflow(scope, field, FormFieldState::OVERFLOW_MESSAGE)
+    }
+    /// Bind validation status and error text onto an existing [`crate::Field`]
+    /// using a custom fallback message when `validation_overflow` leaves no
+    /// admitted error string.
+    pub fn field_with_overflow(
+        &self,
+        scope: &Scope,
+        field: crate::Field,
+        overflow_message: impl Into<String>,
+    ) -> crate::Field {
+        let invalid_state = self.0.read;
+        let error_state = self.0.read;
+        let fallback = overflow_message.into();
+        field
+            .invalid(scope.bond(move || invalid_state.with(FormFieldState::is_invalid)))
+            .error(scope.bond(move || {
+                error_state.with(|s| {
+                    s.errors
+                        .first()
+                        .cloned()
+                        .or_else(|| s.validation_overflow.then(|| fallback.clone()))
+                        .unwrap_or_default()
+                })
+            }))
+    }
+    /// Construct a [`crate::Field`] bound to this registered field's validation state.
+    pub fn field(&self, scope: &Scope, key: impl Into<String>) -> crate::Field {
+        self.bind_field(scope, crate::field(key))
+    }
     /// Call after accepting a user proposal. Does not write the business Cage.
     pub fn changed(&self) -> Result<(), FormError> {
         self.0.ensure_live()?;
@@ -687,7 +734,6 @@ impl<T> Field<T> {
             if retained.len() >= form.limits.errors_per_field
                 || bytes.saturating_add(error.len()) > form.limits.error_bytes
             {
-                retained.clear();
                 overflow = true;
                 break;
             }
