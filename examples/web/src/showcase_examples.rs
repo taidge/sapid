@@ -15,7 +15,7 @@ pub struct DetailSection {
     pub title: &'static str,
     pub note: &'static str,
     pub example: Box<dyn Widget>,
-    pub source: &'static str,
+    pub source: String,
 }
 
 fn time_input_sections(theme: sapid::Theme) -> Vec<DetailSection> {

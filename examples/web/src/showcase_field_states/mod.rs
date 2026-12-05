@@ -114,7 +114,7 @@ struct Example {
     link: &'static str,
     title: &'static str,
     note: &'static str,
-    source: fn() -> &'static str,
+    source: fn() -> String,
     build: fn(sapid::Theme) -> Box<dyn glory::ui::Widget>,
 }
 macro_rules! example {
@@ -356,7 +356,7 @@ const EXAMPLES: &[Example] = &[
         link: "#table-checkbox-rows-example",
         title: "Example: Table with row selection",
         note: "Each checkbox toggles the highlight on its own row.",
-        source: || include_str!("../showcase_typography_docs/table_selection.rs"),
+        source: || crate::showcase_source_archive::get("showcase_typography_docs/table_selection"),
         build: |theme| {
             Box::new(crate::showcase_typography_docs::table_selection::demo(
                 theme,

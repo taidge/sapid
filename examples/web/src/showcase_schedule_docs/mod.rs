@@ -69,35 +69,45 @@ pub fn sections(slug: &str, theme: sapid::Theme) -> Vec<DetailSection> {
                 title: "Controlled selection, readonly and refusal",
                 note: "Selection and window changes are typed proposals. Refusing keeps the accepted view and reading unchanged; readonly still allows date navigation.",
                 example: Box::new(schedule_controlled::demo(theme.clone())),
-                source: include_str!("schedule_controlled.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/schedule_controlled",
+                ),
             },
             DetailSection {
                 id: "schedule-schedule-window",
                 title: "Application-owned date windows",
                 note: "Previous and Next request an exact bounded replacement window. This example supplies only the current data and prints the accepted range; no clock, HTTP loader or visited-window cache is installed.",
                 example: Box::new(schedule_window::demo(theme.clone())),
-                source: include_str!("schedule_window.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/schedule_window",
+                ),
             },
             DetailSection {
                 id: "schedule-schedule-presentation",
                 title: "Presentation and finite visible density",
                 note: "A separate readonly example hides the window toolbar. Timeline views use an explicit 09:00–12:00 hour range; calendar views demonstrate bounded disclosure and presentation flags.",
                 example: Box::new(schedule_presentation::demo(theme.clone())),
-                source: include_str!("schedule_presentation.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/schedule_presentation",
+                ),
             },
             DetailSection {
                 id: "schedule-schedule-locale",
                 title: "Locale, week start and RTL navigation",
                 note: "Chinese date headings, Sunday week start and explicit RTL affect the actual view, rather than a list of option names. Events retain their current keys and civil times.",
                 example: Box::new(schedule_locale::demo(theme.clone())),
-                source: include_str!("schedule_locale.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/schedule_locale",
+                ),
             },
             DetailSection {
                 id: "schedule-schedule-scroll",
                 title: "Explicit time and local scrolling",
                 note: "The application chooses 10:00 and scrolls four half-hour slots inside the current viewport. The component reads no system clock. Arrow/Home/End grid navigation also reveals the current slot.",
                 example: Box::new(schedule_scroll::demo(theme.clone())),
-                source: include_str!("schedule_scroll.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/schedule_scroll",
+                ),
             },
         ],
         "day-view" => vec![
@@ -106,35 +116,45 @@ pub fn sections(slug: &str, theme: sapid::Theme) -> Vec<DetailSection> {
                 title: "Controlled selection, readonly and refusal",
                 note: "Selection and window changes are typed proposals. Refusing keeps the accepted view and reading unchanged; readonly still allows date navigation.",
                 example: Box::new(day_view_controlled::demo(theme.clone())),
-                source: include_str!("day_view_controlled.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/day_view_controlled",
+                ),
             },
             DetailSection {
                 id: "schedule-day-view-window",
                 title: "Application-owned date windows",
                 note: "Previous and Next request an exact bounded replacement window. This example supplies only the current data and prints the accepted range; no clock, HTTP loader or visited-window cache is installed.",
                 example: Box::new(day_view_window::demo(theme.clone())),
-                source: include_str!("day_view_window.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/day_view_window",
+                ),
             },
             DetailSection {
                 id: "schedule-day-view-presentation",
                 title: "Presentation and finite visible density",
                 note: "A separate readonly example hides the window toolbar. Timeline views use an explicit 09:00–12:00 hour range; calendar views demonstrate bounded disclosure and presentation flags.",
                 example: Box::new(day_view_presentation::demo(theme.clone())),
-                source: include_str!("day_view_presentation.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/day_view_presentation",
+                ),
             },
             DetailSection {
                 id: "schedule-day-view-locale",
                 title: "Locale, week start and RTL navigation",
                 note: "Chinese date headings, Sunday week start and explicit RTL affect the actual view, rather than a list of option names. Events retain their current keys and civil times.",
                 example: Box::new(day_view_locale::demo(theme.clone())),
-                source: include_str!("day_view_locale.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/day_view_locale",
+                ),
             },
             DetailSection {
                 id: "schedule-day-view-scroll",
                 title: "Explicit time and local scrolling",
                 note: "The application chooses 10:00 and scrolls four half-hour slots inside the current viewport. The component reads no system clock. Arrow/Home/End grid navigation also reveals the current slot.",
                 example: Box::new(day_view_scroll::demo(theme.clone())),
-                source: include_str!("day_view_scroll.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/day_view_scroll",
+                ),
             },
         ],
         "week-view" => vec![
@@ -143,35 +163,45 @@ pub fn sections(slug: &str, theme: sapid::Theme) -> Vec<DetailSection> {
                 title: "Controlled selection, readonly and refusal",
                 note: "Selection and window changes are typed proposals. Refusing keeps the accepted view and reading unchanged; readonly still allows date navigation.",
                 example: Box::new(week_view_controlled::demo(theme.clone())),
-                source: include_str!("week_view_controlled.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/week_view_controlled",
+                ),
             },
             DetailSection {
                 id: "schedule-week-view-window",
                 title: "Application-owned date windows",
                 note: "Previous and Next request an exact bounded replacement window. This example supplies only the current data and prints the accepted range; no clock, HTTP loader or visited-window cache is installed.",
                 example: Box::new(week_view_window::demo(theme.clone())),
-                source: include_str!("week_view_window.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/week_view_window",
+                ),
             },
             DetailSection {
                 id: "schedule-week-view-presentation",
                 title: "Presentation and finite visible density",
                 note: "A separate readonly example hides the window toolbar. Timeline views use an explicit 09:00–12:00 hour range; calendar views demonstrate bounded disclosure and presentation flags.",
                 example: Box::new(week_view_presentation::demo(theme.clone())),
-                source: include_str!("week_view_presentation.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/week_view_presentation",
+                ),
             },
             DetailSection {
                 id: "schedule-week-view-locale",
                 title: "Locale, week start and RTL navigation",
                 note: "Chinese date headings, Sunday week start and explicit RTL affect the actual view, rather than a list of option names. Events retain their current keys and civil times.",
                 example: Box::new(week_view_locale::demo(theme.clone())),
-                source: include_str!("week_view_locale.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/week_view_locale",
+                ),
             },
             DetailSection {
                 id: "schedule-week-view-scroll",
                 title: "Explicit time and local scrolling",
                 note: "The application chooses 10:00 and scrolls four half-hour slots inside the current viewport. The component reads no system clock. Arrow/Home/End grid navigation also reveals the current slot.",
                 example: Box::new(week_view_scroll::demo(theme.clone())),
-                source: include_str!("week_view_scroll.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/week_view_scroll",
+                ),
             },
         ],
         "month-view" => vec![
@@ -180,35 +210,45 @@ pub fn sections(slug: &str, theme: sapid::Theme) -> Vec<DetailSection> {
                 title: "Controlled selection, readonly and refusal",
                 note: "Selection and window changes are typed proposals. Refusing keeps the accepted view and reading unchanged; readonly still allows date navigation.",
                 example: Box::new(month_view_controlled::demo(theme.clone())),
-                source: include_str!("month_view_controlled.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/month_view_controlled",
+                ),
             },
             DetailSection {
                 id: "schedule-month-view-window",
                 title: "Application-owned date windows",
                 note: "Previous and Next request an exact bounded replacement window. This example supplies only the current data and prints the accepted range; no clock, HTTP loader or visited-window cache is installed.",
                 example: Box::new(month_view_window::demo(theme.clone())),
-                source: include_str!("month_view_window.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/month_view_window",
+                ),
             },
             DetailSection {
                 id: "schedule-month-view-presentation",
                 title: "Presentation and finite visible density",
                 note: "A separate readonly example hides the window toolbar. Timeline views use an explicit 09:00–12:00 hour range; calendar views demonstrate bounded disclosure and presentation flags.",
                 example: Box::new(month_view_presentation::demo(theme.clone())),
-                source: include_str!("month_view_presentation.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/month_view_presentation",
+                ),
             },
             DetailSection {
                 id: "schedule-month-view-locale",
                 title: "Locale, week start and RTL navigation",
                 note: "Chinese date headings, Sunday week start and explicit RTL affect the actual view, rather than a list of option names. Events retain their current keys and civil times.",
                 example: Box::new(month_view_locale::demo(theme.clone())),
-                source: include_str!("month_view_locale.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/month_view_locale",
+                ),
             },
             DetailSection {
                 id: "schedule-month-view-disclosure",
                 title: "Event summaries and disclosure",
                 note: "Only one event is initially visible per period. The disclosure button expands the actual current events; each event remains separately selectable and the period slot has its own civil range.",
                 example: Box::new(month_view_disclosure::demo(theme.clone())),
-                source: include_str!("month_view_disclosure.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/month_view_disclosure",
+                ),
             },
         ],
         "year-view" => vec![
@@ -217,35 +257,45 @@ pub fn sections(slug: &str, theme: sapid::Theme) -> Vec<DetailSection> {
                 title: "Controlled selection, readonly and refusal",
                 note: "Selection and window changes are typed proposals. Refusing keeps the accepted view and reading unchanged; readonly still allows date navigation.",
                 example: Box::new(year_view_controlled::demo(theme.clone())),
-                source: include_str!("year_view_controlled.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/year_view_controlled",
+                ),
             },
             DetailSection {
                 id: "schedule-year-view-window",
                 title: "Application-owned date windows",
                 note: "Previous and Next request an exact bounded replacement window. This example supplies only the current data and prints the accepted range; no clock, HTTP loader or visited-window cache is installed.",
                 example: Box::new(year_view_window::demo(theme.clone())),
-                source: include_str!("year_view_window.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/year_view_window",
+                ),
             },
             DetailSection {
                 id: "schedule-year-view-presentation",
                 title: "Presentation and finite visible density",
                 note: "A separate readonly example hides the window toolbar. Timeline views use an explicit 09:00–12:00 hour range; calendar views demonstrate bounded disclosure and presentation flags.",
                 example: Box::new(year_view_presentation::demo(theme.clone())),
-                source: include_str!("year_view_presentation.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/year_view_presentation",
+                ),
             },
             DetailSection {
                 id: "schedule-year-view-locale",
                 title: "Locale, week start and RTL navigation",
                 note: "Chinese date headings, Sunday week start and explicit RTL affect the actual view, rather than a list of option names. Events retain their current keys and civil times.",
                 example: Box::new(year_view_locale::demo(theme.clone())),
-                source: include_str!("year_view_locale.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/year_view_locale",
+                ),
             },
             DetailSection {
                 id: "schedule-year-view-disclosure",
                 title: "Event summaries and disclosure",
                 note: "Only one event is initially visible per period. The disclosure button expands the actual current events; each event remains separately selectable and the period slot has its own civil range.",
                 example: Box::new(year_view_disclosure::demo(theme.clone())),
-                source: include_str!("year_view_disclosure.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/year_view_disclosure",
+                ),
             },
         ],
         "mobile-month-view" => vec![
@@ -254,35 +304,45 @@ pub fn sections(slug: &str, theme: sapid::Theme) -> Vec<DetailSection> {
                 title: "Controlled selection, readonly and refusal",
                 note: "Selection and window changes are typed proposals. Refusing keeps the accepted view and reading unchanged; readonly still allows date navigation.",
                 example: Box::new(mobile_month_view_controlled::demo(theme.clone())),
-                source: include_str!("mobile_month_view_controlled.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/mobile_month_view_controlled",
+                ),
             },
             DetailSection {
                 id: "schedule-mobile-month-view-window",
                 title: "Application-owned date windows",
                 note: "Previous and Next request an exact bounded replacement window. This example supplies only the current data and prints the accepted range; no clock, HTTP loader or visited-window cache is installed.",
                 example: Box::new(mobile_month_view_window::demo(theme.clone())),
-                source: include_str!("mobile_month_view_window.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/mobile_month_view_window",
+                ),
             },
             DetailSection {
                 id: "schedule-mobile-month-view-presentation",
                 title: "Presentation and finite visible density",
                 note: "This readonly calendar hides the window toolbar, weekday labels and outside days. Keyboard inspection still changes the full day agenda; readonly prevents selection proposals.",
                 example: Box::new(mobile_month_view_presentation::demo(theme.clone())),
-                source: include_str!("mobile_month_view_presentation.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/mobile_month_view_presentation",
+                ),
             },
             DetailSection {
                 id: "schedule-mobile-month-view-locale",
                 title: "Locale, week start and RTL navigation",
                 note: "Chinese date headings, Sunday week start and explicit RTL affect the actual view, rather than a list of option names. Events retain their current keys and civil times.",
                 example: Box::new(mobile_month_view_locale::demo(theme.clone())),
-                source: include_str!("mobile_month_view_locale.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/mobile_month_view_locale",
+                ),
             },
             DetailSection {
                 id: "schedule-mobile-month-view-disclosure",
                 title: "Month grid and full selected-day agenda",
                 note: "MobileMonth displays counts in its date grid. Inspect November 4 to reveal every current event underneath; this list is distinct from the truncated Month/Year preview rows.",
                 example: Box::new(mobile_month_view_disclosure::demo(theme.clone())),
-                source: include_str!("mobile_month_view_disclosure.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/mobile_month_view_disclosure",
+                ),
             },
         ],
         "agenda-view" => vec![
@@ -291,35 +351,45 @@ pub fn sections(slug: &str, theme: sapid::Theme) -> Vec<DetailSection> {
                 title: "Controlled selection, readonly and refusal",
                 note: "Selection and window changes are typed proposals. Refusing keeps the accepted view and reading unchanged; readonly still allows date navigation.",
                 example: Box::new(agenda_view_controlled::demo(theme.clone())),
-                source: include_str!("agenda_view_controlled.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/agenda_view_controlled",
+                ),
             },
             DetailSection {
                 id: "schedule-agenda-view-window",
                 title: "Application-owned date windows",
                 note: "Previous and Next request an exact bounded replacement window. This example supplies only the current data and prints the accepted range; no clock, HTTP loader or visited-window cache is installed.",
                 example: Box::new(agenda_view_window::demo(theme.clone())),
-                source: include_str!("agenda_view_window.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/agenda_view_window",
+                ),
             },
             DetailSection {
                 id: "schedule-agenda-view-presentation",
                 title: "Presentation and finite visible density",
                 note: "A separate readonly example hides the window toolbar. Timeline views use an explicit 09:00–12:00 hour range; calendar views demonstrate bounded disclosure and presentation flags.",
                 example: Box::new(agenda_view_presentation::demo(theme.clone())),
-                source: include_str!("agenda_view_presentation.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/agenda_view_presentation",
+                ),
             },
             DetailSection {
                 id: "schedule-agenda-view-locale",
                 title: "Locale, week start and RTL navigation",
                 note: "Chinese date headings, Sunday week start and explicit RTL affect the actual view, rather than a list of option names. Events retain their current keys and civil times.",
                 example: Box::new(agenda_view_locale::demo(theme.clone())),
-                source: include_str!("agenda_view_locale.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/agenda_view_locale",
+                ),
             },
             DetailSection {
                 id: "schedule-agenda-view-empty",
                 title: "Empty current windows and grouped dates",
                 note: "Only dates with current overlapping events are grouped in Agenda. Empty data has a real empty state; an all-day event keeps its exclusive model boundary and readable inclusive date.",
                 example: Box::new(agenda_view_empty::demo(theme.clone())),
-                source: include_str!("agenda_view_empty.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/agenda_view_empty",
+                ),
             },
         ],
         "resources-day-view" => vec![
@@ -328,35 +398,45 @@ pub fn sections(slug: &str, theme: sapid::Theme) -> Vec<DetailSection> {
                 title: "Controlled bookings, readonly and refusal",
                 note: "The application accepts or refuses selection and date/resource requests. Editing has its own section; readonly still permits window navigation.",
                 example: Box::new(resources_day_view_controlled::demo(theme.clone())),
-                source: include_str!("resources_day_view_controlled.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/resources_day_view_controlled",
+                ),
             },
             DetailSection {
                 id: "schedule-resources-day-view-window",
                 title: "Finite date and resource windows",
                 note: "Six declared rooms are paged two at a time. Date and resource navigation request exact bounded replacement data; two visible rooms are not a capability limit.",
                 example: Box::new(resources_day_view_window::demo(theme.clone())),
-                source: include_str!("resources_day_view_window.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/resources_day_view_window",
+                ),
             },
             DetailSection {
                 id: "schedule-resources-day-view-axis",
                 title: "Resource/date headers and row or column axes",
                 note: "Compare the actual row and column layouts. Each view has its own current finite window, complete headers and local scrolling; these are not frozen/sticky-header claims.",
                 example: Box::new(resources_day_view_axis::demo(theme.clone())),
-                source: include_str!("resources_day_view_axis.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/resources_day_view_axis",
+                ),
             },
             DetailSection {
                 id: "schedule-resources-day-view-locale",
                 title: "Localized headings and RTL order",
                 note: "The real resource/date headers use Chinese date labels and RTL navigation. Application-owned event and room titles remain unchanged.",
                 example: Box::new(resources_day_view_locale::demo(theme.clone())),
-                source: include_str!("resources_day_view_locale.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/resources_day_view_locale",
+                ),
             },
             DetailSection {
                 id: "schedule-resources-day-view-editing",
                 title: "Move, resize and conflict policy",
                 note: "Use a booking’s Edit action to enable its accessible move/resize controls. Matching current proposals are validated before publication. The application can refuse overlapping room bookings and publishes the proposed interval only after acceptance.",
                 example: Box::new(resources_day_view_editing::demo(theme.clone())),
-                source: include_str!("resources_day_view_editing.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/resources_day_view_editing",
+                ),
             },
         ],
         "resources-week-view" => vec![
@@ -365,35 +445,45 @@ pub fn sections(slug: &str, theme: sapid::Theme) -> Vec<DetailSection> {
                 title: "Controlled bookings, readonly and refusal",
                 note: "The application accepts or refuses selection and date/resource requests. Editing has its own section; readonly still permits window navigation.",
                 example: Box::new(resources_week_view_controlled::demo(theme.clone())),
-                source: include_str!("resources_week_view_controlled.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/resources_week_view_controlled",
+                ),
             },
             DetailSection {
                 id: "schedule-resources-week-view-window",
                 title: "Finite date and resource windows",
                 note: "Six declared rooms are paged two at a time. Date and resource navigation request exact bounded replacement data; two visible rooms are not a capability limit.",
                 example: Box::new(resources_week_view_window::demo(theme.clone())),
-                source: include_str!("resources_week_view_window.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/resources_week_view_window",
+                ),
             },
             DetailSection {
                 id: "schedule-resources-week-view-axis",
                 title: "Resource/date headers and row or column axes",
                 note: "Compare the actual row and column layouts. Each view has its own current finite window, complete headers and local scrolling; these are not frozen/sticky-header claims.",
                 example: Box::new(resources_week_view_axis::demo(theme.clone())),
-                source: include_str!("resources_week_view_axis.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/resources_week_view_axis",
+                ),
             },
             DetailSection {
                 id: "schedule-resources-week-view-locale",
                 title: "Localized headings and RTL order",
                 note: "The real resource/date headers use Chinese date labels and RTL navigation. Application-owned event and room titles remain unchanged.",
                 example: Box::new(resources_week_view_locale::demo(theme.clone())),
-                source: include_str!("resources_week_view_locale.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/resources_week_view_locale",
+                ),
             },
             DetailSection {
                 id: "schedule-resources-week-view-editing",
                 title: "Move, resize and conflict policy",
                 note: "Use a booking’s Edit action to enable its accessible move/resize controls. Matching current proposals are validated before publication. The application can refuse overlapping room bookings and publishes the proposed interval only after acceptance.",
                 example: Box::new(resources_week_view_editing::demo(theme.clone())),
-                source: include_str!("resources_week_view_editing.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/resources_week_view_editing",
+                ),
             },
         ],
         "resources-month-view" => vec![
@@ -402,35 +492,45 @@ pub fn sections(slug: &str, theme: sapid::Theme) -> Vec<DetailSection> {
                 title: "Controlled bookings, readonly and refusal",
                 note: "The application accepts or refuses selection and date/resource requests. Editing has its own section; readonly still permits window navigation.",
                 example: Box::new(resources_month_view_controlled::demo(theme.clone())),
-                source: include_str!("resources_month_view_controlled.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/resources_month_view_controlled",
+                ),
             },
             DetailSection {
                 id: "schedule-resources-month-view-window",
                 title: "Finite date and resource windows",
                 note: "Six declared rooms are paged two at a time. Date and resource navigation request exact bounded replacement data; two visible rooms are not a capability limit.",
                 example: Box::new(resources_month_view_window::demo(theme.clone())),
-                source: include_str!("resources_month_view_window.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/resources_month_view_window",
+                ),
             },
             DetailSection {
                 id: "schedule-resources-month-view-axis",
                 title: "Resource/date headers and row or column axes",
                 note: "Compare the actual row and column layouts. Each view has its own current finite window, complete headers and local scrolling; these are not frozen/sticky-header claims.",
                 example: Box::new(resources_month_view_axis::demo(theme.clone())),
-                source: include_str!("resources_month_view_axis.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/resources_month_view_axis",
+                ),
             },
             DetailSection {
                 id: "schedule-resources-month-view-locale",
                 title: "Localized headings and RTL order",
                 note: "The real resource/date headers use Chinese date labels and RTL navigation. Application-owned event and room titles remain unchanged.",
                 example: Box::new(resources_month_view_locale::demo(theme.clone())),
-                source: include_str!("resources_month_view_locale.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/resources_month_view_locale",
+                ),
             },
             DetailSection {
                 id: "schedule-resources-month-view-editing",
                 title: "Move, resize and conflict policy",
                 note: "Use a booking’s Edit action to enable its accessible move/resize controls. Matching current proposals are validated before publication. The application can refuse overlapping room bookings and publishes the proposed interval only after acceptance.",
                 example: Box::new(resources_month_view_editing::demo(theme.clone())),
-                source: include_str!("resources_month_view_editing.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/resources_month_view_editing",
+                ),
             },
         ],
         "resources-schedule" => vec![
@@ -439,35 +539,45 @@ pub fn sections(slug: &str, theme: sapid::Theme) -> Vec<DetailSection> {
                 title: "Controlled bookings, readonly and refusal",
                 note: "The application accepts or refuses selection and date/resource requests. Editing has its own section; readonly still permits window navigation.",
                 example: Box::new(resources_schedule_controlled::demo(theme.clone())),
-                source: include_str!("resources_schedule_controlled.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/resources_schedule_controlled",
+                ),
             },
             DetailSection {
                 id: "schedule-resources-schedule-window",
                 title: "Finite date and resource windows",
                 note: "Six declared rooms are paged two at a time. Date and resource navigation request exact bounded replacement data; two visible rooms are not a capability limit.",
                 example: Box::new(resources_schedule_window::demo(theme.clone())),
-                source: include_str!("resources_schedule_window.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/resources_schedule_window",
+                ),
             },
             DetailSection {
                 id: "schedule-resources-schedule-axis",
                 title: "Resource/date headers and row or column axes",
                 note: "Compare the actual row and column layouts. Each view has its own current finite window, complete headers and local scrolling; these are not frozen/sticky-header claims.",
                 example: Box::new(resources_schedule_axis::demo(theme.clone())),
-                source: include_str!("resources_schedule_axis.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/resources_schedule_axis",
+                ),
             },
             DetailSection {
                 id: "schedule-resources-schedule-locale",
                 title: "Localized headings and RTL order",
                 note: "The real resource/date headers use Chinese date labels and RTL navigation. Application-owned event and room titles remain unchanged.",
                 example: Box::new(resources_schedule_locale::demo(theme.clone())),
-                source: include_str!("resources_schedule_locale.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/resources_schedule_locale",
+                ),
             },
             DetailSection {
                 id: "schedule-resources-schedule-editing",
                 title: "Move, resize and conflict policy",
                 note: "Use a booking’s Edit action to enable its accessible move/resize controls. Matching current proposals are validated before publication. The application can refuse overlapping room bookings and publishes the proposed interval only after acceptance.",
                 example: Box::new(resources_schedule_editing::demo(theme.clone())),
-                source: include_str!("resources_schedule_editing.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/resources_schedule_editing",
+                ),
             },
         ],
         "recurring-events" => vec![
@@ -476,28 +586,36 @@ pub fn sections(slug: &str, theme: sapid::Theme) -> Vec<DetailSection> {
                 title: "Exception dates do not extend COUNT",
                 note: "The rule has seven candidates beginning November 2. Removing November 5 produces six occurrences; restoring it produces seven. The actual calendar changes, not just a rule summary.",
                 example: Box::new(recurring_events_exceptions::demo(theme.clone())),
-                source: include_str!("recurring_events_exceptions.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/recurring_events_exceptions",
+                ),
             },
             DetailSection {
                 id: "schedule-recurring-events-rules",
                 title: "Intervals, weekdays, COUNT and UNTIL",
                 note: "Every-other-day and Monday/Wednesday/Friday rules expand only inside the current month. COUNT counts rule candidates before exceptions; UNTIL is an inclusive civil date. Neither rule installs a clock or a historical occurrence store.",
                 example: Box::new(recurring_events_rules::demo(theme.clone())),
-                source: include_str!("recurring_events_rules.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/recurring_events_rules",
+                ),
             },
             DetailSection {
                 id: "schedule-recurring-events-missing",
                 title: "Missing month ends and leap days",
                 note: "Compare real Skip and Clamp expansions. January 31 is expanded over six months; February 29, 2024 is expanded into 2025. The application supplies both the rule and the finite window.",
                 example: Box::new(recurring_events_missing::demo(theme.clone())),
-                source: include_str!("recurring_events_missing.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/recurring_events_missing",
+                ),
             },
             DetailSection {
                 id: "schedule-recurring-events-replacement",
                 title: "Application-owned occurrence replacement",
                 note: "Rescheduling one occurrence is explicit: suppress its original civil date and add a distinct one-off event. The series rule remains unchanged. This does not silently rewrite a whole recurring series.",
                 example: Box::new(recurring_events_replacement::demo(theme.clone())),
-                source: include_str!("recurring_events_replacement.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/recurring_events_replacement",
+                ),
             },
         ],
         "events-data" => vec![
@@ -506,21 +624,27 @@ pub fn sections(slug: &str, theme: sapid::Theme) -> Vec<DetailSection> {
                 title: "Half-open intervals, adjacency and all-day dates",
                 note: "09:00–10:00 and 10:00–11:00 are adjacent, not overlapping. An all-day event ends at the next midnight. The model keeps the exclusive endpoint while the view presents a readable inclusive date.",
                 example: Box::new(events_data_intervals::demo(theme.clone())),
-                source: include_str!("events_data_intervals.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/events_data_intervals",
+                ),
             },
             DetailSection {
                 id: "schedule-events-data-zones",
                 title: "Civil, fixed-offset and application zone identities",
                 note: "Civil values have no instant. FixedOffset uses an explicit offset; an Application key names a supplied resolver, not an installed IANA database. Resolution happens outside reactive borrows.",
                 example: Box::new(events_data_zones::demo(theme.clone())),
-                source: include_str!("events_data_zones.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/events_data_zones",
+                ),
             },
             DetailSection {
                 id: "schedule-events-data-validation",
                 title: "Keys, invalid declarations and resource references",
                 note: "Validate a proposed declaration before publishing a replacement source. These actions expose real typed failures while the current valid agenda remains visible. Unknown resource keys never become display names or paths.",
                 example: Box::new(events_data_validation::demo(theme.clone())),
-                source: include_str!("events_data_validation.rs"),
+                source: crate::showcase_source_archive::get(
+                    "showcase_schedule_docs/events_data_validation",
+                ),
             },
         ],
         _ => Vec::new(),
