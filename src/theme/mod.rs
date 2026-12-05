@@ -47,7 +47,7 @@ pub use presets::{BLUE, GREEN};
 
 impl Default for Theme {
     fn default() -> Self {
-        Self::from_default(&BLUE).expect("built-in blue default")
+        Self::blue_light()
     }
 }
 impl Theme {
@@ -58,16 +58,32 @@ impl Theme {
         Self::blue_dark()
     }
     pub fn blue_light() -> Self {
-        Self::new(&BLUE, ColorScheme::Light).expect("built-in blue light")
+        const PALETTE: Palette = match BLUE.resolve(ColorScheme::Light) {
+            Some(p) => p,
+            None => panic!("built-in blue light"),
+        };
+        Self::from_builtin(BLUE.name, ColorScheme::Light, PALETTE)
     }
     pub fn blue_dark() -> Self {
-        Self::new(&BLUE, ColorScheme::Dark).expect("built-in blue dark")
+        const PALETTE: Palette = match BLUE.resolve(ColorScheme::Dark) {
+            Some(p) => p,
+            None => panic!("built-in blue dark"),
+        };
+        Self::from_builtin(BLUE.name, ColorScheme::Dark, PALETTE)
     }
     pub fn green_light() -> Self {
-        Self::new(&GREEN, ColorScheme::Light).expect("built-in green light")
+        const PALETTE: Palette = match GREEN.resolve(ColorScheme::Light) {
+            Some(p) => p,
+            None => panic!("built-in green light"),
+        };
+        Self::from_builtin(GREEN.name, ColorScheme::Light, PALETTE)
     }
     pub fn green_dark() -> Self {
-        Self::new(&GREEN, ColorScheme::Dark).expect("built-in green dark")
+        const PALETTE: Palette = match GREEN.resolve(ColorScheme::Dark) {
+            Some(p) => p,
+            None => panic!("built-in green dark"),
+        };
+        Self::from_builtin(GREEN.name, ColorScheme::Dark, PALETTE)
     }
 
     /// Resolve only the definition's declared data. Unsupported modes are errors.
@@ -89,8 +105,15 @@ impl Theme {
     pub fn palette(&self) -> &[Color; 10] {
         &self.shades
     }
+    #[inline(never)]
     pub fn class(&self) -> String {
-        format!("sapid-theme-{}-{}", self.name, self.scheme.name())
+        let scheme = self.scheme.name();
+        let mut out = String::with_capacity("sapid-theme--".len() + self.name.len() + scheme.len());
+        out.push_str("sapid-theme-");
+        out.push_str(&self.name);
+        out.push('-');
+        out.push_str(scheme);
+        out
     }
     /// Install alongside Sapid's structural CSS when using an application palette.
     /// The returned CSS reflects current values, including explicit Theme overrides.
@@ -153,6 +176,7 @@ impl Theme {
         }
         Ok(())
     }
+    #[inline(never)]
     pub(crate) fn control(&self, size: Size) -> Style {
         let control = self.tokens.control(size);
         let text = self.tokens.typography(TypographyRole::Control, size);
@@ -180,6 +204,7 @@ impl Theme {
     pub(crate) fn checkbox(&self, size: Size) -> Style {
         self.label(size)
     }
+    #[inline(never)]
     pub(crate) fn label(&self, size: Size) -> Style {
         let text = self.tokens.typography(TypographyRole::Label, size);
         Style {
@@ -190,6 +215,7 @@ impl Theme {
             ..Style::new().font_family([Family::System])
         }
     }
+    #[inline(never)]
     pub(crate) fn description(&self, size: Size) -> Style {
         let text = self.tokens.typography(TypographyRole::Description, size);
         Style {

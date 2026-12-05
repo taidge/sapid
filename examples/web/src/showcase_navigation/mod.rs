@@ -73,7 +73,7 @@ impl Route {
     pub fn new(widget: String, theme: &Theme) -> Self {
         Self {
             widget,
-            palette: theme.name.clone(),
+            palette: theme.name.to_string(),
             scheme: theme.scheme.name().into(),
             return_to: "button".into(),
             edit: None,
