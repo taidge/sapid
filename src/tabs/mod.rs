@@ -252,9 +252,7 @@ impl Widget for Tabs {
         let restore_panels = panel_references.clone();
         let restore_keys = keys.clone();
         let restore = scope.bond(move || {
-            let chosen = selected
-                .with(|value| restore_keys.iter().position(|key| key == value))
-                .expect("validated tab");
+            let chosen = selected.with(|value| restore_keys.iter().position(|key| key == value))?;
             if restore_members.flags().expect("live tab inputs")[chosen] {
                 restore_members.references[chosen].get()
             } else {
