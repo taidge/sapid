@@ -673,3 +673,34 @@ fn program_selecting_a_disabled_tab_restores_its_panel_without_proposing_another
     app.dispatch(panel, Event::FocusChanged(true)).unwrap();
     assert_eq!(source.get(), "b");
 }
+
+#[test]
+fn deactivating_a_focused_static_tab_panel_clears_selection_without_panicking_or_reopening() {
+    let (app, trace) = recording();
+    let source = app.scope().cage("a".to_string());
+    let reference = app.scope().cage(None);
+    app.mount(
+        tabs("deactivated-restore")
+            .value(source)
+            .allow_deactivation(true)
+            .content_policy(ContentPolicy::Unmount)
+            .on_value_change(|_| panic!("programmatic deactivation must not propose a selection"))
+            .tab(tab("a").content(move || text_field().node_ref(reference)))
+            .tab(tab("b")),
+    )
+    .unwrap();
+    let panels = find(&app, "sapid-tab-panel");
+    app.dispatch(
+        panels[0],
+        Event::FocusWithin {
+            node: reference.get().unwrap(),
+            focused: true,
+        },
+    )
+    .unwrap();
+    source.revise(|value| value.clear());
+    app.flush().unwrap();
+    assert_eq!(selected(&app), [false, false]);
+    assert_eq!(reference.get(), None);
+    assert!(trace.actions.borrow().is_empty());
+}
