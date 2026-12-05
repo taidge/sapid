@@ -1,7 +1,7 @@
 #![cfg(feature = "dates")]
 use glory::prelude::*;
 use glory::render::{InputProps, NodeId, Props};
-use sapid::prelude::*;
+use sapid::{MAX_DURATION_HOURS, prelude::*};
 
 fn d(hours: u32, minutes: u8, seconds: u8) -> TimeDuration {
     TimeDuration::new(hours, minutes, seconds).unwrap()
