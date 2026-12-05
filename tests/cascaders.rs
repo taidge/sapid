@@ -288,3 +288,53 @@ fn selected_leaf_can_remain_open_and_be_deselected() {
         Some(true)
     );
 }
+
+#[test]
+fn custom_classes_preserve_cascader_classes_on_triggers_and_popup_tree() {
+    let app = App::memory();
+    let custom = app.scope().cage("custom-trigger".to_string());
+    let trigger_ref = app.scope().cage(None);
+    app.mount(
+        cascader("custom-class")
+            .nodes(nodes())
+            .class(custom)
+            .node_ref(trigger_ref),
+    )
+    .unwrap();
+    let trigger = trigger_ref.get().unwrap();
+    let classes = app
+        .tree()
+        .node(trigger)
+        .unwrap()
+        .descriptor
+        .view()
+        .classes
+        .clone();
+    assert!(classes.iter().any(|c| c == "sapid-tree-select"));
+    assert!(classes.iter().any(|c| c == "sapid-cascader"));
+    assert!(classes.iter().any(|c| c == "custom-trigger"));
+    let popup_classes = app
+        .tree()
+        .node(root(&app))
+        .unwrap()
+        .descriptor
+        .view()
+        .classes
+        .clone();
+    assert!(popup_classes.iter().any(|c| c == "sapid-tree-select-popup"));
+    assert!(popup_classes.iter().any(|c| c == "sapid-cascader"));
+
+    custom.revise(|value| *value = "updated-trigger".into());
+    app.flush().unwrap();
+    let classes = app
+        .tree()
+        .node(trigger)
+        .unwrap()
+        .descriptor
+        .view()
+        .classes
+        .clone();
+    assert!(classes.iter().any(|c| c == "sapid-cascader"));
+    assert!(classes.iter().any(|c| c == "updated-trigger"));
+    assert!(!classes.iter().any(|c| c == "custom-trigger"));
+}

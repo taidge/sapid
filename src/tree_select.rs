@@ -312,6 +312,7 @@ pub struct TreeSelect {
     required: Vary<bool>,
     readonly: Vary<bool>,
     invalid: Vary<bool>,
+    cascader: bool,
     columns: bool,
     keep_branch_open: bool,
     close_on_select: bool,
@@ -353,6 +354,7 @@ pub fn tree_select(key: impl Into<String>) -> TreeSelect {
         required: false.into(),
         readonly: false.into(),
         invalid: false.into(),
+        cascader: false,
         columns: false,
         keep_branch_open: false,
         close_on_select: true,
@@ -368,6 +370,7 @@ impl TreeSelect {
 
     common_methods!();
     pub(crate) fn cascading_columns(mut self) -> Self {
+        self.cascader = true;
         self.columns = true;
         self.keep_branch_open = true;
         self
@@ -760,7 +763,11 @@ impl Widget for TreeSelect {
                 self.common,
                 glory::ui::input(),
                 scope,
-                "sapid-tree-select sapid-tree-select-searchable",
+                if self.cascader {
+                    "sapid-tree-select sapid-tree-select-searchable sapid-cascader"
+                } else {
+                    "sapid-tree-select sapid-tree-select-searchable"
+                },
                 base
             )
             .value(display)
@@ -809,7 +816,11 @@ impl Widget for TreeSelect {
                 self.common,
                 glory::ui::button(),
                 scope,
-                "sapid-tree-select",
+                if self.cascader {
+                    "sapid-tree-select sapid-cascader"
+                } else {
+                    "sapid-tree-select"
+                },
                 base
             )
             .label(button_label)
@@ -883,7 +894,11 @@ impl Widget for TreeSelect {
         let mut tree = crate::tree(&self.key)
             .theme(self.common.theme.clone())
             .name("Choices")
-            .class("sapid-tree-select-popup")
+            .class(if self.cascader {
+                "sapid-tree-select-popup sapid-cascader"
+            } else {
+                "sapid-tree-select-popup"
+            })
             .height(self.max_dropdown_height)
             .with_lines(self.with_lines)
             .empty_message(self.nothing_found.clone())
