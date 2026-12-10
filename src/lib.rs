@@ -467,8 +467,6 @@ pub mod prelude {
     pub use crate::date_time_range_picker::*;
     #[cfg(feature = "markdown")]
     pub use crate::markdown_editor::{MarkdownEditor, MarkdownMode, markdown_editor};
-    #[cfg(feature = "editor")]
-    pub use crate::rich_editor::*;
     #[cfg(feature = "schedule")]
     pub use crate::schedule::*;
     #[cfg(feature = "schedule")]
@@ -478,48 +476,46 @@ pub mod prelude {
     #[cfg(feature = "schedule")]
     pub use crate::schedule_recurrence::*;
     pub use crate::{
-        AutocompleteLoadingPosition, MultiSelectLoadingPosition, TagsInputLoadingPosition,
-    };
-    pub use crate::{
         BackgroundImage, Image, ImageCandidate, ImageLoading, ImageSizeHint, ImageSlotSize,
         background_image, image,
     };
     pub use crate::{
         Breakpoint, Breakpoints, ControlMetrics, Locale, LocaleMessage, LocaleMessages,
-        MAX_LOCALE_TEXT_BYTES, ResponsiveContext, ResponsiveRoot, ResponsiveValues, ThemeProvider,
-        ThemeTokens, TypographyMetrics, TypographyRole, UiEnvironmentContext, direction_provider,
+        ResponsiveContext, ResponsiveRoot, ResponsiveValues, ThemeProvider, ThemeTokens,
+        TypographyMetrics, TypographyRole, UiEnvironmentContext, direction_provider,
         locale_provider, responsive_root, theme_provider,
     };
+    pub use crate::{Carousel, carousel};
+    #[cfg(feature = "files")]
     pub use crate::{
-        Carousel, MAX_CAROUSEL_COUNT, MAX_CAROUSEL_INDICATORS, MAX_CAROUSEL_OVERSCAN, carousel,
+        Dropzone, FileAttachment, FileButton, FileController, FileInput, FileStatus, dropzone,
+        file_attachment, file_button, file_input,
     };
-    pub use crate::{LoaderType, Spinner, loader, spinner};
     #[cfg(feature = "editor")]
     pub use crate::{
-        RichBlock, RichBlockKind, RichDocument, RichFormat, RichMarks, RichPoint, RichRun,
-        RichSelection,
+        EditorController, EditorHistory, EditorToolbarAction, RichBlock, RichBlockKind,
+        RichDocument, RichFormat, RichMarks, RichPoint, RichRun, RichSelection, RichTextEditor,
+        rich_text_editor,
     };
+    pub use crate::{LoaderType, Spinner, loader, spinner};
 
     #[cfg(feature = "dates")]
     pub use crate::duration_picker::{
-        DurationParts, DurationPicker, DurationPickerDraft, DurationPickerStatus,
-        MAX_DURATION_HOUR_DIGITS, MAX_DURATION_HOURS, TimeDuration, duration_picker,
+        DurationParts, DurationPicker, DurationPickerDraft, DurationPickerStatus, TimeDuration,
+        duration_picker,
     };
     #[cfg(feature = "dates")]
     pub use crate::time_parts::{TimeParts, TimePickerDraft, TimePickerStatus};
     #[cfg(feature = "dates")]
     pub use crate::time_picker::{
-        MAX_TIME_PICKER_PASTE_BYTES, MAX_TIME_PICKER_PRESET_GROUPS, MAX_TIME_PICKER_PRESETS,
         TimePicker, TimePickerPresetGroup, TimePickerPresets, time_picker,
     };
-    pub use crate::{
-        FocusScope, FocusScopeConfig, MAX_FOCUS_SCOPE_NODES, MAX_FOCUS_SCOPES, focus_scope,
-    };
+    pub use crate::{FocusScope, FocusScopeConfig, focus_scope};
 
     #[cfg(feature = "dates")]
     pub use crate::time_grid::{TimeGrid, time_grid};
     #[cfg(feature = "dates")]
-    pub use crate::time_grid_model::{MAX_DISABLED_TIMES, MAX_TIME_GRID_ITEMS, TimeGridSpec};
+    pub use crate::time_grid_model::TimeGridSpec;
     pub use crate::{Cascader, cascader};
 
     #[cfg(feature = "dates")]
@@ -531,8 +527,7 @@ pub mod prelude {
 
     pub use crate::command::{
         Command, CommandAction, CommandGroup, CommandHandle, CommandResponse, CommandResults,
-        MAX_COMMAND_ACTIONS, MAX_COMMAND_GROUPS, MAX_COMMAND_TEXT_BYTES, command, command_action,
-        command_group, spotlight,
+        command, command_action, command_group, spotlight,
     };
     pub use crate::copy_button::{CopyButton, CopyState, copy_button};
     pub use crate::data_table::{
@@ -544,10 +539,7 @@ pub mod prelude {
     #[cfg(feature = "dates")]
     pub use crate::date_input::{DateInput, DateInputDraft, DateInputFormat, date_input};
     #[cfg(feature = "dates")]
-    pub use crate::date_picker::{
-        DatePicker, DatePickerLevel, DatePickerPreset, MAX_DATE_PICKER_COLUMNS,
-        MAX_DATE_PICKER_PRESETS, date_picker,
-    };
+    pub use crate::date_picker::{DatePicker, DatePickerLevel, DatePickerPreset, date_picker};
     #[cfg(feature = "dates")]
     pub use crate::date_picker_input::{DatePickerInput, date_picker_input};
     #[cfg(feature = "dates")]
@@ -555,15 +547,14 @@ pub mod prelude {
     #[cfg(feature = "dates")]
     pub use crate::dates::*;
     pub use crate::floating_indicator::{
-        FloatingIndicator, FloatingIndicatorContext, FloatingIndicatorTarget, MAX_FLOATING_TARGETS,
-        floating_indicator, floating_indicator_target,
+        FloatingIndicator, FloatingIndicatorContext, FloatingIndicatorTarget, floating_indicator,
+        floating_indicator_target,
     };
     #[cfg(feature = "dates")]
     pub use crate::period_model::*;
     #[cfg(feature = "dates")]
     pub use crate::period_picker::{
-        MAX_EXCLUDED_PERIODS, MAX_PERIOD_SEARCH_STEPS, MonthPicker, PeriodPicker, YearPicker,
-        month_picker, year_picker,
+        MonthPicker, PeriodPicker, YearPicker, month_picker, year_picker,
     };
     #[cfg(feature = "dates")]
     pub use crate::period_picker_input::{
@@ -571,46 +562,55 @@ pub mod prelude {
         month_picker_input, year_picker_input,
     };
     pub use crate::table::{
-        MAX_TABLE_CELLS, MAX_TABLE_COLUMNS, MAX_TABLE_ROWS, Table, TableCaptionSide, TableCell,
-        TableCellKind, TableRow, TableSection, TableStripe, table, table_body, table_cell,
-        table_foot, table_head, table_header_cell, table_row, table_row_header,
+        Table, TableCaptionSide, TableCell, TableCellKind, TableRow, TableSection, TableStripe,
+        table, table_body, table_cell, table_foot, table_head, table_header_cell, table_row,
+        table_row_header,
     };
     pub use crate::table_of_contents::{
-        MAX_TOC_HEADINGS, TableOfContents, TocContext, TocDocument, TocEntry, TocHeading,
-        table_of_contents, toc_context, toc_document, toc_heading,
+        TableOfContents, TocContext, TocDocument, TocEntry, TocHeading, table_of_contents,
+        toc_context, toc_document, toc_heading,
     };
     pub use crate::{
-        Accordion, AccordionItem, AccordionVariant, ActionIcon, ActionIconVariant, Anchor,
-        AnchorAlign, AnchorArrow, AnchorArrowPosition, AnchorPlacement, AnchorRequest, AnchorSide,
-        AspectRatio, BLUE, Badge, BadgeSection, BadgeVariant, Blockquote, Box, BreadcrumbItem,
-        Breadcrumbs, Burger, Button, ButtonGroup, ButtonVariant, Card, Center, CheckState,
-        Checkbox, CheckboxGroup, CheckboxItem, Chip, ChipGroup, ChipItem, ChipMode, CloseButton,
-        Code, Collapsible, Collection, CollectionLimits, CollectionMember, ColorScheme, Container,
-        ContentPolicy, ControlValue, Currency, DataList, DataListItem, DataListOrientation,
-        Description, Dialog, Drawer, DrawerSide, EmptyState, Field, FieldControl, FieldError,
-        FieldOptions, FieldSlot, Fieldset, Flex, Form, FormButton, FormEntry, FormError, FormField,
-        FormFieldState, FormLimits, FormState, FormStatus, GREEN, Grid, GridItem, Group, Highlight,
-        InputAddon, InputGroup, InputSection, InputSectionPosition, Item, Kbd, KbdKey, KbdPlatform,
-        Label, Mark, MixedCheckbox, MountedItem, NavLink, NavLinkVariant, NumberFormat,
-        NumberFormatter, NumberLocale, PageItem, Pagination, Palette, PaletteOverrides, Paper,
-        PasswordInput, Pill, Popover, PopoverWidth, Radio, RadioGroup, RovingFocus, Segment,
-        SegmentedControl, Separator, SeparatorLabelPosition, SeparatorVariant, ShadowSize,
-        SimpleGrid, Size, Space, Spoiler, Stack, SubmissionLimits, SubmitStatus, SubmitToken,
-        Switch, SwitchLabelPosition, Tab, TabActivation, Tabs, TabsVariant, Text, TextField,
-        TextList, TextListItem, TextVariant, Textarea, Theme, ThemeDefinition, Timeline,
-        TimelineAlign, TimelineItem, TimelineProgress, Title, Toggle, ToggleGroup, ToggleItem,
-        ToggleMode, Typeahead, TypeaheadConfig, Typography, TypographyContext, ValidationErrors,
-        ValidationFuture, accordion, accordion_item, action_icon, anchor, aspect_ratio, badge,
-        blockquote, box_, breadcrumb_item, breadcrumbs, burger, button, button_group, card, center,
-        checkbox, checkbox_group, checkbox_item, chip, chip_group, chip_item, close_button, code,
+        Accordion, AccordionItem, AccordionVariant, ActionIcon, ActionIconVariant, Alert,
+        AlertCancelReason, AlertDialog, AlertSeverity, AlertVariant, Anchor, AnchorAlign,
+        AnchorArrow, AnchorArrowPosition, AnchorPlacement, AnchorRequest, AnchorSide, Announcement,
+        AspectRatio, AutocompleteLoadingPosition, Badge, BadgeSection, BadgeVariant, Blockquote,
+        BreadcrumbItem, Breadcrumbs, Burger, Button, ButtonGroup, ButtonVariant, Card, Center,
+        CheckState, Checkbox, CheckboxGroup, CheckboxItem, Chip, ChipGroup, ChipItem, ChipMode,
+        CloseButton, Code, Collapsible, Collection, CollectionLimits, CollectionMember,
+        ColorScheme, Container, ContentPolicy, ControlValue, Currency, DataList, DataListItem,
+        DataListOrientation, Description, Dialog, Drawer, DrawerSide, EmptyState, Field,
+        FieldControl, FieldError, FieldOptions, FieldSlot, Fieldset, Flex, FloatingDialog,
+        FloatingTarget, Form, FormButton, FormEntry, FormError, FormField, FormFieldState,
+        FormLimits, FormState, FormStatus, Grid, GridItem, Group, Highlight, HoverCard, Icon,
+        Indicator, IndicatorPosition, InputAddon, InputGroup, InputSection, InputSectionPosition,
+        Item, Kbd, KbdKey, KbdPlatform, Label, Mark, MixedCheckbox, MountedItem, NativeOption,
+        NativeOptionGroup, NativeSelect, NativeSelectVariant, NavLink, NavLinkVariant,
+        NumberFormat, NumberFormatter, NumberLocale, OverflowHandle, OverflowItem, OverflowList,
+        PageItem, Pagination, Palette, PaletteOverrides, Paper, PasswordInput, Pill, Popover,
+        PopoverWidth, Progress, ProgressOrientation, ProgressSection, Radio, RadioGroup,
+        RovingFocus, Segment, SegmentedControl, SemiCircleFillDirection, SemiCircleLabelPosition,
+        SemiCircleOrientation, Separator, SeparatorLabelPosition, SeparatorVariant, ShadowSize,
+        SimpleGrid, Size, Skeleton, Space, Spoiler, Stack, SubmissionLimits, SubmitStatus,
+        SubmitToken, Switch, SwitchLabelPosition, Tab, TabActivation, Tabs, TabsVariant, Text,
+        TextField, TextList, TextListItem, TextVariant, Textarea, Theme, ThemeDefinition,
+        ThemeIcon, ThemeIconVariant, Timeline, TimelineAlign, TimelineItem, TimelineProgress,
+        Title, Toggle, ToggleGroup, ToggleItem, ToggleMode, Tooltip, Transition, TransitionEffect,
+        TransitionStyles, TransitionTiming, Typeahead, TypeaheadConfig, Typography,
+        TypographyContext, ValidationErrors, ValidationFuture, accordion, accordion_item,
+        action_icon, alert, alert_dialog, anchor, aspect_ratio, badge, blockquote, box_,
+        breadcrumb_item, breadcrumbs, burger, button, button_group, card, center, checkbox,
+        checkbox_group, checkbox_item, chip, chip_group, chip_item, close_button, code,
         collapsible, container, data_list, data_list_item, description, dialog, drawer,
-        empty_state, field, field_description, field_error, fieldset, flex, form, grid, grid_item,
-        group, highlight, input_addon, input_group, input_section, item, kbd, label, mark,
-        mixed_checkbox, nav_link, number_formatter, pagination, pagination_window, paper,
-        password_input, pill, popover, radio, radio_group, reset_button, segment,
-        segmented_control, separator, simple_grid, space, spoiler, stack, submit_button, switch,
-        tab, tabs, text, text_field, text_list, text_list_item, textarea, timeline, timeline_item,
-        title, toggle, toggle_group, toggle_item, typography,
+        empty_state, field, field_description, field_error, fieldset, flex, floating_dialog, form,
+        grid, grid_item, group, highlight, hover_card, indicator, input_addon, input_group,
+        input_section, item, kbd, label, mark, mixed_checkbox, native_select, nav_link,
+        number_formatter, overflow_item, overflow_list, pagination, pagination_window, paper,
+        password_input, pill, popover, progress, radio, radio_group, reset_button, ring_progress,
+        segment, segmented_control, select_group, select_option, semi_circle_progress, separator,
+        simple_grid, skeleton, space, spoiler, stack, submit_button, switch, tab, tabs, text,
+        text_field, text_list, text_list_item, textarea, theme_icon, timeline, timeline_item,
+        title, toggle, toggle_group, toggle_item, tooltip, transition, typography,
     };
     pub use crate::{ActionBar, Toolbar, ToolbarGroup, action_bar, toolbar, toolbar_group};
     pub use crate::{
@@ -628,20 +628,16 @@ pub mod prelude {
     };
     pub use crate::{
         Autocomplete, DrawerSnap, DrawerSnaps, LoadingPosition, MultiSelect, MultiSelectHandle,
-        autocomplete, autocomplete_option, multi_select,
+        MultiSelectLoadingPosition, autocomplete, autocomplete_option, multi_select,
     };
     pub use crate::{
-        Avatar, AvatarGroup, AvatarShape, ContextMenu, DropdownMenu, MAX_MENU_SEARCH_BYTES, Menu,
-        MenuEntry, MenuItem, MenuLabel, MenuRadioGroup, MenuRadioItem, MenuSearch, MenuSubmenu,
-        VisuallyHidden, avatar, avatar_group, context_menu, dropdown_menu, menu, menu_checkbox,
-        menu_item, menu_label, menu_radio_group, menu_radio_item, menu_search, menu_submenu,
-        visually_hidden,
+        Avatar, AvatarGroup, AvatarShape, ContextMenu, DropdownMenu, Menu, MenuEntry, MenuItem,
+        MenuLabel, MenuRadioGroup, MenuRadioItem, MenuSearch, MenuSubmenu, VisuallyHidden, avatar,
+        avatar_group, context_menu, dropdown_menu, menu, menu_checkbox, menu_item, menu_label,
+        menu_radio_group, menu_radio_item, menu_search, menu_submenu, visually_hidden,
     };
     #[cfg(feature = "dates")]
-    pub use crate::{
-        Calendar, MAX_CALENDAR_EXCLUDED_DATES, MAX_CALENDAR_SEARCH_DAYS, MAX_MINI_CALENDAR_DAYS,
-        MiniCalendar, calendar, mini_calendar,
-    };
+    pub use crate::{Calendar, MiniCalendar, calendar, mini_calendar};
     #[cfg(feature = "code")]
     pub use crate::{
         CodeBlock, CodeDocument, CodeError, CodeHighlight, CodeLanguage, CodeToken, CodeTokenKind,
@@ -649,24 +645,23 @@ pub mod prelude {
     };
     pub use crate::{
         ColorEyeDropper, ColorEyeDropperResult, ColorInput, ColorInputSectionPosition, ColorPicker,
-        ColorValidity, MAX_COLOR_PICKER_KEY_BYTES, color_input, color_picker,
+        ColorValidity, color_input, color_picker,
     };
     pub use crate::{ColorSwatch, color_swatch};
     pub use crate::{
-        Combobox, ComboboxFilter, LoadingOverlay, MAX_COMBOBOX_SEARCH_BYTES, Overlay, combobox,
-        loading_overlay, overlay,
+        Combobox, ComboboxFilter, LoadingOverlay, Overlay, combobox, loading_overlay, overlay,
     };
     pub use crate::{
-        Decimal, MAX_NUMBER_INPUT_BYTES, NumberClampBehavior, NumberError, NumberInput,
-        NumberParse, NumberValue, number_input, parse_number,
+        Decimal, NumberClampBehavior, NumberError, NumberInput, NumberParse, NumberValue,
+        number_input, parse_number,
     };
     pub use crate::{
         FileEntry, Tree, TreeError, TreeKind, TreeModel, TreeNode, TreeRow, TreeSelectionMode,
         file_tree, file_tree_nodes, tree,
     };
     pub use crate::{
-        FloatingWindow, FloatingWindowHandle, MAX_WINDOW_COORDINATE, MAX_WINDOW_SIZE, WindowBounds,
-        WindowCommand, WindowLimits, floating_window,
+        FloatingWindow, FloatingWindowHandle, WindowBounds, WindowCommand, WindowLimits,
+        floating_window,
     };
     #[cfg(feature = "json")]
     pub use crate::{
@@ -681,35 +676,17 @@ pub mod prelude {
     pub use crate::{
         Lightbox, LightboxImage, LightboxView, LightboxZoom, lightbox, lightbox_image,
     };
-    pub use crate::{
-        MAX_BREADCRUMB_ITEMS, MAX_PAGINATION_WINDOW_ITEMS, MAX_STEPPER_STEPS, Step, StepStatus,
-        Stepper, step, stepper,
-    };
-    pub use crate::{
-        MAX_MASK_INPUT_BYTES, MAX_MASK_PARTS, MAX_MASK_SLOTS, MAX_PIN_LENGTH, MaskInput,
-        MaskPattern, MaskRejection, MaskedText, PinAlphabet, PinInput, PinRejection, input_otp,
-        mask_input, pin_input,
-    };
-    pub use crate::{MAX_MENUBAR_ROOTS, Menubar, MenubarMenu, menubar, menubar_menu};
-    pub use crate::{
-        MAX_PENDING_MODALS, ModalOutcome, ModalRequest, ModalToken, ModalsHandle, ModalsManager,
-        Select, SelectCheckPosition, SelectOptionContent, SelectTriggerContext,
-        confirmation_request, modal_request, modals_manager, select,
-    };
-    pub use crate::{
-        MAX_PENDING_SCROLL_INTENTS, OverscrollBehavior, ScrollArea, ScrollContext, ScrollHandle,
-        ScrollbarOffset, Scrollbars, Scroller, VerticalScrollbarPosition, scroll_area, scroller,
-    };
-    pub use crate::{
-        MAX_PORTAL_TARGETS, MAX_PORTALS, Portal, PortalContext, PortalTarget, portal,
-        portal_context, portal_target,
-    };
-    pub use crate::{MAX_RATING_COUNT, Rating, RatingPrecision, rating};
-    pub use crate::{
-        MAX_TOUR_STEPS, Tour, TourContext, TourHandle, TourStep, TourTarget, tour, tour_context,
-        tour_step, tour_target,
-    };
     pub use crate::{Marquee, MarqueeDirection, RollingNumber, marquee, rolling_number};
+    pub use crate::{
+        MaskInput, MaskPattern, MaskRejection, MaskedText, PinAlphabet, PinInput, PinRejection,
+        input_otp, mask_input, pin_input,
+    };
+    pub use crate::{Menubar, MenubarMenu, menubar, menubar_menu};
+    pub use crate::{
+        ModalOutcome, ModalRequest, ModalToken, ModalsHandle, ModalsManager, Select,
+        SelectCheckPosition, SelectOptionContent, SelectTriggerContext, confirmation_request,
+        modal_request, modals_manager, select,
+    };
     pub use crate::{
         NavigationFocusable, NavigationMenu, NavigationMenuContext, NavigationMenuLink,
         NavigationMenuPanel, navigation_menu, navigation_menu_link, navigation_menu_panel,
@@ -724,12 +701,23 @@ pub mod prelude {
         notification_request, notifications, toaster,
     };
     pub use crate::{
-        PillsInput, TagDuplicatePolicy, TagRejection, TagsInput, TagsInputState, pills_input,
-        tags_input,
+        OverscrollBehavior, ScrollArea, ScrollContext, ScrollHandle, ScrollbarOffset, Scrollbars,
+        Scroller, VerticalScrollbarPosition, scroll_area, scroller,
     };
+    pub use crate::{
+        PillsInput, TagDuplicatePolicy, TagRejection, TagsInput, TagsInputLoadingPosition,
+        TagsInputState, pills_input, tags_input,
+    };
+    pub use crate::{Portal, PortalContext, PortalTarget, portal, portal_context, portal_target};
     pub use crate::{RangeCollision, RangeSlider, RangeThumb, range_slider};
-    pub use crate::{Slider, slider};
+    pub use crate::{Rating, RatingPrecision, rating};
+    pub use crate::{Slider, SliderMark, slider};
     pub use crate::{Splitter, splitter};
+    pub use crate::{Step, StepStatus, Stepper, step, stepper};
+    pub use crate::{
+        Tour, TourContext, TourHandle, TourStep, TourTarget, tour, tour_context, tour_step,
+        tour_target,
+    };
     pub use crate::{
         TreeChoiceModel, TreeChoicePolicy, TreeChoices, TreeDrop, TreeDropPosition, TreePath,
         TreeSelect, expanded_tree_branches, filter_tree_nodes, move_tree_node, tree_select,
@@ -847,3 +835,32 @@ pub use rich_editor::{
     EditorController, EditorHistory, EditorToolbarAction, MAX_EDITOR_HISTORY,
     MAX_EDITOR_HISTORY_BYTES, MAX_EDITOR_TOOLBAR_ACTIONS, RichTextEditor, rich_text_editor,
 };
+
+#[cfg(test)]
+mod prelude_tests {
+    use crate::prelude::*;
+
+    #[test]
+    fn prelude_preserves_std_box_and_exposes_widget_constructors() {
+        let heap: Box<u8> = Box::new(7);
+        assert_eq!(*heap, 7);
+        let _ = (
+            box_(),
+            alert("notice"),
+            alert_dialog("confirm"),
+            tooltip("tip"),
+            hover_card("card"),
+            progress(50.0),
+            ring_progress(50.0),
+            semi_circle_progress(50.0),
+            skeleton(),
+            theme_icon(Icon::Check),
+            native_select("role"),
+            select_option("admin", "Admin"),
+            select_group("Team"),
+            indicator(),
+            overflow_list("items"),
+            transition(),
+        );
+    }
+}

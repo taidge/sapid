@@ -1,14 +1,71 @@
-use glory::style::{Property, StylePatch};
-use std::collections::BTreeMap;
-
 use glory::core::Vary;
 use glory::render::{Event, EventKind, FocusMode, NodeId};
 use glory::style::Style;
+use glory::style::{Property, StylePatch};
 use glory::{Cage, Scope};
 
 use crate::{Size, Theme};
 
-pub(crate) type Handlers = BTreeMap<EventKind, Vec<Box<dyn FnMut(Event)>>>;
+pub(crate) type EventHandlers = Vec<Box<dyn FnMut(Event)>>;
+pub(crate) type ContrastFn =
+    fn(&crate::Theme, glory::style::Color, glory::style::Color) -> glory::style::Color;
+
+#[derive(Default)]
+pub(crate) struct Handlers(Vec<(EventKind, EventHandlers)>);
+
+pub(crate) struct HandlerEntry<'a> {
+    entries: &'a mut Vec<(EventKind, EventHandlers)>,
+    kind: EventKind,
+}
+
+impl<'a> HandlerEntry<'a> {
+    pub fn or_default(self) -> &'a mut EventHandlers {
+        if let Some(index) = self.entries.iter().position(|(k, _)| *k == self.kind) {
+            return &mut self.entries[index].1;
+        }
+        self.entries.push((self.kind, Vec::new()));
+        &mut self.entries.last_mut().expect("pushed entry").1
+    }
+}
+
+impl Handlers {
+    pub fn new() -> Self {
+        Self(Vec::new())
+    }
+
+    pub fn entry(&mut self, kind: EventKind) -> HandlerEntry<'_> {
+        HandlerEntry {
+            entries: &mut self.0,
+            kind,
+        }
+    }
+
+    pub fn remove(&mut self, kind: &EventKind) -> Option<EventHandlers> {
+        let index = self.0.iter().position(|(k, _)| k == kind)?;
+        Some(self.0.remove(index).1)
+    }
+
+    pub fn insert(&mut self, kind: EventKind, handlers: EventHandlers) {
+        if let Some(index) = self.0.iter().position(|(k, _)| *k == kind) {
+            self.0[index].1 = handlers;
+        } else {
+            self.0.push((kind, handlers));
+        }
+    }
+
+    pub fn contains_key(&self, kind: &EventKind) -> bool {
+        self.0.iter().any(|(k, _)| k == kind)
+    }
+}
+
+impl IntoIterator for Handlers {
+    type Item = (EventKind, EventHandlers);
+    type IntoIter = std::vec::IntoIter<Self::Item>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.0.into_iter()
+    }
+}
 
 pub(crate) struct Common {
     pub theme: Theme,
@@ -35,23 +92,36 @@ impl Default for Common {
             enabled: true.into(),
             focus: FocusMode::Auto,
             node_ref: None,
-            handlers: BTreeMap::new(),
+            handlers: Handlers::new(),
         }
     }
 }
 
 impl Common {
     pub fn classes(&self, scope: &Scope, class: &str) -> Vary<String> {
-        let prefix = format!(
-            "{class} {} {}{}",
-            self.size.class(),
-            self.theme.class(),
-            if self.unstyled { " sapid-unstyled" } else { "" }
-        );
+        let unstyled = if self.unstyled { " sapid-unstyled" } else { "" };
+        let size = self.size.class();
+        let theme = self.theme.class();
+        let mut prefix =
+            String::with_capacity(class.len() + size.len() + theme.len() + unstyled.len() + 2);
+        prefix.push_str(class);
+        prefix.push(' ');
+        prefix.push_str(size);
+        prefix.push(' ');
+        prefix.push_str(&theme);
+        prefix.push_str(unstyled);
         let classes = self.class.clone();
         let class_value = move || {
             let extra = classes.get();
-            format!("{prefix} {extra}")
+            if extra.is_empty() {
+                prefix.clone()
+            } else {
+                let mut value = String::with_capacity(prefix.len() + 1 + extra.len());
+                value.push_str(&prefix);
+                value.push(' ');
+                value.push_str(&extra);
+                value
+            }
         };
         if self.class.is_reactive() {
             scope.bond(class_value).into()
@@ -81,15 +151,15 @@ pub(crate) fn action_style(
     theme: &crate::Theme,
     base: Style,
     overrides: Style,
-    auto_contrast: bool,
+    contrast: Option<ContrastFn>,
 ) -> Style {
     let explicit_color = overrides.get_color().is_some();
     let mut style = merge(base, overrides);
-    if auto_contrast
-        && !explicit_color
-        && let Some(background) = style.get_background()
+    if !explicit_color
+        && let (Some(contrast), Some(background)) = (contrast, style.get_background())
     {
-        style.apply_patch(StylePatch::Color(Some(theme.contrasting_foreground(
+        style.apply_patch(StylePatch::Color(Some(contrast(
+            theme,
             background,
             style.get_color().unwrap_or(theme.foreground),
         ))));

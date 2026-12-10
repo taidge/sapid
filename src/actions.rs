@@ -115,6 +115,18 @@ fn validate_name(name: &str) -> Result {
 
 /// A square native Button with an explicit accessible name and caller icon slot.
 /// The icon is display content; nested interactive children are rejected by Glory.
+type ActionLoaderFn = fn(&Scope, Vary<bool>, Color, crate::LoaderType, &'static str) -> Children;
+
+fn build_action_loader(
+    scope: &Scope,
+    active: Vary<bool>,
+    color: Color,
+    kind: crate::LoaderType,
+    class: &'static str,
+) -> Children {
+    inline_loader(scope, active, color, kind, class).into_children()
+}
+
 pub struct ActionIcon {
     common: Common,
     action_name: String,
@@ -122,9 +134,9 @@ pub struct ActionIcon {
     icon: Option<Children>,
     class: &'static str,
     variant: ActionIconVariant,
-    auto_contrast: bool,
+    auto_contrast: Option<crate::appearance::ContrastFn>,
     presses: Vec<Box<dyn FnMut()>>,
-    loading: Vary<bool>,
+    loading: Option<(Vary<bool>, ActionLoaderFn)>,
 }
 pub fn action_icon(name: impl Into<String>) -> ActionIcon {
     ActionIcon {
@@ -134,9 +146,9 @@ pub fn action_icon(name: impl Into<String>) -> ActionIcon {
         icon: None,
         class: "sapid-action-icon",
         variant: ActionIconVariant::Default,
-        auto_contrast: false,
+        auto_contrast: None,
         presses: Vec::new(),
-        loading: false.into(),
+        loading: None,
     }
 }
 // Button content permits semantic Groups but not layout Views. Keep this one
@@ -187,13 +199,13 @@ impl ActionIcon {
     }
     action_methods!();
     pub fn loading(mut self, value: impl Into<Vary<bool>>) -> Self {
-        self.loading = value.into();
+        self.loading = Some((value.into(), build_action_loader));
         self
     }
     /// Resolve a readable foreground over the final background of an enabled,
     /// styled action. An explicitly styled foreground takes precedence.
     pub fn auto_contrast(mut self, value: bool) -> Self {
-        self.auto_contrast = value;
+        self.auto_contrast = value.then_some(crate::Theme::contrasting_foreground);
         self
     }
     pub fn variant(mut self, variant: ActionIconVariant) -> Self {
@@ -215,10 +227,17 @@ impl Widget for ActionIcon {
         let icon = self.icon.take().ok_or(glory::render::Error::InvalidProps(
             "action icon requires icon content",
         ))?;
-        let has_loading = self.loading.is_reactive() || self.loading.try_get()?;
-        if has_loading {
+        let has_loading = self
+            .loading
+            .as_ref()
+            .map(|(value, _)| Ok::<_, glory::ui::Error>(value.is_reactive() || value.try_get()?))
+            .transpose()?
+            .unwrap_or(false);
+        if let Some((loading, _)) = &self.loading
+            && has_loading
+        {
             let enabled = self.common.enabled.clone();
-            let loading = self.loading.clone();
+            let loading = loading.clone();
             self.common.enabled = scope.bond(move || enabled.get() && !loading.get()).into();
         }
         let mut base = square(&self.common, icon_side(self.common.size));
@@ -268,7 +287,7 @@ impl Widget for ActionIcon {
                 &theme,
                 base,
                 own_style.get(),
-                auto_contrast && !plain && enabled.get(),
+                (!plain && enabled.get()).then_some(auto_contrast).flatten(),
             )
         };
         self.common.style = if self.common.enabled.is_reactive() || self.common.style.is_reactive()
@@ -287,8 +306,10 @@ impl Widget for ActionIcon {
         )
         .name(self.action_name.clone())
         .enabled(self.common.enabled.clone());
-        button = if has_loading {
-            let busy = self.loading.clone();
+        button = if let Some((loading, build_loader)) = &self.loading
+            && has_loading
+        {
+            let busy = loading.clone();
             let loader_color = self.common.theme.accent;
             button
                 .semantics(scope.bond(move || {
@@ -297,18 +318,16 @@ impl Widget for ActionIcon {
                         ..Default::default()
                     }))
                 }))
-                .fill((
-                    ActionIconContent {
-                        content: Some(icon),
-                        loading: self.loading.clone(),
-                    },
-                    inline_loader(
-                        scope,
-                        self.loading.clone(),
-                        loader_color,
-                        self.loader_type,
-                        "sapid-action-icon-loader",
-                    ),
+                .fill(ActionIconContent {
+                    content: Some(icon),
+                    loading: loading.clone(),
+                })
+                .fill(build_loader(
+                    scope,
+                    loading.clone(),
+                    loader_color,
+                    self.loader_type,
+                    "sapid-action-icon-loader",
                 ))
         } else {
             button.fill(icon)

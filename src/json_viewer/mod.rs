@@ -193,7 +193,7 @@ struct State {
     string_limit: Option<usize>,
     marks: std::collections::HashMap<String, glory::style::Color>,
     expanded: Control<Vec<String>>,
-    accepted_paths: Cage<Vec<String>>,
+    expanded_set: Bond<Rc<HashSet<String>>>,
     query: Cage<String>,
     search: Bond<Rc<Search>>,
     changed: Callback<Vec<String>>,
@@ -211,10 +211,7 @@ struct Search {
 }
 impl State {
     fn open(&self, path: &str) -> bool {
-        if self
-            .accepted_paths
-            .with(|paths| paths.iter().any(|p| p == path))
-        {
+        if self.expanded_set.with(|paths| paths.contains(path)) {
             return true;
         }
         self.search.with(|search| search.open.contains(path))
@@ -574,6 +571,8 @@ impl Widget for JsonViewer {
         let expanded = std::mem::take(&mut self.expanded).mount(scope);
         let accepted_paths =
             composite::validated(scope, &expanded.source, |paths| check_paths(paths))?;
+        let expanded_set = scope
+            .bond(move || accepted_paths.with(|paths| Rc::new(paths.iter().cloned().collect())));
         let query = composite::validated(scope, &self.search, |query| {
             if query.len() <= MAX_JSON_SEARCH_BYTES {
                 Ok(())
@@ -611,7 +610,7 @@ impl Widget for JsonViewer {
             string_limit: self.string_limit,
             marks: std::mem::take(&mut self.marks).into_iter().collect(),
             expanded,
-            accepted_paths,
+            expanded_set,
             query,
             search,
             changed: Callback::new(self.change.take()),
