@@ -4,9 +4,14 @@ use glory::style::{Color, Display, Length, Style};
 use glory::ui::Widget;
 use glory::{Bond, Scope};
 
-pub(crate) fn option_check(scope: &Scope, checked: Bond<bool>, aligned: bool) -> glory::ui::Text {
+pub(crate) fn option_check(
+    scope: &Scope,
+    checked: Bond<bool>,
+    aligned: bool,
+    class: &str,
+) -> glory::ui::Text {
     glory::ui::text()
-        .class("sapid-select-option-check")
+        .class(class.to_owned())
         .content(scope.bond(move || {
             if checked.get() {
                 "✓".to_owned()
@@ -31,6 +36,7 @@ pub(crate) struct OptionRow<'a> {
     pub check_position: SelectCheckPosition,
     pub aligned_labels: bool,
     pub checked: Bond<bool>,
+    pub check_class: &'a str,
     pub leading_class: &'a str,
     pub label_class: &'a str,
     pub description_class: &'a str,
@@ -49,6 +55,7 @@ pub(crate) fn option_row(
         check_position,
         aligned_labels,
         checked,
+        check_class,
         leading_class,
         label_class,
         description_class,
@@ -58,7 +65,7 @@ pub(crate) fn option_row(
     if content.is_none() && check_position == SelectCheckPosition::Hidden {
         return button;
     }
-    let check = || option_check(scope, checked, aligned_labels);
+    let check = || option_check(scope, checked, aligned_labels, check_class);
     let mut row: Vec<Box<dyn Widget>> = Vec::with_capacity(5);
     if check_position == SelectCheckPosition::Left {
         row.push(Box::new(check()));

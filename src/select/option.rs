@@ -128,6 +128,7 @@ pub(super) fn mount_option(
                 check_position,
                 aligned_labels,
                 checked,
+                check_class: "sapid-select-option-check",
                 leading_class: "sapid-select-option-leading",
                 label_class: "sapid-select-option-row sapid-select-option-label",
                 description_class: "sapid-select-option-description",

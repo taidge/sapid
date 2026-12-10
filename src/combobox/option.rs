@@ -188,6 +188,7 @@ pub(super) fn mount_option(
                 check_position,
                 aligned_labels,
                 checked,
+                check_class: "sapid-select-option-check",
                 leading_class: "sapid-combobox-option-leading",
                 label_class: "sapid-combobox-option-label",
                 description_class: "sapid-combobox-option-description",
