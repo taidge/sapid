@@ -1,5 +1,16 @@
 # DateTimePickerInput / DateTimePicker
 
+## Migrating from the previous names
+
+| Previous type / constructor | Current type / constructor |
+| --- | --- |
+| `InlineDateTimePicker` / `inline_date_time_picker` | `DateTimePicker` / `date_time_picker` |
+| `DateTimePicker` / `date_time_picker` (popup) | `DateTimePickerInput` / `date_time_picker_input` |
+| `InlineDateTimeRangePicker` / `inline_date_time_range_picker` | `DateTimeRangePicker` / `date_time_range_picker` |
+| `DateTimeRangePicker` / `date_time_range_picker` (popup) | `DateTimeRangePickerInput` / `date_time_range_picker_input` |
+
+The previous `InlineDateTime*` names remain available as aliases.
+
 The popup input uses inset calendar and clear icons. `.trigger_label(...)`,
 `.title(...)`, `.close_label(...)` and `.clear_label(...)` retain full names and
 allow localized text. The real readonly display input keeps its Field identity;

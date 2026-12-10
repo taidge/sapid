@@ -7,6 +7,7 @@ use glory::ui::{Result, Widget};
 use glory::{Cage, Scope, Vary};
 
 pub use crate::LoadingPosition;
+pub use crate::LoadingPosition as MultiSelectLoadingPosition;
 pub struct MultiSelect {
     inner: Combobox,
 }

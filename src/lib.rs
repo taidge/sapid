@@ -269,7 +269,10 @@ pub use overflow_list::{
 mod sheet;
 pub use sheet::{DrawerSnap, DrawerSnaps};
 mod input_actions;
+pub use autocomplete::AutocompleteLoadingPosition;
 pub use input_actions::LoadingPosition;
+pub use multi_select::MultiSelectLoadingPosition;
+pub use tags_input::TagsInputLoadingPosition;
 mod password_input;
 pub mod pills_input;
 mod progress;
@@ -474,6 +477,9 @@ pub mod prelude {
     pub use crate::schedule_model::*;
     #[cfg(feature = "schedule")]
     pub use crate::schedule_recurrence::*;
+    pub use crate::{
+        AutocompleteLoadingPosition, MultiSelectLoadingPosition, TagsInputLoadingPosition,
+    };
     pub use crate::{
         BackgroundImage, Image, ImageCandidate, ImageLoading, ImageSizeHint, ImageSlotSize,
         background_image, image,

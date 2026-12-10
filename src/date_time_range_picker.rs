@@ -1396,3 +1396,8 @@ impl Widget for DateTimeRangePickerInput {
         scope.retain(content)
     }
 }
+
+/// Compatibility name for the inline range picker.
+pub use DateTimeRangePicker as InlineDateTimeRangePicker;
+/// Compatibility builder for the inline range picker.
+pub use date_time_range_picker as inline_date_time_range_picker;

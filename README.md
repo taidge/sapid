@@ -149,6 +149,16 @@ Default features are empty. Specialized families are opt-in:
 | `editor` | Finite rich documents and Web editing; native editing is rejected |
 | `markdown` | Source-preserving Markdown editor backed by `glory/markdown` |
 
+### Migrating feature flags
+
+Enable `markdown` for `MarkdownEditor`; `editor` now enables
+`RichTextEditor` alone. Enable `schedule` for schedules, calendars built
+from schedule data, and recurrence. `schedule` includes `dates`, which
+continues to provide standalone date and time pickers.
+
+The [date-time picker migration table](docs/date-time-picker.md#migrating-from-the-previous-names)
+maps the old popup and inline builder names to the current API.
+
 ## Make it yours
 
 Use `Theme::from_default(&BLUE)?` or `Theme::new(&GREEN, ColorScheme::Dark)?`

@@ -910,3 +910,8 @@ impl Widget for DateTimePicker {
         scope.retain(state)
     }
 }
+
+/// Compatibility name for the inline picker.
+pub use DateTimePicker as InlineDateTimePicker;
+/// Compatibility builder for the inline picker.
+pub use date_time_picker as inline_date_time_picker;

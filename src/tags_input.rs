@@ -38,6 +38,7 @@ pub enum TagRejection {
     NonCanonical,
 }
 pub use crate::LoadingPosition;
+pub use crate::LoadingPosition as TagsInputLoadingPosition;
 
 #[derive(Clone, Copy)]
 struct Settings {
