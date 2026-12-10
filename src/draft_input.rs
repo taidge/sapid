@@ -231,6 +231,7 @@ impl<S: DraftSpec> DraftSession<S> {
                 self.spec.classify(value)?
             }
         };
+        self.ensure()?;
         let Some(next) = S::proposal(parsed) else {
             self.rejected.emit(self.owner, parsed);
             self.ensure()?;
