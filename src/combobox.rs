@@ -1,4 +1,5 @@
 //! An editable combobox retaining the host Input editing protocol.
+use glory::style::StylePatch;
 use std::{
     collections::BTreeMap,
     rc::{Rc, Weak},
@@ -1017,7 +1018,7 @@ impl Widget for Combobox {
             })
             .collect::<Result<Vec<_>>>()?;
         let config = Rc::new(SelectProps {
-            entries: Rc::new(entries),
+            entries: std::sync::Arc::new(entries),
             multiple: self.kind == ComboboxKind::Multiple,
             ..Default::default()
         });
@@ -1272,10 +1273,10 @@ impl Widget for Combobox {
             );
         let shows_loading = loading.is_reactive() || loading.get();
         let mut base = self.common.theme.control(self.common.size);
-        base.width = Some(Length::Percent(100.));
+        base.apply_patch(StylePatch::Width(Some(Length::Percent(100.))));
         if clearable_editor || shows_loading {
-            base.width = Some(Length::Percent(100.));
-            let mut padding = base.padding.unwrap_or_else(|| Edges::all(0.));
+            base.apply_patch(StylePatch::Width(Some(Length::Percent(100.))));
+            let mut padding = base.get_padding().unwrap_or_else(|| Edges::all(0.));
             if shows_loading && self.loading_left {
                 padding.left = padding.left.max(38.);
             }
@@ -1286,7 +1287,7 @@ impl Widget for Combobox {
                     38.
                 });
             }
-            base.padding = Some(padding);
+            base.apply_patch(StylePatch::Padding(Some(padding)));
         }
 
         let frame = (self.kind == ComboboxKind::Multiple).then(|| {
@@ -1515,15 +1516,13 @@ impl Widget for Combobox {
             glory::ui::view()
                 .class("sapid-combobox-editor")
                 .style(if frame.is_some() {
-                    Style {
-                        grow: Some(1.),
-                        shrink: Some(1.),
-                        ..Style::new()
-                            .position(glory::style::Position::Relative)
-                            .display(Display::Flex)
-                            .width(Length::Px(72.))
-                            .min_width(Length::Px(72.))
-                    }
+                    Style::new()
+                        .position(glory::style::Position::Relative)
+                        .display(Display::Flex)
+                        .width(Length::Px(72.))
+                        .min_width(Length::Px(72.))
+                        .grow(1.)
+                        .shrink(1.)
                 } else {
                     Style::new()
                         .position(glory::style::Position::Relative)
@@ -1688,30 +1687,28 @@ impl Widget for Combobox {
                                 .multiple
                                 .as_ref()
                                 .is_some_and(|m| !m.selected.with(Vec::is_empty));
-                        Style {
-                            background: Some(Color(0, 0, 0, 0)),
-                            align: Some(Align::Center),
-                            justify: Some(glory::style::Justify::Center),
-                            ..Style::new()
-                                .display(if clear_visible || (hides_for_loading && loading.get()) {
-                                    Display::None
-                                } else {
-                                    Display::InlineFlex
-                                })
-                                .position(glory::style::Position::Absolute)
-                                .right(Length::Px(7.))
-                                .top(Length::Percent(50.))
-                                .margin(Edges {
-                                    top: -12.,
-                                    ..Edges::all(0.)
-                                })
-                                .width(Length::Px(24.))
-                                .min_width(Length::Px(24.))
-                                .height(Length::Px(24.))
-                                .min_height(Length::Px(24.))
-                                .padding(Edges::all(0.))
-                                .border_width(Edges::all(0.))
-                        }
+                        Style::new()
+                            .display(if clear_visible || (hides_for_loading && loading.get()) {
+                                Display::None
+                            } else {
+                                Display::InlineFlex
+                            })
+                            .position(glory::style::Position::Absolute)
+                            .right(Length::Px(7.))
+                            .top(Length::Percent(50.))
+                            .margin(Edges {
+                                top: -12.,
+                                ..Edges::all(0.)
+                            })
+                            .width(Length::Px(24.))
+                            .min_width(Length::Px(24.))
+                            .height(Length::Px(24.))
+                            .min_height(Length::Px(24.))
+                            .padding(Edges::all(0.))
+                            .border_width(Edges::all(0.))
+                            .background(Color(0, 0, 0, 0))
+                            .align(Align::Center)
+                            .justify(glory::style::Justify::Center)
                     }))
                     .on(EventKind::Activate, move |_| {
                         let Some(scope) = weak.upgrade() else { return };
@@ -1790,7 +1787,7 @@ impl Widget for Combobox {
             .max_height(Limit::Px(288.0))
             .overflow_y(Overflow::Auto);
         if !self.common.unstyled {
-            panel_style.background = Some(self.common.theme.surface);
+            panel_style.apply_patch(StylePatch::Background(Some(self.common.theme.surface)));
             panel_style = panel_style
                 .padding(Edges::all(4.0))
                 .border_width(Edges::all(1.0))
@@ -1880,14 +1877,12 @@ impl Widget for Combobox {
             let dimensions = state.matches;
             glory::ui::view()
                 .style(scope.bond(move || {
-                    Style {
-                        shrink: Some(0.),
-                        ..Style::new()
-                    }
-                    .position(glory::style::Position::Relative)
-                    .height(Length::Px(
-                        dimensions.with(|m| m.rows.len()) as f64 * window.row_height,
-                    ))
+                    Style::new()
+                        .shrink(0.)
+                        .position(glory::style::Position::Relative)
+                        .height(Length::Px(
+                            dimensions.with(|m| m.rows.len()) as f64 * window.row_height,
+                        ))
                 }))
                 .fill(glory::ui::each(rows).key(|&row| row).seed(move |row| {
                     let controller = controller.clone();
@@ -2234,13 +2229,13 @@ fn mount_option(
         common.theme.control(common.size)
     };
     if !common.unstyled {
-        base.border_width = Some(Edges::all(0.0));
-        base.background = Some(Color(0, 0, 0, 0));
+        base.apply_patch(StylePatch::BorderWidth(Some(Edges::all(0.0))));
+        base.apply_patch(StylePatch::Background(Some(Color(0, 0, 0, 0))));
     }
     if content.is_some() || check_position != crate::SelectCheckPosition::Hidden {
-        base.display = Some(Display::Flex);
-        base.align = Some(Align::Center);
-        base.gap = Some(8.);
+        base.apply_patch(StylePatch::Display(Some(Display::Flex)));
+        base.apply_patch(StylePatch::Align(Some(Align::Center)));
+        base.apply_patch(StylePatch::Gap(Some(8.)));
     }
     let styled = state.clone();
     let styled_member = member.clone();
@@ -2266,8 +2261,8 @@ fn mount_option(
             styled.cursor.current().ok().flatten().as_ref() == Some(&styled_member)
         };
         if !plain && active {
-            value.background = Some(accent);
-            value.color = Some(foreground);
+            value.apply_patch(StylePatch::Background(Some(accent)));
+            value.apply_patch(StylePatch::Color(Some(foreground)));
         }
         value
     });
@@ -2363,10 +2358,7 @@ fn mount_option(
                 glory::ui::text()
                     .class("sapid-combobox-option-description")
                     .content(value.clone())
-                    .style(Style {
-                        color: Some(common.theme.muted),
-                        ..Style::new()
-                    }),
+                    .style(Style::new().color(common.theme.muted)),
             ));
         }
         if let Some(value) = content.and_then(|c| c.trailing.as_ref()) {
@@ -2412,7 +2404,7 @@ mod tests {
         fn apply(
             &mut self,
             mutations: &[glory::render::Mutation],
-        ) -> std::result::Result<glory::render::Receipt, glory::render::Error> {
+        ) -> std::result::Result<glory::render::Receipt, glory::render::ApplyError> {
             self.memory.apply(mutations)
         }
         fn request(

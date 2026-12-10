@@ -9,6 +9,7 @@ use crate::{
     TimePickerStatus, YearMonth,
 };
 use glory::render::{Direction, FormControl, NodeId, Role};
+use glory::style::StylePatch;
 use glory::style::{Align, Display, FlexDirection, Length, Style};
 use glory::ui::{Result, WeakScope, Widget};
 use glory::{Cage, Scope, Vary};
@@ -1185,10 +1186,12 @@ impl Widget for DateTimeRangePicker {
         let wrapper = scope.cage(None);
         glory::ui::view()
             .class("sapid-date-time-range-picker")
-            .style(Style {
-                align: Some(Align::Center),
-                ..Style::new().display(Display::Flex).gap(8.)
-            })
+            .style(
+                Style::new()
+                    .display(Display::Flex)
+                    .gap(8.)
+                    .align(Align::Center),
+            )
             .node_ref(wrapper)
             .show_in(scope)?;
         let content = scope.child_in(wrapper.get().ok_or(glory::ui::Error::Gone)?)?;
@@ -1199,8 +1202,12 @@ impl Widget for DateTimeRangePicker {
         );
         let style = scope.bond(move || {
             let mut value = appearance.get();
-            value.width.get_or_insert(Length::Px(360.));
-            value.min_height.get_or_insert(Length::Px(32.));
+            value.apply_patch(StylePatch::Width(
+                value.get_width().or(Some(Length::Px(360.))),
+            ));
+            value.apply_patch(StylePatch::MinHeight(
+                value.get_min_height().or(Some(Length::Px(32.))),
+            ));
             value
         });
         let display_format = self.display_format;

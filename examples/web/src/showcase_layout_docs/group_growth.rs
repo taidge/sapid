@@ -7,14 +7,13 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
             .wrap(glory::style::FlexWrap::NoWrap)
             .gap(8.)
             .fill(Vec::from(["Save", "Review", "Publish"].map(|label| {
-                sapid::button()
-                    .theme(theme.clone())
-                    .label(label)
-                    .style(Style {
-                        grow: Some(1.),
-                        shrink: Some(1.),
-                        ..Style::new().width(Length::Px(0.)).min_width(Length::Px(0.))
-                    })
+                sapid::button().theme(theme.clone()).label(label).style(
+                    Style::new()
+                        .width(Length::Px(0.))
+                        .min_width(Length::Px(0.))
+                        .grow(1.)
+                        .shrink(1.),
+                )
             }))),
         sapid::group()
             .theme(theme.clone())
@@ -27,18 +26,11 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .content(
                         "A long document title wraps in the flexible space beside a stable action.",
                     )
-                    .style(Style {
-                        grow: Some(1.),
-                        shrink: Some(1.),
-                        ..Style::new().min_width(Length::Px(0.))
-                    }),
+                    .style(Style::new().min_width(Length::Px(0.)).grow(1.).shrink(1.)),
                 sapid::button()
                     .theme(theme.clone())
                     .label("Open")
-                    .style(Style {
-                        shrink: Some(0.),
-                        ..Style::new()
-                    }),
+                    .style(Style::new().shrink(0.)),
             )),
     ))
 }

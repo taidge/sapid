@@ -3,6 +3,7 @@ use crate::appearance::{Common, configure};
 use glory::render::{
     GraphicPoint as Point, GraphicProps, GraphicStroke, NodeId, PathCommand as Path, StrokeCap,
 };
+use glory::style::StylePatch;
 use glory::style::{Align, BorderStyle, Color, Display, Edges, Justify, Length, Style};
 use glory::ui::{Result, Widget};
 use glory::{Cage, Scope, Vary};
@@ -532,19 +533,19 @@ impl Widget for ThemeIcon {
             .width(Length::Px(side))
             .height(Length::Px(side))
             .radius(self.common.theme.radius);
-        base.align = Some(Align::Center);
-        base.justify = Some(Justify::Center);
-        base.shrink = Some(0.0);
+        base.apply_patch(StylePatch::Align(Some(Align::Center)));
+        base.apply_patch(StylePatch::Justify(Some(Justify::Center)));
+        base.apply_patch(StylePatch::Shrink(Some(0.0)));
         let color = if self.common.unstyled {
             self.common.theme.foreground
         } else {
             match self.variant {
                 ThemeIconVariant::Soft => {
-                    base.background = Some(self.common.theme.accent_soft);
+                    base.apply_patch(StylePatch::Background(Some(self.common.theme.accent_soft)));
                     self.common.theme.accent_text
                 }
                 ThemeIconVariant::Solid => {
-                    base.background = Some(self.common.theme.accent);
+                    base.apply_patch(StylePatch::Background(Some(self.common.theme.accent)));
                     if self.auto_contrast {
                         self.common.theme.contrasting_foreground(
                             self.common.theme.accent,
@@ -556,20 +557,22 @@ impl Widget for ThemeIcon {
                 }
                 ThemeIconVariant::Transparent => self.common.theme.accent_text,
                 ThemeIconVariant::White => {
-                    base.background = Some(Color(255, 255, 255, 255));
+                    base.apply_patch(StylePatch::Background(Some(Color(255, 255, 255, 255))));
                     self.common.theme.accent_text
                 }
                 ThemeIconVariant::Gradient => {
-                    base.background_image = Some(glory::style::LinearGradient {
-                        angle: 45.,
-                        stops: vec![self.common.theme.accent, self.common.theme.foreground],
-                    });
+                    base.apply_patch(StylePatch::BackgroundImage(Some(
+                        glory::style::LinearGradient {
+                            angle: 45.,
+                            stops: vec![self.common.theme.accent, self.common.theme.foreground],
+                        },
+                    )));
                     self.common.theme.on_accent
                 }
                 ThemeIconVariant::Outline => {
-                    base.border_width = Some(Edges::all(1.0));
-                    base.border_style = Some(BorderStyle::Solid);
-                    base.border_color = Some(self.common.theme.accent);
+                    base.apply_patch(StylePatch::BorderWidth(Some(Edges::all(1.0))));
+                    base.apply_patch(StylePatch::BorderStyle(Some(BorderStyle::Solid)));
+                    base.apply_patch(StylePatch::BorderColor(Some(self.common.theme.accent)));
                     self.common.theme.accent_text
                 }
             }

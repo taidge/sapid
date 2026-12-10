@@ -42,17 +42,15 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                                         .theme(palette.clone())
                                         .content(format!("Result {}", i + 1))
                                         .style(active.map(move |n| {
-                                            Style {
-                                                background: Some(if *n == i {
+                                            Style::new()
+                                                .display(Display::Block)
+                                                .height(Length::Px(32.))
+                                                .padding(Edges::all(6.))
+                                                .background(if *n == i {
                                                     active_fill
                                                 } else {
                                                     surface
-                                                }),
-                                                ..Style::new()
-                                                    .display(Display::Block)
-                                                    .height(Length::Px(32.))
-                                                    .padding(Edges::all(6.))
-                                            }
+                                                })
                                         }))
                                 })
                                 .collect::<Vec<_>>(),

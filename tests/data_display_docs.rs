@@ -1,3 +1,4 @@
+use glory::style::StylePatch;
 use glory::{
     prelude::*,
     render::{NodeId, Props},
@@ -19,22 +20,28 @@ fn find(app: &App, class: &str) -> NodeId {
 #[test]
 fn rolling_number_font_changes_retain_reels_and_match_their_translation_and_line_boxes() {
     let app = App::memory();
-    let style = app.scope().cage(Style {
-        font_size: Some(38.),
-        ..Style::new()
-    });
+    let style = app.scope().cage(Style::new().font_size(38.));
     app.mount(sapid::rolling_number().value(19.5).style(style))
         .unwrap();
     let reel = find(&app, "sapid-rolling-number-reel");
     let digit = find(&app, "sapid-rolling-number-digit");
     let literal = find(&app, "sapid-rolling-number-literal");
     for (font, line) in [(38., 58.9), (24., 37.2)] {
-        style.revise(|s| s.font_size = Some(font));
+        style.revise(|s| {
+            s.apply_patch(StylePatch::FontSize(Some(font)));
+        });
         app.flush().unwrap();
         assert_eq!(find(&app, "sapid-rolling-number-reel"), reel);
         let tree = app.tree();
         assert!(
-            (match tree.node(digit).unwrap().descriptor.view().style.height {
+            (match tree
+                .node(digit)
+                .unwrap()
+                .descriptor
+                .view()
+                .style
+                .get_height()
+            {
                 Some(Length::Px(value)) => value,
                 _ => panic!(),
             } - line)
@@ -48,7 +55,7 @@ fn rolling_number_font_changes_retain_reels_and_match_their_translation_and_line
                 .descriptor
                 .view()
                 .style
-                .line_height
+                .get_line_height()
                 .unwrap()
                 - line)
                 .abs()
@@ -69,7 +76,9 @@ fn rolling_number_font_changes_retain_reels_and_match_their_translation_and_line
         };
         assert!((target.y / -line - 5.).abs() < 0.001);
     }
-    style.revise(|s| s.line_height = Some(72.));
+    style.revise(|s| {
+        s.apply_patch(StylePatch::LineHeight(Some(72.)));
+    });
     app.flush().unwrap();
     assert_eq!(
         app.tree()
@@ -78,7 +87,7 @@ fn rolling_number_font_changes_retain_reels_and_match_their_translation_and_line
             .descriptor
             .view()
             .style
-            .line_height,
+            .get_line_height(),
         Some(72.)
     );
     app.clear().unwrap();
@@ -102,10 +111,12 @@ fn rolling_font_override_scales_the_selected_theme_metrics_and_unicode_badge_lin
         )
         .unwrap();
     let app = App::memory();
-    app.mount(sapid::rolling_number().theme(theme).value(1.).style(Style {
-        font_size: Some(30.),
-        ..Style::new()
-    }))
+    app.mount(
+        sapid::rolling_number()
+            .theme(theme)
+            .value(1.)
+            .style(Style::new().font_size(30.)),
+    )
     .unwrap();
     let digit = find(&app, "sapid-rolling-number-digit");
     assert_eq!(
@@ -115,7 +126,7 @@ fn rolling_font_override_scales_the_selected_theme_metrics_and_unicode_badge_lin
             .descriptor
             .view()
             .style
-            .height,
+            .get_height(),
         Some(Length::Px(60.))
     );
     for separator in ['\u{2028}', '\u{2029}'] {
@@ -167,13 +178,15 @@ fn rich_badge_has_bounded_passive_sections_retained_text_and_matching_icon_color
         let tree = app.tree();
         let d = tree.node(root).unwrap().descriptor.view();
         assert_eq!(d.role, None);
-        assert_eq!(d.style.color, Some(Color(0, 0, 0, 255)));
+        assert_eq!(d.style.get_color(), Some(Color(0, 0, 0, 255)));
         assert!(
             matches!(tree.node(graphic).unwrap().descriptor.view().props,Props::Graphic(p) if p.stroke.as_ref().unwrap().color==Color(0,0,0,255))
         );
         drop(tree);
         content.revise(|v| *v = "Updated".to_owned());
-        style.revise(|v| v.color = Some(Color(80, 20, 120, 255)));
+        style.revise(|v| {
+            v.apply_patch(StylePatch::Color(Some(Color(80, 20, 120, 255))));
+        });
         app.flush().unwrap();
         assert_eq!(find(&app, "sapid-badge"), root);
         assert_eq!(find(&app, "sapid-badge-content"), label);
@@ -279,7 +292,7 @@ fn icon_extent_updates_keep_the_graphic_and_recover_without_rewriting_the_source
             .descriptor
             .view()
             .style
-            .width,
+            .get_width(),
         Some(Length::Px(28.))
     );
     size.revise(|v| *v = f64::NAN);
@@ -292,7 +305,7 @@ fn icon_extent_updates_keep_the_graphic_and_recover_without_rewriting_the_source
             .descriptor
             .view()
             .style
-            .width,
+            .get_width(),
         Some(Length::Px(28.))
     );
     size.revise(|v| *v = 12.);
@@ -305,7 +318,7 @@ fn icon_extent_updates_keep_the_graphic_and_recover_without_rewriting_the_source
             .descriptor
             .view()
             .style
-            .width,
+            .get_width(),
         Some(Length::Px(12.))
     );
     for invalid in [0., 129., f64::INFINITY] {

@@ -440,34 +440,32 @@ impl Widget for Marquee {
         let render_copy = || -> Box<dyn Widget> {
             match &self.visual {
                 Some(factory) => factory(),
-                None => Box::new(glory::ui::text().content(content).style(Style {
-                    white_space: Some(whitespace),
-                    ..Style::new()
-                })),
+                None => Box::new(
+                    glory::ui::text()
+                        .content(content)
+                        .style(Style::new().white_space(whitespace)),
+                ),
             }
         };
         glory::ui::view()
             .class("sapid-marquee-track")
             .semantics(metadata)
-            .style(Style {
-                display: Some(Display::InlineFlex),
-                flex_direction: Some(if vertical {
-                    FlexDirection::Column
-                } else {
-                    FlexDirection::Row
-                }),
-                gap: Some(self.gap),
-                white_space: Some(whitespace),
-                ..Style::new()
-            })
+            .style(
+                Style::new()
+                    .display(Display::InlineFlex)
+                    .flex_direction(if vertical {
+                        FlexDirection::Column
+                    } else {
+                        FlexDirection::Row
+                    })
+                    .gap(self.gap)
+                    .white_space(whitespace),
+            )
             .fill(
                 glory::ui::view()
                     .class("sapid-marquee-first")
                     .node_ref(first)
-                    .style(Style {
-                        shrink: Some(0.),
-                        ..Style::new()
-                    })
+                    .style(Style::new().shrink(0.))
                     .on(EventKind::Resize, move |_| {
                         if let Some(state) = resize.upgrade()
                             && let Err(error) = state.schedule()
@@ -489,10 +487,7 @@ impl Widget for Marquee {
                                     ..Default::default()
                                 }))
                             }))
-                            .style(Style {
-                                shrink: Some(0.),
-                                ..Style::new()
-                            })
+                            .style(Style::new().shrink(0.))
                             .fill(render_copy())
                     })
                     .collect::<Vec<_>>(),

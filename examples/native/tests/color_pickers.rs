@@ -280,7 +280,7 @@ fn native_picker_four_themes_has_real_plane_pixels_two_axis_mapping_focus_and_st
             .descriptor
             .view()
             .style
-            .background;
+            .get_background();
         assert_eq!(nodes(app, "sapid-color-plane-saturation").len(), 1);
         assert_eq!(nodes(app, "sapid-color-plane-value").len(), 1);
         assert!(nodes(app, "sapid-color-plane-cell").is_empty());
@@ -338,7 +338,7 @@ fn native_picker_four_themes_has_real_plane_pixels_two_axis_mapping_focus_and_st
             .descriptor
             .view()
             .style
-            .background;
+            .get_background();
         assert_ne!(now, initial_hue);
         assert_eq!(
             host.renderer()

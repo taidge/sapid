@@ -24,15 +24,17 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                         sapid::text()
                             .theme(inner.clone())
                             .content(format!("Automatic card {}", index + 1))
-                            .style(Style {
-                                background: Some(inner.accent_soft),
-                                ..Style::new().height(Length::Px(140.)).padding(Edges {
-                                    top: 48.,
-                                    bottom: 32.,
-                                    left: 52.,
-                                    right: 52.,
-                                })
-                            })
+                            .style(
+                                Style::new()
+                                    .height(Length::Px(140.))
+                                    .padding(Edges {
+                                        top: 48.,
+                                        bottom: 32.,
+                                        left: 52.,
+                                        right: 52.,
+                                    })
+                                    .background(inner.accent_soft),
+                            )
                     }),
             ))
             .show_in(scope)

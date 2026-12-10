@@ -9,6 +9,7 @@ use glory::render::{
     Event, EventKind, GraphicPoint, GraphicProps, GraphicStroke, PathCommand, Purpose,
     RangeCommand, Semantics, SpinValue, StrokeCap,
 };
+use glory::style::StylePatch;
 use glory::style::{
     Align, BorderStyle, Display, Edges, FlexDirection, Justify, Length, Overflow, PointerEvents,
     Style,
@@ -653,28 +654,38 @@ impl Widget for NumberInput {
             .control(self.common.size)
             .width(Length::Px(180.));
         if self.controls && !self.common.unstyled {
-            base.border_width = Some(Edges::all(0.));
-            base.background = Some(glory::style::Color(0, 0, 0, 0));
-            base.radius = Some(0.);
+            base.apply_patch(StylePatch::BorderWidth(Some(Edges::all(0.))));
+            base.apply_patch(StylePatch::Background(Some(glory::style::Color(
+                0, 0, 0, 0,
+            ))));
+            base.apply_patch(StylePatch::Radius(Some(0.)));
         }
         let overrides = self.common.style.clone();
         let frame_overrides = overrides.clone();
         let panel_overrides = overrides.clone();
-        let height = base.min_height.unwrap_or(Length::Px(36.));
+        let height = base.get_min_height().unwrap_or(Length::Px(36.));
         let themed = !self.common.unstyled;
         let danger = self.common.theme.danger;
         self.common.style = scope
             .bond(move || {
                 let mut style = overrides.get();
-                if style.width.is_none() {
-                    style.grow.get_or_insert(1.);
+                if style.get_width().is_none() {
+                    style.apply_patch(StylePatch::Grow(style.get_grow().or(Some(1.))));
                 }
-                style.width.get_or_insert(Length::Px(180.));
-                style.min_width.get_or_insert(Length::Px(0.));
-                style.shrink.get_or_insert(1.);
-                style.min_height.get_or_insert(height);
+                style.apply_patch(StylePatch::Width(
+                    style.get_width().or(Some(Length::Px(180.))),
+                ));
+                style.apply_patch(StylePatch::MinWidth(
+                    style.get_min_width().or(Some(Length::Px(0.))),
+                ));
+                style.apply_patch(StylePatch::Shrink(style.get_shrink().or(Some(1.))));
+                style.apply_patch(StylePatch::MinHeight(
+                    style.get_min_height().or(Some(height)),
+                ));
                 if themed && accepted.with(|s| s.semantics().invalid) {
-                    style.border_color.get_or_insert(danger);
+                    style.apply_patch(StylePatch::BorderColor(
+                        style.get_border_color().or(Some(danger)),
+                    ));
                 }
                 style
             })
@@ -758,41 +769,51 @@ impl Widget for NumberInput {
         let row_disabled = self.common.theme.disabled;
         let row_border = self.common.theme.border;
         let input_focus = self.common.theme.input_focus;
-        let row_shape = Style {
-            display: Some(Display::Flex),
-            min_width: Some(Length::Px(0.)),
-            max_width: Some(glory::style::Limit::Percent(100.)),
-            flex_direction: Some(FlexDirection::Row),
-            gap: Some(0.),
-            padding: Some(Edges::all(0.)),
-            border_width: Some(Edges::all(if integrated { 1. } else { 0. })),
-            border_style: integrated.then_some(BorderStyle::Solid),
-            border_color: integrated.then_some(row_border),
-            background: integrated.then_some(row_input),
-            radius: integrated.then_some(self.common.theme.radius),
-            overflow_x: integrated.then_some(Overflow::Hidden),
-            overflow_y: integrated.then_some(Overflow::Hidden),
-            ..Style::new()
-        };
+        let row_shape = Style::new()
+            .display(Display::Flex)
+            .min_width(Length::Px(0.))
+            .max_width(glory::style::Limit::Percent(100.))
+            .flex_direction(FlexDirection::Row)
+            .gap(0.)
+            .padding(Edges::all(0.))
+            .border_width(Edges::all(if integrated { 1. } else { 0. }))
+            .with_patch(StylePatch::BorderStyle(
+                integrated.then_some(BorderStyle::Solid),
+            ))
+            .with_patch(StylePatch::BorderColor(integrated.then_some(row_border)))
+            .with_patch(StylePatch::Background(integrated.then_some(row_input)))
+            .with_patch(StylePatch::Radius(
+                integrated.then_some(self.common.theme.radius),
+            ))
+            .with_patch(StylePatch::OverflowX(
+                integrated.then_some(Overflow::Hidden),
+            ))
+            .with_patch(StylePatch::OverflowY(
+                integrated.then_some(Overflow::Hidden),
+            ));
         let row_style: Vary<Style> = if integrated {
             scope
                 .bond(move || {
                     let current = accepted.get();
                     let mut style = row_shape.clone();
                     let custom = frame_overrides.get();
-                    style.radius = custom.radius.or(style.radius);
-                    style.border_color = Some(if current.semantics().invalid {
-                        danger
-                    } else if focused.get() {
-                        input_focus
-                    } else {
-                        custom.border_color.unwrap_or(row_border)
-                    });
-                    style.background = Some(if current.enabled {
-                        custom.background.unwrap_or(row_input)
+                    style.apply_patch(StylePatch::Radius(
+                        custom.get_radius().or(style.get_radius()),
+                    ));
+                    style.apply_patch(StylePatch::BorderColor(Some(
+                        if current.semantics().invalid {
+                            danger
+                        } else if focused.get() {
+                            input_focus
+                        } else {
+                            custom.get_border_color().unwrap_or(row_border)
+                        },
+                    )));
+                    style.apply_patch(StylePatch::Background(Some(if current.enabled {
+                        custom.get_background().unwrap_or(row_input)
                     } else {
                         row_disabled
-                    });
+                    })));
                     style
                 })
                 .into()
@@ -824,35 +845,37 @@ impl Widget for NumberInput {
         if self.controls {
             let panel_ref = scope.cage(None);
             let themed = !self.common.unstyled;
-            let panel_style = Style {
-                display: Some(Display::Flex),
-                flex_direction: Some(FlexDirection::Column),
-                width: Some(Length::Px(28.)),
-                shrink: Some(0.),
-                height: Some(height),
-                min_height: Some(height),
-                padding: Some(Edges::all(0.)),
-                border_width: Some(if themed {
+            let panel_style = Style::new()
+                .display(Display::Flex)
+                .flex_direction(FlexDirection::Column)
+                .width(Length::Px(28.))
+                .shrink(0.)
+                .height(height)
+                .min_height(height)
+                .padding(Edges::all(0.))
+                .border_width(if themed {
                     Edges {
                         left: 1.,
                         ..Edges::all(0.)
                     }
                 } else {
                     Edges::all(0.)
-                }),
-                border_style: themed.then_some(BorderStyle::Solid),
-                border_color: themed.then_some(self.common.theme.border),
-                background: Some(glory::style::Color(0, 0, 0, 0)),
-                radius: Some(0.),
-                ..Style::new()
-            };
+                })
+                .with_patch(StylePatch::BorderStyle(
+                    themed.then_some(BorderStyle::Solid),
+                ))
+                .with_patch(StylePatch::BorderColor(
+                    themed.then_some(self.common.theme.border),
+                ))
+                .background(glory::style::Color(0, 0, 0, 0))
+                .radius(0.);
             glory::ui::view()
                 .class("sapid-number-input-controls")
                 .style(scope.bond(move || {
                     let mut style = panel_style.clone();
-                    let height = panel_overrides.get().min_height.unwrap_or(height);
-                    style.height = Some(height);
-                    style.min_height = Some(height);
+                    let height = panel_overrides.get().get_min_height().unwrap_or(height);
+                    style.apply_patch(StylePatch::Height(Some(height)));
+                    style.apply_patch(StylePatch::MinHeight(Some(height)));
                     style
                 }))
                 .node_ref(panel_ref)
@@ -868,41 +891,41 @@ impl Widget for NumberInput {
                 let muted = self.common.theme.muted;
                 let disabled_text = self.common.theme.disabled_text;
                 let border = self.common.theme.border;
-                let shape = Style {
-                    display: Some(Display::Flex),
-                    width: Some(Length::Percent(100.)),
-                    height: Some(Length::Percent(50.)),
-                    min_height: Some(Length::Px(0.)),
-                    grow: Some(1.),
-                    shrink: Some(1.),
-                    align: Some(Align::Center),
-                    justify: Some(Justify::Center),
-                    padding: Some(Edges::all(0.)),
-                    font_size: Some(11.),
-                    line_height: Some(1.),
-                    border_width: Some(if themed && increase {
+                let shape = Style::new()
+                    .display(Display::Flex)
+                    .width(Length::Percent(100.))
+                    .height(Length::Percent(50.))
+                    .min_height(Length::Px(0.))
+                    .grow(1.)
+                    .shrink(1.)
+                    .align(Align::Center)
+                    .justify(Justify::Center)
+                    .padding(Edges::all(0.))
+                    .font_size(11.)
+                    .line_height(1.)
+                    .border_width(if themed && increase {
                         Edges {
                             bottom: 1.,
                             ..Edges::all(0.)
                         }
                     } else {
                         Edges::all(0.)
-                    }),
-                    border_style: themed.then_some(BorderStyle::Solid),
-                    border_color: themed.then_some(border),
-                    background: Some(glory::style::Color(0, 0, 0, 0)),
-                    radius: Some(0.),
-                    ..Style::new()
-                };
+                    })
+                    .with_patch(StylePatch::BorderStyle(
+                        themed.then_some(BorderStyle::Solid),
+                    ))
+                    .with_patch(StylePatch::BorderColor(themed.then_some(border)))
+                    .background(glory::style::Color(0, 0, 0, 0))
+                    .radius(0.);
                 let style_enabled = enabled;
                 let styles = scope.bond(move || {
                     let mut style = shape.clone();
                     if themed {
-                        style.color = Some(if style_enabled.get() {
+                        style.apply_patch(StylePatch::Color(Some(if style_enabled.get() {
                             muted
                         } else {
                             disabled_text
-                        });
+                        })));
                     }
                     style
                 });

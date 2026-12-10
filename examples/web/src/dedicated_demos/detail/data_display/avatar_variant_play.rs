@@ -31,15 +31,11 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                         .size(controls::size_value(size.get().as_deref().unwrap_or("md")))
                         .fallback("AP")
                         .style(radius.map(move |r| {
-                            Style {
-                                background: Some(fill),
-                                color: Some(ink),
-                                ..Style::new()
+                            Style::new()
                                     .radius(*r)
                                     .border_color(edge)
                                     .border_style(BorderStyle::Solid)
-                                    .border_width(Edges::all(1.))
-                            }
+                                    .border_width(Edges::all(1.)).background(fill).color(ink)
                         }));
                     if photo.get() {
                         avatar.source(format!(

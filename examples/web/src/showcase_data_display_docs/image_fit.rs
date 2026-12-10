@@ -17,11 +17,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .fit(fit)
                     .width(Length::Percent(100.))
                     .height(Length::Px(180.))
-                    .style(Style {
-                        background: Some(theme.surface),
-                        radius: Some(8.),
-                        ..Style::new()
-                    }),
+                    .style(Style::new().background(theme.surface).radius(8.)),
             ))
         })
         .collect::<Vec<_>>(),

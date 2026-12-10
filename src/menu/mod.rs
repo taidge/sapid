@@ -1,4 +1,5 @@
 //! Finite mounted menu trees over intrinsic controls and host-owned top layers.
+use glory::style::StylePatch;
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::future::Future;
@@ -1199,23 +1200,21 @@ impl Level {
                         .style(if self.common.unstyled {
                             glory::style::Style::new()
                         } else {
-                            glory::style::Style {
-                                border_color: Some(self.common.theme.border),
-                                ..glory::style::Style::new()
-                                    .border_style(glory::style::BorderStyle::Solid)
-                                    .border_width(Edges {
-                                        top: 1.,
-                                        bottom: 0.,
-                                        left: 0.,
-                                        right: 0.,
-                                    })
-                                    .margin(Edges {
-                                        top: 4.,
-                                        bottom: 4.,
-                                        left: 0.,
-                                        right: 0.,
-                                    })
-                            }
+                            glory::style::Style::new()
+                                .border_style(glory::style::BorderStyle::Solid)
+                                .border_width(Edges {
+                                    top: 1.,
+                                    bottom: 0.,
+                                    left: 0.,
+                                    right: 0.,
+                                })
+                                .margin(Edges {
+                                    top: 4.,
+                                    bottom: 4.,
+                                    left: 0.,
+                                    right: 0.,
+                                })
+                                .border_color(self.common.theme.border)
                         })
                         .class(if self.common.unstyled {
                             "sapid-menu-separator sapid-unstyled"
@@ -1536,8 +1535,8 @@ fn menu_item_style(common: &Common) -> glory::style::Style {
         .display(glory::style::Display::InlineFlex)
         .width(Length::Percent(100.))
         .gap(8.);
-    style.align = Some(glory::style::Align::Center);
-    style.justify = Some(glory::style::Justify::Start);
+    style.apply_patch(StylePatch::Align(Some(glory::style::Align::Center)));
+    style.apply_patch(StylePatch::Justify(Some(glory::style::Justify::Start)));
     style
 }
 fn menu_style(common: &Common) -> glory::style::Style {
@@ -1545,11 +1544,13 @@ fn menu_style(common: &Common) -> glory::style::Style {
         .width(Length::Px(220.0))
         .padding(Edges::all(5.0))
         .radius(common.theme.radius);
-    style.background = Some(common.theme.surface);
-    style.color = Some(common.theme.foreground);
-    style.border_width = Some(Edges::all(1.));
-    style.border_style = Some(glory::style::BorderStyle::Solid);
-    style.border_color = Some(common.theme.border);
+    style.apply_patch(StylePatch::Background(Some(common.theme.surface)));
+    style.apply_patch(StylePatch::Color(Some(common.theme.foreground)));
+    style.apply_patch(StylePatch::BorderWidth(Some(Edges::all(1.))));
+    style.apply_patch(StylePatch::BorderStyle(Some(
+        glory::style::BorderStyle::Solid,
+    )));
+    style.apply_patch(StylePatch::BorderColor(Some(common.theme.border)));
     style
 }
 
@@ -2406,12 +2407,14 @@ impl Widget for Menu {
                 button = button.style(scope.bond(move || {
                     let mut style = theme.control(size);
                     if !available.get() {
-                        style.background = Some(theme.disabled);
-                        style.color = Some(theme.disabled_text);
+                        style.apply_patch(StylePatch::Background(Some(theme.disabled)));
+                        style.apply_patch(StylePatch::Color(Some(theme.disabled_text)));
                     }
                     if is_bar {
-                        style.background = Some(glory::style::Color(0, 0, 0, 0));
-                        style.border_width = Some(Edges::all(0.));
+                        style.apply_patch(StylePatch::Background(Some(glory::style::Color(
+                            0, 0, 0, 0,
+                        ))));
+                        style.apply_patch(StylePatch::BorderWidth(Some(Edges::all(0.))));
                     }
                     style
                 }));

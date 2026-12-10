@@ -226,7 +226,7 @@ mod browser {
             let id = state.reference.get().ok_or_else(|| js("missing input"))?;
             app.app()
                 .scope()
-                .batch(|| {
+                .batch(|| -> glory::ui::Result {
                     for _ in 0..2 {
                         app.app().dispatch(
                             id,
@@ -236,7 +236,7 @@ mod browser {
                             },
                         )?;
                     }
-                    glory::ui::Result::Ok(())
+                    Ok(())
                 })
                 .map_err(js)?
                 .map_err(js)?;

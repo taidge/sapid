@@ -159,7 +159,7 @@ fn dropdown_position_and_width_override_per_root_and_validate_before_mount() {
         let tree = app.tree();
         let id = panel(&app, name);
         let descriptor = tree.node(id).unwrap().descriptor.view();
-        assert_eq!(descriptor.style.width, Some(Length::Px(width)));
+        assert_eq!(descriptor.style.get_width(), Some(Length::Px(width)));
         assert_eq!(
             descriptor
                 .semantics

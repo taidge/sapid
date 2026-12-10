@@ -48,11 +48,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                         text()
                             .class("site-character-description")
                             .content(description)
-                            .style(Style {
-                                color: Some(muted),
-                                font_size: Some(14.),
-                                ..Style::new()
-                            }),
+                            .style(Style::new().color(muted).font_size(14.)),
                     ))
                 })
                 .content(move || text().content(body)),

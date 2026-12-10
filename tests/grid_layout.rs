@@ -1,4 +1,5 @@
 use glory::render::NodeId;
+use glory::style::StylePatch;
 use glory::style::{
     AspectRatio as Ratio, Display, GridPlacement, GridTrack, GridTracks, Length, Style,
 };
@@ -30,7 +31,10 @@ fn slots(app: &App) -> Vec<(GridPlacement, GridPlacement)> {
         .iter()
         .map(|id| {
             let style = &tree.node(*id).unwrap().descriptor.view().style;
-            (style.grid_column.unwrap(), style.grid_row.unwrap())
+            (
+                style.get_grid_column().unwrap(),
+                style.get_grid_row().unwrap(),
+            )
         })
         .collect()
 }
@@ -61,18 +65,21 @@ fn grid_uses_true_layout_declarations_and_finite_first_fit_spans_without_interac
     );
     let tree = app.tree();
     let root = tree.node(tree.roots()[0]).unwrap();
-    assert_eq!(root.descriptor.view().style.display, Some(Display::Grid));
     assert_eq!(
-        root.descriptor.view().style.grid_columns,
-        Some(GridTracks::Tracks(vec![GridTrack::Fr(1.0); 3]))
+        root.descriptor.view().style.get_display(),
+        Some(Display::Grid)
+    );
+    assert_eq!(
+        root.descriptor.view().style.get_grid_columns(),
+        Some(&GridTracks::Tracks(vec![GridTrack::Fr(1.0); 3]))
     );
     assert_eq!(root.descriptor.view().role, None);
-    assert_eq!(root.descriptor.view().style.gap, Some(8.0));
+    assert_eq!(root.descriptor.view().style.get_gap(), Some(8.0));
     for id in &root.children {
         let node = tree.node(*id).unwrap();
         assert_eq!(node.descriptor.view().role, None);
         assert_eq!(
-            node.descriptor.view().style.min_width,
+            node.descriptor.view().style.get_min_width(),
             Some(Length::Px(0.0))
         );
         assert!(
@@ -191,7 +198,7 @@ fn full_item_budget_fits_four_rows_and_ratio_effect_refs_retire_with_owner() {
             .descriptor
             .view()
             .style
-            .aspect_ratio,
+            .get_aspect_ratio(),
         Some(Ratio::Auto)
     );
     source.revise(|ratio| *ratio = 1.0);
@@ -222,7 +229,7 @@ fn all_themes_unstyled_and_explicit_item_theme_keep_structure_and_overrides() {
                 .descriptor
                 .view()
                 .style
-                .color,
+                .get_color(),
             Some(theme.foreground)
         );
     }
@@ -242,7 +249,7 @@ fn all_themes_unstyled_and_explicit_item_theme_keep_structure_and_overrides() {
             .descriptor
             .view()
             .style
-            .color,
+            .get_color(),
         Some(Theme::blue_light().foreground)
     );
     let app = App::memory();
@@ -255,12 +262,18 @@ fn all_themes_unstyled_and_explicit_item_theme_keep_structure_and_overrides() {
     .unwrap();
     let tree = app.tree();
     let root = tree.node(tree.roots()[0]).unwrap();
-    assert_eq!(root.descriptor.view().style.display, Some(Display::Grid));
-    assert_eq!(root.descriptor.view().style.color, None);
-    assert_eq!(root.descriptor.view().style.gap, Some(2.0));
+    assert_eq!(
+        root.descriptor.view().style.get_display(),
+        Some(Display::Grid)
+    );
+    assert_eq!(root.descriptor.view().style.get_color(), None);
+    assert_eq!(root.descriptor.view().style.get_gap(), Some(2.0));
     let child = tree.node(root.children[0]).unwrap();
-    assert_eq!(child.descriptor.view().style.color, None);
-    assert_eq!(child.descriptor.view().style.grid_column, Some(at(1, 1)));
+    assert_eq!(child.descriptor.view().style.get_color(), None);
+    assert_eq!(
+        child.descriptor.view().style.get_grid_column(),
+        Some(at(1, 1))
+    );
 }
 #[test]
 fn dynamic_explicit_styles_patch_only_root_and_retirement_clears_references() {
@@ -278,11 +291,19 @@ fn dynamic_explicit_styles_patch_only_root_and_retirement_clears_references() {
     app.flush().unwrap();
     let id = reference.get().unwrap();
     let children = app.tree().node(id).unwrap().children.clone();
-    custom.revise(|style| style.width = Some(Length::Px(200.0)));
+    custom.revise(|style| {
+        style.apply_patch(StylePatch::Width(Some(Length::Px(200.0))));
+    });
     app.flush().unwrap();
     assert_eq!(app.tree().node(id).unwrap().children, children);
     assert_eq!(
-        app.tree().node(id).unwrap().descriptor.view().style.width,
+        app.tree()
+            .node(id)
+            .unwrap()
+            .descriptor
+            .view()
+            .style
+            .get_width(),
         Some(Length::Px(200.0))
     );
     drop(mounted);
@@ -305,7 +326,7 @@ fn ratio_finite_source_updates_are_silent_preserve_children_and_recover_from_inv
             .descriptor
             .view()
             .style
-            .aspect_ratio,
+            .get_aspect_ratio(),
         Some(Ratio::Ratio(2.0))
     );
     source.revise(|value| *value = 1.0);
@@ -317,7 +338,7 @@ fn ratio_finite_source_updates_are_silent_preserve_children_and_recover_from_inv
             .descriptor
             .view()
             .style
-            .aspect_ratio,
+            .get_aspect_ratio(),
         Some(Ratio::Ratio(1.0))
     );
     source.revise(|value| *value = f64::NAN);
@@ -330,7 +351,7 @@ fn ratio_finite_source_updates_are_silent_preserve_children_and_recover_from_inv
             .descriptor
             .view()
             .style
-            .aspect_ratio,
+            .get_aspect_ratio(),
         Some(Ratio::Ratio(1.0))
     );
     source.revise(|value| *value = 4.0 / 3.0);
@@ -343,7 +364,7 @@ fn ratio_finite_source_updates_are_silent_preserve_children_and_recover_from_inv
             .descriptor
             .view()
             .style
-            .aspect_ratio,
+            .get_aspect_ratio(),
         Some(Ratio::Ratio(4.0 / 3.0))
     );
     assert_eq!(app.stats().handlers, 0);
@@ -366,10 +387,10 @@ fn ratio_initial_rejection_unstyled_explicit_axes_and_css_precedence_are_clear()
     .unwrap();
     let tree = app.tree();
     let node = tree.node(tree.roots()[0]).unwrap().descriptor.view();
-    assert_eq!(node.style.width, Some(Length::Px(100.0)));
-    assert_eq!(node.style.height, Some(Length::Px(20.0)));
-    assert_eq!(node.style.aspect_ratio, Some(Ratio::Auto));
-    assert_eq!(node.style.color, None);
+    assert_eq!(node.style.get_width(), Some(Length::Px(100.0)));
+    assert_eq!(node.style.get_height(), Some(Length::Px(20.0)));
+    assert_eq!(node.style.get_aspect_ratio(), Some(Ratio::Auto));
+    assert_eq!(node.style.get_color(), None);
 }
 
 #[test]
@@ -398,7 +419,7 @@ fn ratio_reserves_its_frame_and_rejects_a_detached_static_content_block() {
             .descriptor
             .view()
             .style
-            .position,
+            .get_position(),
         Some(Position::Absolute)
     );
     style.revise(|style| *style = Style::new().position(Position::Static));
@@ -410,7 +431,7 @@ fn ratio_reserves_its_frame_and_rejects_a_detached_static_content_block() {
             .descriptor
             .view()
             .style
-            .position,
+            .get_position(),
         Some(Position::Relative)
     );
     style.revise(|style| *style = Style::new().position(Position::Relative));

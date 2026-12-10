@@ -47,10 +47,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                                     .theme(tone.clone())
                                     .name(format!("Password strength segment {}", i + 1))
                                     .thickness(4.)
-                                    .style(Style {
-                                        grow: Some(1.),
-                                        ..Style::new().width(Length::Px(0.))
-                                    })
+                                    .style(Style::new().width(Length::Px(0.)).grow(1.))
                             })
                             .collect::<Vec<_>>(),
                     )

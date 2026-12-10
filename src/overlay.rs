@@ -5,6 +5,7 @@ use glory::render::{
     DismissReason, Event, EventKind, FocusMode, Layer, LayerPlacement, NodeId, Role, SemanticId,
     Semantics, TextKind,
 };
+use glory::style::StylePatch;
 use glory::style::{Edges, Length, Style};
 use glory::ui::{Result, Widget};
 use glory::{Cage, Scope, Vary};
@@ -450,17 +451,19 @@ fn icon_close(
     } else {
         theme.label(size)
     };
-    style.width = Some(Length::Px(24.));
-    style.height = Some(Length::Px(24.));
-    style.min_width = Some(Length::Px(24.));
-    style.min_height = Some(Length::Px(24.));
-    style.padding = Some(Edges::all(0.));
-    style.border_width = Some(Edges::all(0.));
-    style.background = Some(glory::style::Color(0, 0, 0, 0));
-    style.display = Some(glory::style::Display::InlineFlex);
-    style.align = Some(glory::style::Align::Center);
-    style.justify = Some(glory::style::Justify::Center);
-    style.shrink = Some(0.);
+    style.apply_patch(StylePatch::Width(Some(Length::Px(24.))));
+    style.apply_patch(StylePatch::Height(Some(Length::Px(24.))));
+    style.apply_patch(StylePatch::MinWidth(Some(Length::Px(24.))));
+    style.apply_patch(StylePatch::MinHeight(Some(Length::Px(24.))));
+    style.apply_patch(StylePatch::Padding(Some(Edges::all(0.))));
+    style.apply_patch(StylePatch::BorderWidth(Some(Edges::all(0.))));
+    style.apply_patch(StylePatch::Background(Some(glory::style::Color(
+        0, 0, 0, 0,
+    ))));
+    style.apply_patch(StylePatch::Display(Some(glory::style::Display::InlineFlex)));
+    style.apply_patch(StylePatch::Align(Some(glory::style::Align::Center)));
+    style.apply_patch(StylePatch::Justify(Some(glory::style::Justify::Center)));
+    style.apply_patch(StylePatch::Shrink(Some(0.)));
     button = button.name(label).label("").style(style).fill(
         glory::ui::graphic()
             .drawing(crate::Icon::Close.drawing(theme.foreground))
@@ -480,23 +483,23 @@ fn layer_header(
     if title.is_none() && close.is_none() {
         return Ok(());
     }
-    let mut header = glory::ui::view().class("sapid-layer-header").style(Style {
-        align: Some(glory::style::Align::Center),
-        justify: Some(glory::style::Justify::End),
-        ..Style::new()
+    let mut header = glory::ui::view().class("sapid-layer-header").style(
+        Style::new()
             .display(glory::style::Display::Flex)
             .gap(12.)
             .min_width(Length::Px(0.))
-    });
+            .align(glory::style::Align::Center)
+            .justify(glory::style::Justify::End),
+    );
     if let Some(title) = title {
         let mut style = if unstyled {
             Style::new()
         } else {
             theme.label(size).font_weight(600.)
         };
-        style.grow = Some(1.);
-        style.min_width = Some(Length::Px(0.));
-        style.margin = Some(Edges::all(0.));
+        style.apply_patch(StylePatch::Grow(Some(1.)));
+        style.apply_patch(StylePatch::MinWidth(Some(Length::Px(0.))));
+        style.apply_patch(StylePatch::Margin(Some(Edges::all(0.))));
         header = header.fill(
             glory::ui::text()
                 .class("sapid-layer-title")
@@ -844,12 +847,12 @@ impl Widget for Overlay {
             .padding(Edges::all(20.0))
             .radius(self.common.theme.radius);
         if self.kind == "popover" {
-            base.width = match self.popover_width {
+            base.apply_patch(StylePatch::Width(match self.popover_width {
                 PopoverWidth::Auto => None,
                 PopoverWidth::Target => Some(Length::Px(360.0)),
                 PopoverWidth::Default => Some(Length::Px(360.0)),
                 PopoverWidth::Px(width) => Some(Length::Px(width)),
-            };
+            }));
         }
         if self.full_screen {
             if self.kind != "dialog" {
@@ -858,22 +861,24 @@ impl Widget for Overlay {
                 )
                 .into());
             }
-            base.width = Some(Length::Percent(100.));
-            base.height = Some(Length::Percent(100.));
-            base.max_width = Some(glory::style::Limit::None);
-            base.max_height = Some(glory::style::Limit::None);
-            base.radius = Some(0.);
+            base.apply_patch(StylePatch::Width(Some(Length::Percent(100.))));
+            base.apply_patch(StylePatch::Height(Some(Length::Percent(100.))));
+            base.apply_patch(StylePatch::MaxWidth(Some(glory::style::Limit::None)));
+            base.apply_patch(StylePatch::MaxHeight(Some(glory::style::Limit::None)));
+            base.apply_patch(StylePatch::Radius(Some(0.)));
         }
         let text = self
             .common
             .theme
             .typography(crate::TypographyRole::Body, self.common.size);
-        base.font_family = Some(vec![glory::style::Family::System]);
-        base.font_size = Some(text.font_size);
-        base.line_height = Some(text.line_height);
-        base.font_weight = text.weight;
-        base.background = Some(self.common.theme.surface);
-        base.color = Some(self.common.theme.foreground);
+        base.apply_patch(StylePatch::FontFamily(Some(vec![
+            glory::style::Family::System,
+        ])));
+        base.apply_patch(StylePatch::FontSize(Some(text.font_size)));
+        base.apply_patch(StylePatch::LineHeight(Some(text.line_height)));
+        base.apply_patch(StylePatch::FontWeight(text.weight));
+        base.apply_patch(StylePatch::Background(Some(self.common.theme.surface)));
+        base.apply_patch(StylePatch::Color(Some(self.common.theme.foreground)));
         let presentation = if self.full_screen {
             format!("sapid-{} sapid-layer sapid-dialog-full-screen", self.kind)
         } else {
@@ -885,7 +890,7 @@ impl Widget for Overlay {
             let edge = self.config.placement;
             panel = panel.style(scope.bond(move || {
                 let mut style = styles.get();
-                let mut padding = style.padding.unwrap_or_else(|| Edges::all(0.0));
+                let mut padding = style.get_padding().unwrap_or_else(|| Edges::all(0.0));
                 match edge {
                     LayerPlacement::Left => padding.right = padding.right.max(24.0),
                     LayerPlacement::Right => padding.left = padding.left.max(24.0),
@@ -893,7 +898,7 @@ impl Widget for Overlay {
                     LayerPlacement::Bottom => padding.top = padding.top.max(24.0),
                     _ => {}
                 }
-                style.padding = Some(padding);
+                style.apply_patch(StylePatch::Padding(Some(padding)));
                 style
             }));
         } else {

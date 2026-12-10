@@ -32,9 +32,9 @@ fn unnamed_dot_is_passive_and_preserves_independent_child_control() {
     assert_eq!(descriptor.effective_role(), None);
     assert!(descriptor.name.is_none());
     assert!(tree.node(marker).unwrap().children.is_empty());
-    assert_eq!(descriptor.style.position, Some(Position::Absolute));
-    assert_eq!(descriptor.style.width, Some(Length::Px(12.0)));
-    assert_eq!(descriptor.style.left, Some(Length::Percent(100.0)));
+    assert_eq!(descriptor.style.get_position(), Some(Position::Absolute));
+    assert_eq!(descriptor.style.get_width(), Some(Length::Px(12.0)));
+    assert_eq!(descriptor.style.get_left(), Some(Length::Percent(100.0)));
     let root = tree.node(tree.roots()[0]).unwrap();
     assert!(matches!(
         tree.node(root.children[0]).unwrap().descriptor.view().props,
@@ -77,11 +77,11 @@ fn all_nine_anchors_and_themes_have_finite_marker_geometry() {
             let descriptor = tree.node(marker).unwrap().descriptor.view();
             assert_eq!(descriptor.effective_role(), Some(Role::Group));
             assert_eq!(descriptor.name.as_deref(), Some("Unread messages"));
-            assert_eq!(descriptor.style.left, Some(Length::Percent(left)));
-            assert_eq!(descriptor.style.top, Some(Length::Percent(top)));
-            assert_eq!(descriptor.style.background, Some(theme.accent));
+            assert_eq!(descriptor.style.get_left(), Some(Length::Percent(left)));
+            assert_eq!(descriptor.style.get_top(), Some(Length::Percent(top)));
+            assert_eq!(descriptor.style.get_background(), Some(theme.accent));
             assert_eq!(
-                descriptor.style.margin,
+                descriptor.style.get_margin(),
                 Some(Edges {
                     top: -12.0,
                     left: -12.0,
@@ -166,13 +166,13 @@ fn unstyled_keeps_structural_anchors_and_custom_root_overrides() {
     let marker = find(&app, "sapid-indicator-marker");
     let tree = app.tree();
     let root = tree.node(tree.roots()[0]).unwrap().descriptor.view();
-    assert_eq!(root.style.position, Some(Position::Relative));
-    assert_eq!(root.style.display, Some(Display::InlineFlex));
-    assert_eq!(root.style.width, Some(Length::Px(120.0)));
+    assert_eq!(root.style.get_position(), Some(Position::Relative));
+    assert_eq!(root.style.get_display(), Some(Display::InlineFlex));
+    assert_eq!(root.style.get_width(), Some(Length::Px(120.0)));
     let marker = tree.node(marker).unwrap().descriptor.view();
-    assert!(marker.style.background.is_none());
-    assert!(marker.style.radius.is_none());
-    assert_eq!(marker.style.position, Some(Position::Absolute));
+    assert!(marker.style.get_background().is_none());
+    assert!(marker.style.get_radius().is_none());
+    assert_eq!(marker.style.get_position(), Some(Position::Absolute));
     let html = glory::ssr::render(indicator().name("Unread").label("<&>")).unwrap();
     assert!(html.contains("&lt;&amp;&gt;"));
     assert!(!html.contains("role=\"status\""));

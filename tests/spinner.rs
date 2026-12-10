@@ -116,7 +116,7 @@ fn every_theme_size_and_unstyled_keep_visible_content_and_explicit_overrides() {
                     None
                 );
                 assert_eq!(
-                    root.descriptor.view().style.width,
+                    root.descriptor.view().style.get_width(),
                     Some(Length::Px(expected))
                 );
                 let Props::Graphic(props) =
@@ -136,17 +136,19 @@ fn every_theme_size_and_unstyled_keep_visible_content_and_explicit_overrides() {
         }
     }
     let app = App::memory();
-    app.mount(spinner().unstyled().class("custom").style(Style {
-        background: Some(Color(1, 2, 3, 255)),
-        ..Style::new()
-    }))
+    app.mount(
+        spinner()
+            .unstyled()
+            .class("custom")
+            .style(Style::new().background(Color(1, 2, 3, 255))),
+    )
     .unwrap();
     let tree = app.tree();
     let d = tree.node(tree.roots()[0]).unwrap().descriptor.view();
     assert!(
         d.classes.iter().any(|v| v == "sapid-spinner") && d.classes.iter().any(|v| v == "custom")
     );
-    assert_eq!(d.style.background, Some(Color(1, 2, 3, 255)));
+    assert_eq!(d.style.get_background(), Some(Color(1, 2, 3, 255)));
 }
 
 #[test]

@@ -201,7 +201,7 @@ impl glory::render::Render for QueryRenderer {
     fn apply(
         &mut self,
         m: &[glory::render::Mutation],
-    ) -> Result<glory::render::Receipt, glory::render::Error> {
+    ) -> Result<glory::render::Receipt, glory::render::ApplyError> {
         glory::render::Render::apply(&mut self.memory, m)
     }
     fn request(

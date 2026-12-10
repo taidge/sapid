@@ -5,8 +5,10 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
         .class("sapid-demo-css-loader")
         .role(glory::render::Role::Status)
         .name("Loading")
-        .style(Style {
-            color: Some(theme.accent),
-            ..Style::new().width(Length::Px(36.)).height(Length::Px(36.))
-        })
+        .style(
+            Style::new()
+                .width(Length::Px(36.))
+                .height(Length::Px(36.))
+                .color(theme.accent),
+        )
 }

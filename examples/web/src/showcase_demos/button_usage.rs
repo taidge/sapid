@@ -36,7 +36,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .style(radius.map(move |r| {
                         let mut style = Style::new().radius(*r);
                         if white {
-                            style.background = Some(glory::style::Color(255, 255, 255, 255));
+                            style = style.background(glory::style::Color(255, 255, 255, 255));
                         }
                         style
                     }))
@@ -108,16 +108,16 @@ mod controls {
                 .fill((
                     col()
                         .class("site-playground-preview")
-                        .style(Style {
-                            grow: Some(1.0),
-                            align: Some(Align::Center),
-                            justify: Some(Justify::Center),
-                            ..Style::new()
+                        .style(
+                            Style::new()
                                 .display(Display::Flex)
                                 .flex_direction(FlexDirection::Column)
                                 .gap(16.0)
                                 .min_width(Length::Px(180.0))
-                        })
+                                .grow(1.0)
+                                .align(Align::Center)
+                                .justify(Justify::Center),
+                        )
                         .fill(preview),
                     col()
                         .class("site-playground-controls")
@@ -350,10 +350,7 @@ mod controls {
                                 format!("{label}: use {name}")
                             })
                             .label("")
-                            .style(Style {
-                                background: Some(*color),
-                                ..Style::new()
-                            })
+                            .style(Style::new().background(*color))
                             .on_press(move || set((*name).to_owned())),
                     ) as Box<dyn Widget>
                 })

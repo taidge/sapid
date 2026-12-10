@@ -44,9 +44,10 @@ jobs:
       - name: Check Rust formatting
         run: |
           cargo +nightly fmt -- --check
-          for manifest in benchmarks/wasm-size/Cargo.toml examples/{markdown,native,web}/Cargo.toml; do
-            cargo +nightly fmt --manifest-path "$manifest" -- --check
-          done
+          shopt -s nullglob
+          rustfmt +nightly --edition 2024 --check benchmarks/wasm-size/src/lib.rs \
+            examples/{markdown,native,web}/src/lib.rs examples/{markdown,native,web}/src/bin/*.rs \
+            examples/{markdown,native,web}/tests/*.rs
   scope:
     uses: ./.github/workflows/change-scope.yml
     with:

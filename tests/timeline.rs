@@ -109,7 +109,7 @@ fn current_status_has_a_real_accent_mark_and_readable_text_alternative() {
         let state = tree.node(content).unwrap().children[1];
         let node = tree.node(state).unwrap();
         assert_eq!(
-            node.descriptor.view().style.color,
+            node.descriptor.view().style.get_color(),
             Some(if index == 1 {
                 Theme::green_dark().accent
             } else {
@@ -117,7 +117,7 @@ fn current_status_has_a_real_accent_mark_and_readable_text_alternative() {
             })
         );
         assert_eq!(
-            node.descriptor.view().style.font_weight,
+            node.descriptor.view().style.get_font_weight(),
             Some(if index == 1 { 600.0 } else { 400.0 })
         );
     }
@@ -213,7 +213,7 @@ fn all_themes_and_unstyled_cover_root_item_and_state_without_history() {
                 .descriptor
                 .view()
                 .style
-                .color,
+                .get_color(),
             Some(theme.foreground)
         );
     }
@@ -305,7 +305,12 @@ fn explicit_item_theme_and_size_override_parent_inheritance() {
         let content = node.children[1];
         let title = tree.node(content).unwrap().children[0];
         assert_eq!(
-            tree.node(title).unwrap().descriptor.view().style.color,
+            tree.node(title)
+                .unwrap()
+                .descriptor
+                .view()
+                .style
+                .get_color(),
             Some(color)
         );
     }

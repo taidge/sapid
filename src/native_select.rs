@@ -1,4 +1,5 @@
 //! Native selection with bounded static options and owner-local controlled state.
+use glory::style::StylePatch;
 use std::rc::Rc;
 
 use glory::render::{
@@ -329,7 +330,7 @@ impl Widget for NativeSelect {
             })
             .collect();
         let config = Rc::new(SelectProps {
-            entries: Rc::new(entries?),
+            entries: std::sync::Arc::new(entries?),
             multiple: self.multiple,
             rows: self.rows,
             placeholder: std::mem::take(&mut self.placeholder),
@@ -403,16 +404,18 @@ impl Widget for NativeSelect {
         match self.variant {
             NativeSelectVariant::Default => {}
             NativeSelectVariant::Filled => {
-                style.background = Some(if theme.disabled == theme.input {
-                    theme.border
-                } else {
-                    theme.disabled
-                });
-                style.border_color = Some(transparent);
+                style.apply_patch(StylePatch::Background(Some(
+                    if theme.disabled == theme.input {
+                        theme.border
+                    } else {
+                        theme.disabled
+                    },
+                )));
+                style.apply_patch(StylePatch::BorderColor(Some(transparent)));
             }
             NativeSelectVariant::Unstyled => {
-                style.background = Some(transparent);
-                style.border_color = Some(transparent);
+                style.apply_patch(StylePatch::Background(Some(transparent)));
+                style.apply_patch(StylePatch::BorderColor(Some(transparent)));
             }
         }
         if !self.common.unstyled && !props.multiple && props.rows.unwrap_or(1) == 1 {
@@ -420,10 +423,12 @@ impl Widget for NativeSelect {
             // supplied. Keep the platform picker and use the control's size.
             let custom = self.common.style.clone();
             let reactive = custom.is_reactive();
-            let min_height = style.min_height;
+            let min_height = style.get_min_height();
             let menu_style = move || {
                 let mut style = custom.get();
-                style.height = style.height.or(style.min_height).or(min_height);
+                style.apply_patch(StylePatch::Height(
+                    style.get_height().or(style.get_min_height()).or(min_height),
+                ));
                 style
             };
             self.common.style = if reactive {
@@ -516,10 +521,10 @@ impl Widget for NativeSelect {
             ] {
                 if let Some(content) = section {
                     let mut slot = crate::input_actions::action_style(&self.common, 0);
-                    slot.pointer_events = Some(PointerEvents::None);
+                    slot.apply_patch(StylePatch::PointerEvents(Some(PointerEvents::None)));
                     if left {
-                        slot.right = None;
-                        slot.left = Some(Length::Px(0.));
+                        slot.apply_patch(StylePatch::Right(None));
+                        slot.apply_patch(StylePatch::Left(Some(Length::Px(0.))));
                     }
                     glory::ui::view()
                         .class(if left {
@@ -534,7 +539,7 @@ impl Widget for NativeSelect {
             }
             if let Some(loading) = self.loading.take() {
                 let mut slot = crate::input_actions::action_style(&self.common, 0);
-                slot.pointer_events = Some(PointerEvents::None);
+                slot.apply_patch(StylePatch::PointerEvents(Some(PointerEvents::None)));
                 glory::ui::view()
                     .class("sapid-native-select-loader")
                     .style(slot)

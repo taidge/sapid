@@ -6,10 +6,8 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
         .variant(sapid::BadgeVariant::Solid)
         .content("Full width badge")
         .style(
-            Style {
-                justify: Some(Justify::Center),
-                ..Style::new()
-            }
-            .width(Length::Percent(100.)),
+            Style::new()
+                .justify(Justify::Center)
+                .width(Length::Percent(100.)),
         )
 }

@@ -552,8 +552,8 @@ fn maximum_command_results_stay_below_live_subtree_budget_and_use_a_scrollable_l
         .unwrap();
     let tree = app.tree();
     let style = tree.node(list).unwrap().descriptor.view().style;
-    assert_eq!(style.max_height, Some(Limit::Px(320.0)));
-    assert_eq!(style.overflow_y, Some(Overflow::Auto));
+    assert_eq!(style.get_max_height(), Some(Limit::Px(320.0)));
+    assert_eq!(style.get_overflow_y(), Some(Overflow::Auto));
     drop(tree);
     choice(&app, ChoiceCommand::Previous);
     let tree = app.tree();

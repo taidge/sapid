@@ -14,10 +14,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                         .size(sapid::Size::Small),
                     sapid::text()
                         .theme(theme.clone())
-                        .style(Style {
-                            grow: Some(1.),
-                            ..Style::new().min_width(Length::Px(0.))
-                        })
+                        .style(Style::new().min_width(Length::Px(0.)).grow(1.))
                         .content(TEXT_1),
                 )),
         )

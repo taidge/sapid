@@ -36,8 +36,11 @@ fn badge_is_passive_reactive_text_with_independent_theme_overrides() {
     let id = find(&app, "sapid-badge");
     let d = app.tree().node(id).unwrap().descriptor.view().to_owned();
     assert_eq!(d.role, None);
-    assert_eq!(d.style.radius, Some(0.0));
-    assert_eq!(d.style.background, Some(Theme::green_dark().accent_soft));
+    assert_eq!(d.style.get_radius(), Some(0.0));
+    assert_eq!(
+        d.style.get_background(),
+        Some(Theme::green_dark().accent_soft)
+    );
     assert_eq!(d.name, None);
     assert!(d.classes.iter().any(|c| c == "application-tag"));
     assert!(!app.dispatch(id, Event::Activate).unwrap());
@@ -47,8 +50,8 @@ fn badge_is_passive_reactive_text_with_independent_theme_overrides() {
     app.flush().unwrap();
     let d = app.tree().node(id).unwrap().descriptor.view().to_owned();
     assert!(matches!(d.props, Props::Text(ref text) if text.content == "Complete"));
-    assert_eq!(d.style.radius, Some(100.0));
-    assert_eq!(d.style.padding, Some(Edges::all(0.0)));
+    assert_eq!(d.style.get_radius(), Some(100.0));
+    assert_eq!(d.style.get_padding(), Some(Edges::all(0.0)));
     assert!(!d.classes.iter().any(|c| c == "application-tag"));
     assert_eq!(find(&app, "sapid-badge"), id);
 }
@@ -69,8 +72,8 @@ fn badge_variants_and_unstyled_have_real_independent_declarations() {
             .descriptor
             .view()
             .to_owned();
-        assert_eq!(d.style.background, fill);
-        assert_eq!(d.style.border_color, border);
+        assert_eq!(d.style.get_background(), fill);
+        assert_eq!(d.style.get_border_color(), border);
     }
     let app = App::memory();
     app.mount(badge().unstyled().style(Style::new().radius(7.0)))
@@ -198,7 +201,7 @@ fn nonremovable_pill_has_no_action_and_empty_action_names_are_rejected_before_cr
             .descriptor
             .view()
             .style
-            .display,
+            .get_display(),
         Some(glory::style::Display::InlineFlex)
     );
     assert_eq!(app.tree().len(), 2);
@@ -223,7 +226,7 @@ fn inline_pill_display_can_be_explicitly_overridden_and_unstyled_removes_it() {
             .descriptor
             .view()
             .style
-            .display,
+            .get_display(),
         Some(glory::style::Display::Flex)
     );
     let app = App::memory();
@@ -235,7 +238,7 @@ fn inline_pill_display_can_be_explicitly_overridden_and_unstyled_removes_it() {
             .descriptor
             .view()
             .style
-            .display,
+            .get_display(),
         None
     );
 }
@@ -260,7 +263,7 @@ fn card_orders_real_slots_and_uses_heading_content_without_an_implicit_control()
     assert_eq!(d.role, None);
     assert_eq!(d.name, None);
     assert!(matches!(d.props, Props::View));
-    assert_eq!(d.style.border_color, Some(Theme::light().border));
+    assert_eq!(d.style.get_border_color(), Some(Theme::light().border));
     assert!(
         matches!(app.tree().node(title).unwrap().descriptor.view().props.clone(), Props::Text(ref t) if t.kind == TextKind::Heading(2) && t.content == "Settings")
     );
@@ -290,7 +293,7 @@ fn paper_border_is_explicit_and_unstyled_removes_descendant_theme_declarations()
             .descriptor
             .view()
             .style
-            .border_color,
+            .get_border_color(),
         None
     );
     let app = App::memory();
@@ -308,7 +311,7 @@ fn paper_border_is_explicit_and_unstyled_removes_descendant_theme_declarations()
             .descriptor
             .view()
             .style
-            .border_color,
+            .get_border_color(),
         Some(Theme::green_dark().border)
     );
     let app = App::memory();
@@ -496,7 +499,7 @@ fn surface_shadow_tokens_are_opt_in_theme_aware_and_overridable() {
                 .descriptor
                 .view()
                 .style
-                .box_shadow
+                .get_box_shadow()
                 .unwrap();
             if size == ShadowSize::None {
                 assert_eq!(shadow, BoxShadow::None)
@@ -516,7 +519,7 @@ fn surface_shadow_tokens_are_opt_in_theme_aware_and_overridable() {
             .descriptor
             .view()
             .style
-            .box_shadow,
+            .get_box_shadow(),
         None
     );
     let app = App::memory();
@@ -529,7 +532,7 @@ fn surface_shadow_tokens_are_opt_in_theme_aware_and_overridable() {
             .descriptor
             .view()
             .style
-            .box_shadow,
+            .get_box_shadow(),
         None
     );
     let app = App::memory();
@@ -544,7 +547,7 @@ fn surface_shadow_tokens_are_opt_in_theme_aware_and_overridable() {
             .descriptor
             .view()
             .style
-            .box_shadow,
+            .get_box_shadow(),
         Some(BoxShadow::None)
     );
     custom.revise(|value| *value = Style::new());
@@ -556,7 +559,7 @@ fn surface_shadow_tokens_are_opt_in_theme_aware_and_overridable() {
             .descriptor
             .view()
             .style
-            .box_shadow,
+            .get_box_shadow(),
         Some(BoxShadow::Outset(_))
     ));
 }

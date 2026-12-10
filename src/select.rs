@@ -1,4 +1,5 @@
 //! A focus-preserving listbox over intrinsic combobox/option refinements.
+use glory::style::StylePatch;
 use std::{cell::RefCell, collections::BTreeMap, rc::Rc};
 
 use glory::render::{
@@ -474,7 +475,7 @@ impl Widget for Select {
             })
             .collect();
         let config = Rc::new(SelectProps {
-            entries: Rc::new(entries?),
+            entries: std::sync::Arc::new(entries?),
             ..Default::default()
         });
         config.validate()?;
@@ -601,15 +602,15 @@ impl Widget for Select {
         let muted = self.common.theme.muted;
         let themed = !self.common.unstyled;
         let label_style = scope.bond(move || {
-            let mut style = Style {
-                shrink: Some(1.),
-                ..Style::new()
-                    .min_width(Length::Px(0.))
-                    .white_space(WhiteSpace::NoWrap)
-                    .overflow_x(Overflow::Hidden)
-            };
+            let mut style = Style::new()
+                .min_width(Length::Px(0.))
+                .white_space(WhiteSpace::NoWrap)
+                .overflow_x(Overflow::Hidden)
+                .shrink(1.);
             if themed && label_enabled.get() && selected.with(Option::is_none) {
-                style.color = Some(own_label_style.with(|own| own.color).unwrap_or(muted));
+                style.apply_patch(StylePatch::Color(Some(
+                    own_label_style.with(|own| own.get_color()).unwrap_or(muted),
+                )));
             }
             style
         });
@@ -624,10 +625,16 @@ impl Widget for Select {
         self.common.style = scope
             .bond(move || {
                 let mut style = style.get();
-                style.align.get_or_insert(Align::Center);
-                style.justify.get_or_insert(Justify::Start);
-                style.display.get_or_insert(Display::Flex);
-                style.position.get_or_insert(Position::Relative);
+                style.apply_patch(StylePatch::Align(style.get_align().or(Some(Align::Center))));
+                style.apply_patch(StylePatch::Justify(
+                    style.get_justify().or(Some(Justify::Start)),
+                ));
+                style.apply_patch(StylePatch::Display(
+                    style.get_display().or(Some(Display::Flex)),
+                ));
+                style.apply_patch(StylePatch::Position(
+                    style.get_position().or(Some(Position::Relative)),
+                ));
                 style
             })
             .into();
@@ -667,23 +674,21 @@ impl Widget for Select {
         });
         let side = crate::input_actions::side(&self.common);
         let arrow_size = crate::input_actions::selector_size(side);
-        let arrow_style = Style {
-            shrink: Some(0.),
-            ..Style::new()
-                .display(Display::Block)
-                .pointer_events(PointerEvents::None)
-                .position(Position::Absolute)
-                .width(Length::Px(arrow_size))
-                .height(Length::Px(arrow_size))
-                .right(Length::Px((side - arrow_size) / 2. - 1.))
-                .top(Length::Percent(50.))
-                .margin(Edges {
-                    top: -arrow_size / 2.,
-                    bottom: 0.,
-                    left: 0.,
-                    right: 0.,
-                })
-        };
+        let arrow_style = Style::new()
+            .display(Display::Block)
+            .pointer_events(PointerEvents::None)
+            .position(Position::Absolute)
+            .width(Length::Px(arrow_size))
+            .height(Length::Px(arrow_size))
+            .right(Length::Px((side - arrow_size) / 2. - 1.))
+            .top(Length::Percent(50.))
+            .margin(Edges {
+                top: -arrow_size / 2.,
+                bottom: 0.,
+                left: 0.,
+                right: 0.,
+            })
+            .shrink(0.);
         let arrow_loading = self.loading.clone();
         trigger = trigger.fill(
             crate::input_actions::glyph(crate::Icon::Selector, self.common.theme.muted)
@@ -691,7 +696,7 @@ impl Widget for Select {
                 .style(scope.bond(move || {
                     let mut style = arrow_style.clone();
                     if arrow_loading.get() {
-                        style.display = Some(Display::None);
+                        style.apply_patch(StylePatch::Display(Some(Display::None)));
                     }
                     style
                 })),
@@ -821,7 +826,7 @@ impl Widget for Select {
             .max_height(Limit::Px(self.max_dropdown_height))
             .overflow_y(Overflow::Auto);
         if !self.common.unstyled {
-            panel_style.background = Some(self.common.theme.surface);
+            panel_style.apply_patch(StylePatch::Background(Some(self.common.theme.surface)));
             panel_style = panel_style
                 .padding(Edges::all(4.0))
                 .border_width(Edges::all(1.0))
@@ -852,10 +857,11 @@ impl Widget for Select {
             glory::ui::text()
                 .class("sapid-select-empty")
                 .content(self.empty_message.clone())
-                .style(Style {
-                    color: Some(self.common.theme.muted),
-                    ..Style::new().padding(Edges::all(8.))
-                })
+                .style(
+                    Style::new()
+                        .padding(Edges::all(8.))
+                        .color(self.common.theme.muted),
+                )
                 .show_in(&items_scope)?;
         }
         for entry in config.entries.iter() {
@@ -968,7 +974,7 @@ impl Widget for Select {
                 .style(scope.bond(move || {
                     let mut style = style.clone();
                     if selected.with(Option::is_none) {
-                        style.display = Some(Display::None);
+                        style.apply_patch(StylePatch::Display(Some(Display::None)));
                     }
                     style
                 }))
@@ -1129,8 +1135,8 @@ fn mount_option(
         common.theme.control(common.size)
     };
     if !common.unstyled {
-        base.border_width = Some(Edges::all(0.0));
-        base.background = Some(Color(0, 0, 0, 0));
+        base.apply_patch(StylePatch::BorderWidth(Some(Edges::all(0.0))));
+        base.apply_patch(StylePatch::Background(Some(Color(0, 0, 0, 0))));
     }
     let styled = state.clone();
     let styled_member = member.clone();
@@ -1140,8 +1146,8 @@ fn mount_option(
     let style = scope.bond(move || {
         let mut value = base.clone();
         if !plain && styled.cursor.current().ok().flatten().as_ref() == Some(&styled_member) {
-            value.background = Some(accent);
-            value.color = Some(foreground);
+            value.apply_patch(StylePatch::Background(Some(accent)));
+            value.apply_patch(StylePatch::Color(Some(foreground)));
         }
         value
     });
@@ -1675,9 +1681,9 @@ mod tests {
                     .any(|class| class == "sapid-select")
                 || matches!(descriptor.props, Props::Button(button) if button.label == "A")
             {
-                assert_eq!(descriptor.style.background, None);
-                assert_eq!(descriptor.style.border_width, None);
-                assert_eq!(descriptor.style.border_color, None);
+                assert_eq!(descriptor.style.get_background(), None);
+                assert_eq!(descriptor.style.get_border_width(), None);
+                assert_eq!(descriptor.style.get_border_color(), None);
             }
         }
     }
@@ -1799,7 +1805,10 @@ mod tests {
             fn capabilities(&self) -> Capabilities {
                 Capabilities::default()
             }
-            fn apply(&mut self, mutations: &[Mutation]) -> std::result::Result<Receipt, Error> {
+            fn apply(
+                &mut self,
+                mutations: &[Mutation],
+            ) -> std::result::Result<Receipt, glory::render::ApplyError> {
                 self.memory.apply(mutations)
             }
             fn request(
@@ -1935,7 +1944,7 @@ mod tests {
             .unwrap();
         let tree = app.tree();
         let view = tree.node(panel).unwrap().descriptor.view();
-        assert_eq!(view.style.max_height, Some(Limit::Px(180.0)));
+        assert_eq!(view.style.get_max_height(), Some(Limit::Px(180.0)));
         let LayerPlacement::Anchor(placement) = &view
             .semantics
             .as_ref()

@@ -180,10 +180,10 @@ fn four_themes_unstyled_round_shape_and_owner_cleanup_keep_preview_geometry() {
         let root = find(&app, "sapid-color-swatch");
         let tree = app.tree();
         let descriptor = tree.node(root).unwrap().descriptor.view();
-        assert_eq!(descriptor.style.width, Some(Length::Px(40.)));
-        assert_eq!(descriptor.style.radius, Some(20.));
-        assert_eq!(descriptor.style.background, Some(expected));
-        assert!(descriptor.style.border_color.is_none());
+        assert_eq!(descriptor.style.get_width(), Some(Length::Px(40.)));
+        assert_eq!(descriptor.style.get_radius(), Some(20.));
+        assert_eq!(descriptor.style.get_background(), Some(expected));
+        assert!(descriptor.style.get_border_color().is_none());
         drop(tree);
         drop(mounted);
         app.flush().unwrap();

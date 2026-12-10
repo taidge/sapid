@@ -63,25 +63,25 @@ impl Widget for VisuallyHidden {
         glory::ui::text()
             .content(initial.clone())
             .class(classes)
-            .style(Style {
-                position: Some(Position::Absolute),
-                top: Some(Length::Px(0.0)),
-                left: Some(Length::Px(0.0)),
-                display: Some(Display::Block),
-                width: Some(Length::Px(0.0)),
-                height: Some(Length::Px(0.0)),
-                min_width: Some(Length::Px(0.0)),
-                min_height: Some(Length::Px(0.0)),
-                max_width: Some(Limit::Px(0.0)),
-                max_height: Some(Limit::Px(0.0)),
-                padding: Some(Edges::all(0.0)),
-                margin: Some(Edges::all(0.0)),
-                border_width: Some(Edges::all(0.0)),
-                overflow_x: Some(Overflow::Hidden),
-                overflow_y: Some(Overflow::Hidden),
-                white_space: Some(WhiteSpace::NoWrap),
-                ..Style::new()
-            })
+            .style(
+                Style::new()
+                    .position(Position::Absolute)
+                    .top(Length::Px(0.0))
+                    .left(Length::Px(0.0))
+                    .display(Display::Block)
+                    .width(Length::Px(0.0))
+                    .height(Length::Px(0.0))
+                    .min_width(Length::Px(0.0))
+                    .min_height(Length::Px(0.0))
+                    .max_width(Limit::Px(0.0))
+                    .max_height(Limit::Px(0.0))
+                    .padding(Edges::all(0.0))
+                    .margin(Edges::all(0.0))
+                    .border_width(Edges::all(0.0))
+                    .overflow_x(Overflow::Hidden)
+                    .overflow_y(Overflow::Hidden)
+                    .white_space(WhiteSpace::NoWrap),
+            )
             .selectable(false)
             .semantics(Some(Box::new(Semantics {
                 id: self.id.clone(),

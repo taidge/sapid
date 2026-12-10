@@ -23,11 +23,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .on_checked_change(move |v| ready.revise(|s| *s = v)),
                 sapid::text()
                     .unstyled()
-                    .style(Style {
-                        color: Some(theme.foreground),
-                        font_size: Some(16.),
-                        ..Style::new()
-                    })
+                    .style(Style::new().color(theme.foreground).font_size(16.))
                     .content("Explicit text appearance"),
             ))
             .show_in(scope)

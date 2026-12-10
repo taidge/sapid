@@ -84,17 +84,16 @@ pub(super) fn build_label(
     path.push(label.key);
     let id = id(namespace, &path, "item")?;
     let visible = label.visible;
-    let base = glory::style::Style {
-        color: Some(parent.theme.muted),
-        font_size: Some(12.),
-        font_weight: Some(600.),
-        ..glory::style::Style::new().padding(Edges {
+    let base = glory::style::Style::new()
+        .padding(Edges {
             top: 6.,
             bottom: 4.,
             left: 9.,
             right: 9.,
         })
-    };
+        .color(parent.theme.muted)
+        .font_size(12.)
+        .font_weight(600.);
     let mut widget = configure!(
         label.common,
         glory::ui::view(),
@@ -146,13 +145,13 @@ impl Sections {
                 .class("sapid-menu-item-label")
                 .content(label)
                 .selectable(false)
-                .style(glory::style::Style {
-                    grow: Some(1.),
-                    ..glory::style::Style::new()
+                .style(
+                    glory::style::Style::new()
                         .min_width(Length::Px(0.))
                         .white_space(glory::style::WhiteSpace::NoWrap)
                         .overflow_x(glory::style::Overflow::Hidden)
-                }),
+                        .grow(1.),
+                ),
             glory::ui::group().fill(self.right.unwrap_or_else(|| ().into_children())),
         )
             .into_children()

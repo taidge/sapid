@@ -2,6 +2,7 @@
 use crate::appearance::Common;
 use crate::composite;
 use glory::render::{DocumentPart, NodeId, SemanticId, Semantics, TableMetadata};
+use glory::style::StylePatch;
 use glory::style::{BorderStyle, Edges, Length, Position, Style};
 use glory::ui::{Result, Widget};
 use glory::{Cage, Scope, Vary};
@@ -378,8 +379,8 @@ fn caption_view(
     unstyled: bool,
 ) -> glory::ui::View {
     let mut style = theme.label(size);
-    style.color = Some(theme.muted);
-    style.padding = Some(Edges::all(8.));
+    style.apply_patch(StylePatch::Color(Some(theme.muted)));
+    style.apply_patch(StylePatch::Padding(Some(Edges::all(8.))));
     if unstyled {
         style = Style::new()
     }
@@ -552,13 +553,13 @@ impl Widget for Table {
         }
         let mut base = Style::new().width(Length::Percent(100.));
         if !self.common.unstyled {
-            base.color = Some(self.common.theme.foreground);
-            base.background = Some(self.common.theme.surface);
+            base.apply_patch(StylePatch::Color(Some(self.common.theme.foreground)));
+            base.apply_patch(StylePatch::Background(Some(self.common.theme.surface)));
             if self.table_border {
-                base.border_width = Some(Edges::all(1.));
-                base.border_style = Some(BorderStyle::Solid);
-                base.border_color = Some(self.common.theme.border);
-                base.radius = Some(self.common.theme.radius);
+                base.apply_patch(StylePatch::BorderWidth(Some(Edges::all(1.))));
+                base.apply_patch(StylePatch::BorderStyle(Some(BorderStyle::Solid)));
+                base.apply_patch(StylePatch::BorderColor(Some(self.common.theme.border)));
+                base.apply_patch(StylePatch::Radius(Some(self.common.theme.radius)));
             }
         }
         let class = format!(
@@ -639,7 +640,7 @@ impl Widget for Table {
                         TableStripe::Even => local_row % 2 == 1,
                     };
                 if striped && !row.common.unstyled {
-                    style.background = Some(row.common.theme.accent_soft)
+                    style.apply_patch(StylePatch::Background(Some(row.common.theme.accent_soft)));
                 }
                 let (classes, style) =
                     row.common
@@ -668,20 +669,22 @@ impl Widget for Table {
                         &row.common,
                     );
                     let mut style = cell.common.theme.label(cell.common.size);
-                    style.padding = Some(Edges {
+                    style.apply_patch(StylePatch::Padding(Some(Edges {
                         top: self.vertical_spacing,
                         bottom: self.vertical_spacing,
                         left: self.horizontal_spacing,
                         right: self.horizontal_spacing,
-                    });
-                    style.color = Some(cell.common.theme.foreground);
+                    })));
+                    style.apply_patch(StylePatch::Color(Some(cell.common.theme.foreground)));
                     if cell.kind != TableCellKind::Data {
-                        style.background = Some(cell.common.theme.accent_soft);
-                        style.font_weight = Some(700.);
+                        style.apply_patch(StylePatch::Background(Some(
+                            cell.common.theme.accent_soft,
+                        )));
+                        style.apply_patch(StylePatch::FontWeight(Some(700.)));
                     }
                     if self.sticky_header && matches!(section.kind, SectionKind::Head) {
-                        style.position = Some(Position::Sticky);
-                        style.top = Some(self.sticky_header_offset);
+                        style.apply_patch(StylePatch::Position(Some(Position::Sticky)));
+                        style.apply_patch(StylePatch::Top(Some(self.sticky_header_offset)));
                     }
                     let mut borders = Edges::all(0.);
                     if self.column_borders {
@@ -692,9 +695,9 @@ impl Widget for Table {
                         borders.bottom = 1.;
                     }
                     if borders != Edges::all(0.) {
-                        style.border_width = Some(borders);
-                        style.border_style = Some(BorderStyle::Solid);
-                        style.border_color = Some(cell.common.theme.border);
+                        style.apply_patch(StylePatch::BorderWidth(Some(borders)));
+                        style.apply_patch(StylePatch::BorderStyle(Some(BorderStyle::Solid)));
+                        style.apply_patch(StylePatch::BorderColor(Some(cell.common.theme.border)));
                     }
                     let (classes, style) =
                         cell.common

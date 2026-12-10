@@ -18,10 +18,10 @@ clipboard = ["glory/apace-clipboard"]
 [dependencies]
 sapid = { path = "../..", features = ["json", "code", "dates", "files"] }
 glory = { path = "../../../glory/crates/glory", default-features = false, features = ["html", "dsl", "apace-accesskit", "apace-raster"] }
-apace-traits = { path = "../../../apace/packages/apace-traits", version = "=0.4.0", default-features = false }
-apace-dom = { path = "../../../apace/packages/apace-dom", version = "=0.4.0", default-features = false }
+apace-traits = { path = "../../../apace/crates/traits", version = "=0.5.0", default-features = false }
+apace-dom = { path = "../../../apace/crates/dom", version = "=0.5.0", default-features = false }
 
-wingy = { path = "../../../wingy/wingy", version = "=0.31.2", optional = true }
+wingy = { path = "../../../wingy/crates/wingy", version = "=0.31.3", optional = true }
 
 [lints.rust]
 unsafe_code = "forbid"
@@ -29,9 +29,9 @@ unsafe_code = "forbid"
 # Exercise the sibling Glory source with a single set of public widget types.
 [patch.crates-io]
 glory = { path = "../../../glory/crates/glory" }
-apace-dom = { path = "../../../apace/packages/apace-dom" }
-apace-paint = { path = "../../../apace/packages/apace-paint" }
-apace-shell = { path = "../../../apace/packages/apace-shell" }
-apace-traits = { path = "../../../apace/packages/apace-traits" }
-apace_accesskit = { path = "../../../apace/packages/apace_accesskit" }
-wingy = { path = "../../../wingy/wingy" }
+apace-dom = { path = "../../../apace/crates/dom" }
+apace-paint = { path = "../../../apace/crates/paint" }
+apace-shell = { path = "../../../apace/crates/shell" }
+apace-traits = { path = "../../../apace/crates/traits" }
+apace-accesskit-adapter = { path = "../../../apace/crates/accesskit-adapter" }
+wingy = { path = "../../../wingy/crates/wingy" }

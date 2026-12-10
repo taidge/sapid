@@ -4,7 +4,7 @@ use crate::composite::{self, Callback};
 use crate::json_model::*;
 use crate::state::Value;
 use glory::render::{Event, EventKind, Role, Semantics};
-use glory::style::{Family, Style};
+use glory::style::{Family, Style, StylePatch};
 use glory::ui::{Result, Widget};
 use glory::{Cage, Scope, Vary};
 use std::{cell::Cell, rc::Rc};
@@ -341,22 +341,31 @@ impl Widget for JsonInput {
         let style = scope.bond(move || {
             let mut style = custom.get();
             if !unstyled {
-                let font_size = *style
-                    .font_size
-                    .get_or_insert_with(|| (reference.font_size.unwrap_or(14.) - 2.).max(1.));
-                let line_height = *style.line_height.get_or_insert(font_size * 1.55);
-                let padding = *style.padding.get_or_insert_with(|| {
-                    let mut pad = reference.padding.unwrap_or_default();
+                let font_size = style
+                    .get_font_size()
+                    .unwrap_or_else(|| (reference.get_font_size().unwrap_or(14.) - 2.).max(1.));
+                let line_height = style.get_line_height().unwrap_or(font_size * 1.55);
+                let padding = style.get_padding().unwrap_or_else(|| {
+                    let mut pad = reference.get_padding().unwrap_or_default();
                     pad.top = (pad.top - 0.5).max(0.);
                     pad.bottom = (pad.bottom - 0.5).max(0.);
                     pad
                 });
-                style.font_family.get_or_insert_with(|| vec![Family::Mono]);
+                style.apply_patches([
+                    StylePatch::FontSize(Some(font_size)),
+                    StylePatch::LineHeight(Some(line_height)),
+                    StylePatch::Padding(Some(padding)),
+                ]);
+                if style.get_font_family().is_none() {
+                    style.apply_patch(StylePatch::FontFamily(Some(vec![Family::Mono])));
+                }
                 if autosize {
                     let border = reference
-                        .border_width
+                        .get_border_width()
                         .map_or(0., |edge| edge.top + edge.bottom);
-                    let floor = reference.min_height.unwrap_or(glory::style::Length::Px(0.));
+                    let floor = reference
+                        .get_min_height()
+                        .unwrap_or(glory::style::Length::Px(0.));
                     let minimum = (f64::from(rows) * line_height.ceil()
                         + padding.top
                         + padding.bottom
@@ -366,7 +375,7 @@ impl Widget for JsonInput {
                             _ => 0.,
                         });
                     style
-                        .min_height
+                        .get_min_height()
                         .get_or_insert(glory::style::Length::Px(minimum));
                 }
             }

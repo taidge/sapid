@@ -6,6 +6,7 @@ use glory::render::{
     Action, Change, Event, EventKind, FocusMode, Layer, LayerPlacement, NodeId, Patch, PopupKind,
     Role, SemanticId, Semantics,
 };
+use glory::style::StylePatch;
 use glory::style::{
     Align, BorderStyle, Color, Display, Edges, FlexDirection, Justify, Length, Overflow, Position,
     Style,
@@ -376,16 +377,16 @@ impl Widget for ShellSection {
     fn build(&mut self, scope: &Scope) -> Result {
         let reference = self.common.node_ref.unwrap_or_else(|| scope.cage(None));
         let custom = self.common.style.clone();
-        let base = Style {
-            grow: Some(if self.grow { 1. } else { 0. }),
-            shrink: Some(if self.grow { 1. } else { 0. }),
-            overflow_y: self.scrollable.then_some(Overflow::Auto),
-            ..Style::new()
-                .display(Display::Flex)
-                .flex_direction(FlexDirection::Column)
-                .min_width(Length::Px(0.))
-                .min_height(Length::Px(0.))
-        };
+        let base = Style::new()
+            .display(Display::Flex)
+            .flex_direction(FlexDirection::Column)
+            .min_width(Length::Px(0.))
+            .min_height(Length::Px(0.))
+            .grow(if self.grow { 1. } else { 0. })
+            .shrink(if self.grow { 1. } else { 0. })
+            .with_patch(StylePatch::OverflowY(
+                self.scrollable.then_some(Overflow::Auto),
+            ));
         let mut root = configure!(
             self.common,
             glory::ui::view().role(Role::Group),
@@ -572,13 +573,11 @@ impl Sidebar {
             let mut style = if unstyled {
                 Style::new()
             } else {
-                Style {
-                    background: Some(theme.surface),
-                    color: Some(theme.foreground),
-                    ..Style::new()
-                }
+                Style::new()
+                    .background(theme.surface)
+                    .color(theme.foreground)
             };
-            style.width = Some(if embedded {
+            style.apply_patch(StylePatch::Width(Some(if embedded {
                 Length::Px(if state.mode == ShellMode::Mobile {
                     0.0
                 } else if state.collapsed {
@@ -588,22 +587,22 @@ impl Sidebar {
                 })
             } else {
                 Length::Percent(100.0)
-            });
-            style.shrink = Some(0.0);
-            style.display = Some(Display::Flex);
-            style.flex_direction = Some(FlexDirection::Column);
-            style.min_height = Some(Length::Px(0.));
+            })));
+            style.apply_patch(StylePatch::Shrink(Some(0.0)));
+            style.apply_patch(StylePatch::Display(Some(Display::Flex)));
+            style.apply_patch(StylePatch::FlexDirection(Some(FlexDirection::Column)));
+            style.apply_patch(StylePatch::MinHeight(Some(Length::Px(0.))));
             if !unstyled {
-                style.border_width = Some(Edges {
+                style.apply_patch(StylePatch::BorderWidth(Some(Edges {
                     right: if embedded && state.mode == ShellMode::Desktop && borders.get() {
                         1.0
                     } else {
                         0.0
                     },
                     ..Edges::all(0.0)
-                });
-                style.border_style = Some(BorderStyle::Solid);
-                style.border_color = Some(theme.border);
+                })));
+                style.apply_patch(StylePatch::BorderStyle(Some(BorderStyle::Solid)));
+                style.apply_patch(StylePatch::BorderColor(Some(theme.border)));
             }
             merge(style, common_style.get())
         };
@@ -634,16 +633,16 @@ impl Sidebar {
         }
         let dock = glory::ui::view()
             .class("sapid-sidebar-dock")
-            .style(Style {
-                grow: Some(1.),
-                ..Style::new()
+            .style(
+                Style::new()
                     .display(Display::Flex)
                     .flex_direction(FlexDirection::Column)
                     .min_height(Length::Px(0.))
                     .min_width(Length::Px(0.))
                     .width(Length::Percent(100.))
                     .overflow_x(Overflow::Hidden)
-            })
+                    .grow(1.),
+            )
             .node_ref(handle.inner.dock)
             .semantics(scope.bond(move || {
                 composite::metadata(Semantics {
@@ -676,13 +675,13 @@ impl Sidebar {
                 }
             });
         if !self.common.unstyled {
-            dialog = dialog.style(Style {
-                background: Some(self.common.theme.surface),
-                color: Some(self.common.theme.foreground),
-                ..Style::new()
+            dialog = dialog.style(
+                Style::new()
                     .width(Length::Px(width))
                     .padding(Edges::all(16.0))
-            });
+                    .background(self.common.theme.surface)
+                    .color(self.common.theme.foreground),
+            );
         }
         dialog.show_in(&parent)?;
         let dialog_scope =
@@ -728,15 +727,17 @@ impl Sidebar {
                 FocusMode::Programmatic
             })
             .node_ref(controller.nav)
-            .style(Style {
-                grow: Some(1.),
-                overflow_y: self.scrollable.then_some(Overflow::Auto),
-                ..Style::new()
+            .style(
+                Style::new()
                     .display(Display::Flex)
                     .flex_direction(FlexDirection::Column)
                     .min_height(Length::Px(0.))
                     .min_width(Length::Px(0.))
-            })
+                    .grow(1.)
+                    .with_patch(StylePatch::OverflowY(
+                        self.scrollable.then_some(Overflow::Auto),
+                    )),
+            )
             .on(EventKind::FocusWithin, move |event| {
                 if let Event::FocusWithin { node, focused, .. } = event {
                     focus.nav_focus.set(focused.then_some(node));
@@ -877,18 +878,18 @@ impl Widget for SidebarTrigger {
             });
         if !self.unstyled {
             let side = self.theme.tokens.control(self.size).min_height;
-            button = button.style(Style {
-                align: Some(Align::Center),
-                justify: Some(Justify::Center),
-                background: Some(Color(0, 0, 0, 0)),
-                ..Style::new()
+            button = button.style(
+                Style::new()
                     .width(Length::Px(side))
                     .height(Length::Px(side))
                     .display(Display::InlineFlex)
                     .padding(Edges::all(0.))
                     .border_width(Edges::all(0.))
                     .radius(self.theme.radius)
-            });
+                    .align(Align::Center)
+                    .justify(Justify::Center)
+                    .background(Color(0, 0, 0, 0)),
+            );
         } else {
             button = button.class("sapid-button sapid-sidebar-trigger sapid-unstyled");
         }
@@ -1123,8 +1124,8 @@ impl Widget for AppShell {
                 .overflow_y(Overflow::Hidden);
         }
         if !self.common.unstyled {
-            base.background = Some(self.common.theme.surface);
-            base.color = Some(self.common.theme.foreground);
+            base.apply_patch(StylePatch::Background(Some(self.common.theme.surface)));
+            base.apply_patch(StylePatch::Color(Some(self.common.theme.foreground)));
         }
         let root_ref = self.common.node_ref.unwrap_or_else(|| scope.cage(None));
         let root_style = self.common.style.clone();
@@ -1190,18 +1191,16 @@ impl Widget for AppShell {
                     })
                 }));
             let mut base = Style::new().display(Display::Flex);
-            base.align = Some(Align::Center);
-            base.shrink = Some(0.);
+            base.apply_patch(StylePatch::Align(Some(Align::Center)));
+            base.apply_patch(StylePatch::Shrink(Some(0.)));
             if !self.common.unstyled {
-                base = Style {
-                    ..base
-                        .display(Display::Flex)
-                        .min_height(Length::Px(60.))
-                        .gap(12.0)
-                        .padding(Edges::all(12.0))
-                        .border_style(BorderStyle::Solid)
-                        .border_color(self.common.theme.border)
-                };
+                base = base
+                    .display(Display::Flex)
+                    .min_height(Length::Px(60.))
+                    .gap(12.0)
+                    .padding(Edges::all(12.0))
+                    .border_style(BorderStyle::Solid)
+                    .border_color(self.common.theme.border);
             }
             let borders = self.borders.clone();
             let custom = self.header_style.clone();
@@ -1209,14 +1208,14 @@ impl Widget for AppShell {
             header = header.style(scope.bond(move || {
                 let own = custom.get();
                 let mut base = base.clone();
-                if own.height.is_some() && own.min_height.is_none() {
-                    base.min_height = None;
+                if own.get_height().is_some() && own.get_min_height().is_none() {
+                    base.apply_patch(StylePatch::MinHeight(None));
                 }
                 if styled {
-                    base.border_width = Some(Edges {
+                    base.apply_patch(StylePatch::BorderWidth(Some(Edges {
                         bottom: if borders.get() { 1. } else { 0. },
                         ..Edges::all(0.)
-                    });
+                    })));
                 }
                 merge(base, own)
             }));
@@ -1242,14 +1241,12 @@ impl Widget for AppShell {
             .class("sapid-shell-body")
             .style(scope.bond(move || {
                 merge(
-                    Style {
-                        grow: Some(1.0),
-                        ..Style::new()
-                            .display(Display::Flex)
-                            .flex_direction(FlexDirection::Row)
-                            .min_height(Length::Px(0.))
-                            .min_width(Length::Px(0.))
-                    },
+                    Style::new()
+                        .display(Display::Flex)
+                        .flex_direction(FlexDirection::Row)
+                        .min_height(Length::Px(0.))
+                        .min_width(Length::Px(0.))
+                        .grow(1.0),
                     custom_body.get(),
                 )
             }))
@@ -1278,16 +1275,16 @@ impl Widget for AppShell {
                     .then_some(glory::render::ScrollAxes::Vertical),
                 ..Default::default()
             }));
-        let mut main_base = Style {
-            grow: Some(1.),
-            overflow_y: self.main_scrollable.then_some(Overflow::Auto),
-            ..Style::new()
-                .min_width(Length::Px(0.))
-                .min_height(Length::Px(0.))
-        };
+        let mut main_base = Style::new()
+            .min_width(Length::Px(0.))
+            .min_height(Length::Px(0.))
+            .grow(1.)
+            .with_patch(StylePatch::OverflowY(
+                self.main_scrollable.then_some(Overflow::Auto),
+            ));
         if !self.common.unstyled {
-            main_base.background = Some(self.common.theme.canvas);
-            main_base.padding = Some(Edges::all(16.));
+            main_base.apply_patch(StylePatch::Background(Some(self.common.theme.canvas)));
+            main_base.apply_patch(StylePatch::Padding(Some(Edges::all(16.))));
         }
         let custom_main = self.main_style.clone();
         main = main.style(scope.bond(move || merge(main_base.clone(), custom_main.get())));
@@ -1309,21 +1306,19 @@ impl Widget for AppShell {
             let visible = self.aside_visible.clone();
             let borders = self.borders.clone();
             let custom = self.aside_style.clone();
-            let mut base = Style {
-                shrink: Some(0.),
-                ..Style::new()
-                    .display(Display::Flex)
-                    .flex_direction(FlexDirection::Column)
-                    .width(Length::Px(self.aside_width))
-                    .min_height(Length::Px(0.))
-            };
+            let mut base = Style::new()
+                .display(Display::Flex)
+                .flex_direction(FlexDirection::Column)
+                .width(Length::Px(self.aside_width))
+                .min_height(Length::Px(0.))
+                .shrink(0.);
             let styled = !self.common.unstyled;
             if styled {
-                base.background = Some(self.common.theme.surface);
-                base.color = Some(self.common.theme.foreground);
-                base.border_style = Some(BorderStyle::Solid);
-                base.border_color = Some(self.common.theme.border);
-                base.padding = Some(Edges::all(12.));
+                base.apply_patch(StylePatch::Background(Some(self.common.theme.surface)));
+                base.apply_patch(StylePatch::Color(Some(self.common.theme.foreground)));
+                base.apply_patch(StylePatch::BorderStyle(Some(BorderStyle::Solid)));
+                base.apply_patch(StylePatch::BorderColor(Some(self.common.theme.border)));
+                base.apply_patch(StylePatch::Padding(Some(Edges::all(12.))));
             }
             glory::ui::view()
                 .role(Role::Section)
@@ -1338,10 +1333,10 @@ impl Widget for AppShell {
                 .style(scope.bond(move || {
                     let mut base = base.clone();
                     if styled {
-                        base.border_width = Some(Edges {
+                        base.apply_patch(StylePatch::BorderWidth(Some(Edges {
                             left: if borders.get() { 1. } else { 0. },
                             ..Edges::all(0.)
-                        });
+                        })));
                     }
                     merge(base, custom.get())
                 }))
@@ -1365,17 +1360,12 @@ impl Widget for AppShell {
                 .fill(glory::ui::widget(move |scope| {
                     factory(context.clone()).show_in(scope)
                 }));
-            let mut base = Style {
-                shrink: Some(0.),
-                ..Style::new()
-            };
+            let mut base = Style::new().shrink(0.);
             if !self.common.unstyled {
-                base = Style {
-                    ..base
-                        .padding(Edges::all(12.0))
-                        .border_style(BorderStyle::Solid)
-                        .border_color(self.common.theme.border)
-                };
+                base = base
+                    .padding(Edges::all(12.0))
+                    .border_style(BorderStyle::Solid)
+                    .border_color(self.common.theme.border);
             }
             let borders = self.borders.clone();
             let custom = self.footer_style.clone();
@@ -1383,10 +1373,10 @@ impl Widget for AppShell {
             footer = footer.style(scope.bond(move || {
                 let mut base = base.clone();
                 if styled {
-                    base.border_width = Some(Edges {
+                    base.apply_patch(StylePatch::BorderWidth(Some(Edges {
                         top: if borders.get() { 1. } else { 0. },
                         ..Edges::all(0.)
-                    });
+                    })));
                 }
                 merge(base, custom.get())
             }));

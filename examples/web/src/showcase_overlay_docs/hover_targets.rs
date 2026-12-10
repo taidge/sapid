@@ -2,11 +2,10 @@ use glory::prelude::*;
 pub fn demo(theme: sapid::Theme) -> impl Widget {
     widget(move |scope| {
         let followed = scope.cage(false);
-        let style = Style {
-            color: Some(theme.foreground),
-            background: Some(theme.surface),
-            ..Style::new().padding(Edges::all(8.))
-        };
+        let style = Style::new()
+            .padding(Edges::all(8.))
+            .color(theme.foreground)
+            .background(theme.surface);
         let body = theme.clone();
         sapid::stack()
             .theme(theme.clone())

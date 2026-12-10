@@ -85,7 +85,10 @@ fn resize_updates_existing_layout_styles_and_retired_context_fails() {
     let tree = app.tree();
     let child = tree.node(before[0]).unwrap();
     assert!(matches!(child.descriptor.view().props, Props::View));
-    assert_eq!(child.descriptor.view().style.height, Some(Length::Px(30.)));
+    assert_eq!(
+        child.descriptor.view().style.get_height(),
+        Some(Length::Px(30.))
+    );
     drop(tree);
     app.clear().unwrap();
     assert!(context.width().is_err());
@@ -157,7 +160,7 @@ fn initial_measurement_is_one_queued_task_and_query_and_cannot_overwrite_a_new_r
                 ..Default::default()
             }
         }
-        fn apply(&mut self, mutations: &[Mutation]) -> Result<Receipt, glory::render::Error> {
+        fn apply(&mut self, mutations: &[Mutation]) -> Result<Receipt, glory::render::ApplyError> {
             let receipt = self.memory.apply(mutations)?;
             self.wire.borrow_mut().applied = receipt.applied;
             Ok(receipt)

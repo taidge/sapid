@@ -8,6 +8,7 @@ use crate::{
     state::{Control, Dirty, Value},
 };
 use glory::render::{NodeId, Role, Semantics, SortDirection, TableMetadata};
+use glory::style::StylePatch;
 use glory::style::{Display, Edges, FlexDirection, Length, Overflow, Style};
 use glory::ui::{Result, Widget, list::ListStats};
 use glory::{Cage, Scope, Vary};
@@ -394,7 +395,7 @@ impl DataTable {
 }
 fn fixed_width(width: f64) -> Style {
     let mut style = Style::new().width(Length::Px(width));
-    style.shrink = Some(0.);
+    style.apply_patch(StylePatch::Shrink(Some(0.)));
     style
 }
 fn row_style() -> Style {
@@ -850,10 +851,12 @@ impl Widget for DataTable {
                             .overflow_x(Overflow::Clip)
                             .overflow_y(Overflow::Clip);
                         if !unstyled {
-                            style.padding = Some(Edges::all(8.));
-                            style.color = Some(theme.foreground);
-                            style.font_size = theme.label(size).font_size;
-                            style.background = Some(theme.surface);
+                            style.apply_patch(StylePatch::Padding(Some(Edges::all(8.))));
+                            style.apply_patch(StylePatch::Color(Some(theme.foreground)));
+                            style.apply_patch(StylePatch::FontSize(
+                                theme.label(size).get_font_size(),
+                            ));
+                            style.apply_patch(StylePatch::Background(Some(theme.surface)));
                         }
                         let mut cell = glory::ui::view()
                             .class("sapid-data-table-cell")

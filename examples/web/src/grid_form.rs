@@ -4,9 +4,10 @@ use sapid::{Theme, aspect_ratio, button, grid, grid_item, simple_grid, text_fiel
 pub fn grid_form(theme: Theme) -> impl Widget {
     widget(move |scope| {
         let ratio = scope.cage(2.0);
-        let cell = || Style {
-            background: Some(theme.accent_soft),
-            ..Style::new().min_height(Length::Px(40.0))
+        let cell = || {
+            Style::new()
+                .min_height(Length::Px(40.0))
+                .background(theme.accent_soft)
         };
         sapid::stack()
             .theme(theme.clone())
@@ -71,20 +72,14 @@ pub fn grid_form(theme: Theme) -> impl Widget {
                     .theme(theme.clone())
                     .class("grid-ratio")
                     .width(Length::Px(200.0))
-                    .style(Style {
-                        background: Some(theme.accent_soft),
-                        ..Style::new()
-                    })
+                    .style(Style::new().background(theme.accent_soft))
                     .fill(text().content("Ratio panel")),
                 aspect_ratio(2.0)
                     .theme(theme.clone())
                     .class("grid-fixed-ratio")
                     .width(Length::Px(120.0))
                     .height(Length::Px(40.0))
-                    .style(Style {
-                        background: Some(theme.accent_soft),
-                        ..Style::new()
-                    })
+                    .style(Style::new().background(theme.accent_soft))
                     .fill(text().content("Fixed axes")),
                 button()
                     .theme(theme.clone())

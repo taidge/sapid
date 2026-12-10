@@ -1,5 +1,6 @@
 //! One finite numeric range, with application-owned controlled values.
 use crate::appearance::Common;
+use glory::style::StylePatch;
 mod mapping;
 use crate::composite::{self, Callback, Observers};
 use crate::field::{FieldControl, control_metadata};
@@ -888,8 +889,8 @@ impl Widget for Slider {
             } else {
                 240.0
             }));
-        let default_width = base.width;
-        let default_height = base.height;
+        let default_width = base.get_width();
+        let default_height = base.get_height();
         let (classes, styles) = self.common.appearance(
             scope,
             if mapping == Mapping::Angle {
@@ -901,11 +902,11 @@ impl Widget for Slider {
         );
         let geometry = scope.bond(move || {
             let mut style = styles.get();
-            style.width = style.width.or(default_width);
-            style.height = style.height.or(default_height);
-            style.position = Some(Position::Relative);
-            style.padding = Some(Edges::all(0.0));
-            style.border_width = Some(Edges::all(0.0));
+            style.apply_patch(StylePatch::Width(style.get_width().or(default_width)));
+            style.apply_patch(StylePatch::Height(style.get_height().or(default_height)));
+            style.apply_patch(StylePatch::Position(Some(Position::Relative)));
+            style.apply_patch(StylePatch::Padding(Some(Edges::all(0.0))));
+            style.apply_patch(StylePatch::BorderWidth(Some(Edges::all(0.0))));
             style
         });
         let mut root = glory::ui::view()
@@ -985,7 +986,7 @@ impl Widget for Slider {
                 accepted,
                 self.common.theme.clone(),
                 scope.bond(move || {
-                    let width = match geometry.get().width {
+                    let width = match geometry.get().get_width() {
                         Some(Length::Px(px)) if px > 0. => px,
                         _ => size * 3. + 12.,
                     };
@@ -1012,25 +1013,29 @@ impl Widget for Slider {
             }
             let mut style = Style::new().position(Position::Absolute);
             if horizontal {
-                style.left = Some(Length::Px(0.0));
-                style.top = Some(Length::Px(size / 2.0 - 2.0));
-                style.width = Some(Length::Percent(fraction));
-                style.height = Some(Length::Px(4.0));
+                style.apply_patch(StylePatch::Left(Some(Length::Px(0.0))));
+                style.apply_patch(StylePatch::Top(Some(Length::Px(size / 2.0 - 2.0))));
+                style.apply_patch(StylePatch::Width(Some(Length::Percent(fraction))));
+                style.apply_patch(StylePatch::Height(Some(Length::Px(4.0))));
                 if direction == Direction::Rtl {
-                    style.left = None;
-                    style.right = Some(Length::Px(0.0));
+                    style.apply_patch(StylePatch::Left(None));
+                    style.apply_patch(StylePatch::Right(Some(Length::Px(0.0))));
                 }
             } else {
-                style.bottom = Some(Length::Px(0.0));
-                style.left = Some(Length::Px(size / 2.0 - 2.0));
-                style.height = Some(Length::Percent(fraction));
-                style.width = Some(Length::Px(4.0));
+                style.apply_patch(StylePatch::Bottom(Some(Length::Px(0.0))));
+                style.apply_patch(StylePatch::Left(Some(Length::Px(size / 2.0 - 2.0))));
+                style.apply_patch(StylePatch::Height(Some(Length::Percent(fraction))));
+                style.apply_patch(StylePatch::Width(Some(Length::Px(4.0))));
             }
             if !unstyled {
                 if filled || !custom_track {
-                    style.background = Some(if filled { fill_color } else { track_color });
+                    style.apply_patch(StylePatch::Background(Some(if filled {
+                        fill_color
+                    } else {
+                        track_color
+                    })));
                 }
-                style.radius = Some(2.0);
+                style.apply_patch(StylePatch::Radius(Some(2.0)));
             }
             style
         };
@@ -1060,36 +1065,40 @@ impl Widget for Slider {
                     .width(Length::Px(thumb))
                     .height(Length::Px(thumb));
                 if horizontal {
-                    style.left = Some(Length::Percent(fraction));
-                    style.top = Some(Length::Px((size - thumb) / 2.0));
-                    style.margin = Some(Edges {
+                    style.apply_patch(StylePatch::Left(Some(Length::Percent(fraction))));
+                    style.apply_patch(StylePatch::Top(Some(Length::Px((size - thumb) / 2.0))));
+                    style.apply_patch(StylePatch::Margin(Some(Edges {
                         top: 0.0,
                         right: 0.0,
                         bottom: 0.0,
                         left: -thumb / 2.0,
-                    });
+                    })));
                 } else {
-                    style.bottom = Some(Length::Percent(fraction));
-                    style.left = Some(Length::Px((size - thumb) / 2.0));
-                    style.margin = Some(Edges {
+                    style.apply_patch(StylePatch::Bottom(Some(Length::Percent(fraction))));
+                    style.apply_patch(StylePatch::Left(Some(Length::Px((size - thumb) / 2.0))));
+                    style.apply_patch(StylePatch::Margin(Some(Edges {
                         top: 0.0,
                         right: 0.0,
                         bottom: -thumb / 2.0,
                         left: 0.0,
-                    });
+                    })));
                 }
                 if !unstyled || preview.is_some() {
-                    style.background = Some(preview.as_ref().map_or(thumb_color, Vary::get));
+                    style.apply_patch(StylePatch::Background(Some(
+                        preview.as_ref().map_or(thumb_color, Vary::get),
+                    )));
                 }
                 if !unstyled {
-                    style.border_color = Some(if focused.get() {
+                    style.apply_patch(StylePatch::BorderColor(Some(if focused.get() {
                         focus_ring
                     } else {
                         fill_color
-                    });
-                    style.border_style = Some(glory::style::BorderStyle::Solid);
-                    style.border_width = Some(Edges::all(2.0));
-                    style.radius = Some(thumb);
+                    })));
+                    style.apply_patch(StylePatch::BorderStyle(Some(
+                        glory::style::BorderStyle::Solid,
+                    )));
+                    style.apply_patch(StylePatch::BorderWidth(Some(Edges::all(2.0))));
+                    style.apply_patch(StylePatch::Radius(Some(thumb)));
                 }
                 style
             }))
@@ -1113,25 +1122,27 @@ impl Widget for Slider {
                         .width(Length::Px(8.0))
                         .height(Length::Px(8.0));
                     if horizontal {
-                        style.left = Some(Length::Percent(if direction == Direction::Rtl {
-                            100.0 - fraction
-                        } else {
-                            fraction
-                        }));
-                        style.top = Some(Length::Px(size / 2.0 - 4.0));
-                        style.margin = Some(Edges {
+                        style.apply_patch(StylePatch::Left(Some(Length::Percent(
+                            if direction == Direction::Rtl {
+                                100.0 - fraction
+                            } else {
+                                fraction
+                            },
+                        ))));
+                        style.apply_patch(StylePatch::Top(Some(Length::Px(size / 2.0 - 4.0))));
+                        style.apply_patch(StylePatch::Margin(Some(Edges {
                             top: 0.0,
                             right: 0.0,
                             bottom: 0.0,
                             left: -4.0,
-                        });
+                        })));
                     } else {
-                        style.bottom = Some(Length::Percent(fraction));
-                        style.left = Some(Length::Px(size / 2.0 - 4.0));
+                        style.apply_patch(StylePatch::Bottom(Some(Length::Percent(fraction))));
+                        style.apply_patch(StylePatch::Left(Some(Length::Px(size / 2.0 - 4.0))));
                     }
                     if !unstyled {
-                        style.background = Some(track_color);
-                        style.radius = Some(4.0);
+                        style.apply_patch(StylePatch::Background(Some(track_color)));
+                        style.apply_patch(StylePatch::Radius(Some(4.0)));
                     }
                     style
                 }));
@@ -1149,18 +1160,20 @@ impl Widget for Slider {
                             .clamp(0.0, 100.0);
                         let mut style = Style::new().position(Position::Absolute);
                         if horizontal {
-                            style.left = Some(Length::Percent(if direction == Direction::Rtl {
-                                100.0 - fraction
-                            } else {
-                                fraction
-                            }));
-                            style.top = Some(Length::Px(size));
+                            style.apply_patch(StylePatch::Left(Some(Length::Percent(
+                                if direction == Direction::Rtl {
+                                    100.0 - fraction
+                                } else {
+                                    fraction
+                                },
+                            ))));
+                            style.apply_patch(StylePatch::Top(Some(Length::Px(size))));
                         } else {
-                            style.bottom = Some(Length::Percent(fraction));
-                            style.left = Some(Length::Px(size));
+                            style.apply_patch(StylePatch::Bottom(Some(Length::Percent(fraction))));
+                            style.apply_patch(StylePatch::Left(Some(Length::Px(size))));
                         }
-                        style.font_size = Some(11.0);
-                        style.color = Some(mark_label_color);
+                        style.apply_patch(StylePatch::FontSize(Some(11.0)));
+                        style.apply_patch(StylePatch::Color(Some(mark_label_color)));
                         style
                     }))
                     .show_in(&parent)?;

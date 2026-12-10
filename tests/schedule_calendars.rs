@@ -92,7 +92,7 @@ fn calendar_presentation_options_hide_headings_bound_previews_and_mark_explicit_
             .descriptor
             .view()
             .style
-            .border_width,
+            .get_border_width(),
         Some(glory::style::Edges::all(2.))
     );
 

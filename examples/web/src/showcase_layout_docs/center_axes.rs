@@ -5,10 +5,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
             .theme(theme.clone())
             .class("docs-center-both")
             .height(Length::Px(140.))
-            .style(Style {
-                background: Some(theme.accent_soft),
-                ..Style::new()
-            })
+            .style(Style::new().background(theme.accent_soft))
             .fill(
                 sapid::text()
                     .theme(theme.clone())
@@ -18,11 +15,11 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
             .theme(theme.clone())
             .class("docs-center-horizontal")
             .height(Length::Px(100.))
-            .style(Style {
-                align: Some(Align::Start),
-                background: Some(theme.accent_soft),
-                ..Style::new()
-            })
+            .style(
+                Style::new()
+                    .align(Align::Start)
+                    .background(theme.accent_soft),
+            )
             .fill(
                 sapid::text()
                     .theme(theme.clone())
@@ -36,10 +33,11 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                 .theme(theme.clone())
                 .inline(true)
                 .height(Length::Px(40.))
-                .style(Style {
-                    background: Some(theme.accent_soft),
-                    ..Style::new().padding(Edges::all(8.))
-                })
+                .style(
+                    Style::new()
+                        .padding(Edges::all(8.))
+                        .background(theme.accent_soft),
+                )
                 .fill(sapid::text().theme(theme).content("A compact inline frame")),
         )),
     ))
