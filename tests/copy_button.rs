@@ -23,7 +23,7 @@ impl Render for Driver {
             ..Default::default()
         }
     }
-    fn apply(&mut self, m: &[Mutation]) -> Result<Receipt, Error> {
+    fn apply(&mut self, m: &[Mutation]) -> Result<Receipt, glory::render::ApplyError> {
         self.tree.apply(m)
     }
     fn request(&mut self, q: Query, t: QueryToken) -> Result<(), Error> {
@@ -291,8 +291,8 @@ fn four_themes_unstyled_explicit_overrides_and_ssr_no_clipboard_leak() {
         let d = tree.node(node.get().unwrap()).unwrap().descriptor.view();
         assert!(d.classes.iter().any(|v| v == "sapid-copy-button"));
         assert!(d.classes.iter().any(|v| v == "custom"));
-        assert_eq!(d.style.width, Some(glory::style::Length::Px(111.)));
-        assert!(d.style.background.is_some());
+        assert_eq!(d.style.get_width(), Some(glory::style::Length::Px(111.)));
+        assert!(d.style.get_background().is_some());
     }
     let html = glory::ssr::render(copy_button().source("private-secret").unstyled()).unwrap();
     assert!(!html.contains("private-secret"));

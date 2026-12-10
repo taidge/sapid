@@ -8,6 +8,7 @@ use glory::render::{
     Action, AnchorPlacement, DismissReason, Event, EventKind, FocusMode, Layer, LayerPlacement,
     NodeId, Query, QueryToken, QueryValue, Role, SemanticId, Semantics, TextKind,
 };
+use glory::style::StylePatch;
 use glory::style::{Edges, Length, Style};
 use glory::ui::{Result, WeakScope, Widget};
 use glory::{Cage, Scope, Vary};
@@ -816,9 +817,9 @@ impl Widget for Tour {
                     .font_weight(400.),
                 style,
             );
-            style.radius = Some(self.common.theme.radius);
-            style.background = Some(self.common.theme.surface);
-            style.color = Some(self.common.theme.foreground);
+            style.apply_patch(StylePatch::Radius(Some(self.common.theme.radius)));
+            style.apply_patch(StylePatch::Background(Some(self.common.theme.surface)));
+            style.apply_patch(StylePatch::Color(Some(self.common.theme.foreground)));
         }
         panel = panel.style(style);
         let s = state.clone();
@@ -952,15 +953,15 @@ impl Widget for Tour {
                     .style(progress_style),
                 glory::ui::view()
                     .class("sapid-tour-navigation")
-                    .style(Style {
-                        justify: Some(glory::style::Justify::End),
-                        align: Some(glory::style::Align::Center),
-                        ..Style::new()
+                    .style(
+                        Style::new()
                             .display(glory::style::Display::Flex)
                             .flex_wrap(glory::style::FlexWrap::Wrap)
                             .gap(8.)
                             .min_width(Length::Px(0.))
-                    })
+                            .justify(glory::style::Justify::End)
+                            .align(glory::style::Align::Center),
+                    )
                     .fill((previous_button, next_button, cancel_button)),
             ))
             .show_in(scope)?;

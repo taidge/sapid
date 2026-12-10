@@ -1,6 +1,7 @@
 //! Portable layout boxes. Sapid Group owns a box; Glory Group stays boxless.
 use crate::appearance::{Common, merge};
 use glory::render::NodeId;
+use glory::style::StylePatch;
 use glory::style::{Align, Display, Edges, FlexDirection, FlexWrap, Justify, Length, Limit, Style};
 use glory::ui::{Children, IntoChildren, Result, Widget};
 use glory::{Cage, Scope, Vary};
@@ -41,15 +42,19 @@ macro_rules! methods {
             self
         }
         pub fn width(mut self, width: Length) -> Self {
-            self.layout.base.width = Some(width);
+            self.layout.base.apply_patch(StylePatch::Width(Some(width)));
             self
         }
         pub fn height(mut self, height: Length) -> Self {
-            self.layout.base.height = Some(height);
+            self.layout
+                .base
+                .apply_patch(StylePatch::Height(Some(height)));
             self
         }
         pub fn padding(mut self, padding: Edges) -> Self {
-            self.layout.base.padding = Some(padding);
+            self.layout
+                .base
+                .apply_patch(StylePatch::Padding(Some(padding)));
             self
         }
     };
@@ -75,13 +80,13 @@ impl Layout {
     }
     fn build(&mut self, scope: &Scope) -> Result {
         let mut base = self.base.clone();
-        if self.default_padding && !self.common.unstyled && base.padding.is_none() {
-            base.padding = Some(Edges {
+        if self.default_padding && !self.common.unstyled && base.get_padding().is_none() {
+            base.apply_patch(StylePatch::Padding(Some(Edges {
                 top: 0.0,
                 bottom: 0.0,
                 left: 16.0,
                 right: 16.0,
-            });
+            })));
         }
         base.validate()
             .map_err(glory::render::Error::InvalidProps)?;
@@ -174,20 +179,18 @@ widget!(
     Group,
     group,
     "sapid-group",
-    Style {
-        align: Some(Align::Center),
-        ..flex_style(FlexDirection::Row).flex_wrap(FlexWrap::Wrap)
-    }
+    flex_style(FlexDirection::Row)
+        .flex_wrap(FlexWrap::Wrap)
+        .align(Align::Center)
 );
 widget!(
     Center,
     center,
     "sapid-center",
-    Style {
-        align: Some(Align::Center),
-        justify: Some(Justify::Center),
-        ..flex_style(FlexDirection::Row).gap(0.0)
-    }
+    flex_style(FlexDirection::Row)
+        .gap(0.0)
+        .align(Align::Center)
+        .justify(Justify::Center)
 );
 pub struct Container {
     layout: Layout,
@@ -195,12 +198,10 @@ pub struct Container {
 pub fn container() -> Container {
     let mut layout = Layout::new(
         "sapid-container",
-        Style {
-            justify: Some(Justify::Center),
-            ..flex_style(FlexDirection::Row)
-                .gap(0.0)
-                .width(Length::Percent(100.0))
-        },
+        flex_style(FlexDirection::Row)
+            .gap(0.0)
+            .width(Length::Percent(100.0))
+            .justify(Justify::Center),
     );
     layout.cap = Some(Limit::Px(960.0));
     layout.default_padding = true;
@@ -221,25 +222,29 @@ widget!(
     Style::new().width(Length::Px(0.0)).height(Length::Px(0.0))
 );
 macro_rules! flex_methods {($($name:ident),+)=>{$(impl $name {
-    pub fn gap(mut self,gap:f64)->Self {self.layout.base.gap=Some(gap);self}
-    pub fn align(mut self,align:Align)->Self {self.layout.base.align=Some(align);self}
-    pub fn justify(mut self,justify:Justify)->Self {self.layout.base.justify=Some(justify);self}
-    pub fn wrap(mut self,wrap:FlexWrap)->Self {self.layout.base.flex_wrap=Some(wrap);self}
+    pub fn gap(mut self,gap:f64)->Self {self.layout.base.apply_patch(StylePatch::Gap(Some(gap)));self}
+    pub fn align(mut self,align:Align)->Self {self.layout.base.apply_patch(StylePatch::Align(Some(align)));self}
+    pub fn justify(mut self,justify:Justify)->Self {self.layout.base.apply_patch(StylePatch::Justify(Some(justify)));self}
+    pub fn wrap(mut self,wrap:FlexWrap)->Self {self.layout.base.apply_patch(StylePatch::FlexWrap(Some(wrap)));self}
 })+}}
 flex_methods!(Flex, Stack, Group);
 impl Center {
     pub fn inline(mut self, inline: bool) -> Self {
-        self.layout.base.display = Some(if inline {
-            Display::InlineFlex
-        } else {
-            Display::Flex
-        });
+        self.layout
+            .base
+            .apply_patch(StylePatch::Display(Some(if inline {
+                Display::InlineFlex
+            } else {
+                Display::Flex
+            })));
         self
     }
 }
 impl Flex {
     pub fn direction(mut self, direction: FlexDirection) -> Self {
-        self.layout.base.flex_direction = Some(direction);
+        self.layout
+            .base
+            .apply_patch(StylePatch::FlexDirection(Some(direction)));
         self
     }
 }

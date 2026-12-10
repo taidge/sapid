@@ -15,11 +15,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
         .render_slide(move |i| {
             view()
                 .class("site-carousel-number")
-                .style(Style {
-                    background: Some(blue),
-                    color: Some(glory::style::Color(255, 255, 255, 255)),
-                    ..Style::new().height(Length::Px(200.))
-                })
+                .style(Style::new().height(Length::Px(200.)).background(blue).color(glory::style::Color(255, 255, 255, 255)))
                 .fill(text().content((i + 1).to_string()))
         });
     crate::showcase_style_explorer::explorer(

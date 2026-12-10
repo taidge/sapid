@@ -2,7 +2,7 @@
 name = "sapid-web-example"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.95"
+rust-version = "1.99"
 publish = false
 
 license = "Apache-2.0"
@@ -25,8 +25,8 @@ miniz_oxide = "=0.8.9"
 [dependencies]
 miniz_oxide = "=0.8.9"
 roxmltree = "=0.21.2"
-serde = { version = "=1.0.229", features = ["derive"] }
-serde_json = "=1.0.154"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
 sapid = { path = "../..", features = ["accent-matching", "json", "code", "dates", "files", "editor", "phone"] }
 glory = { path = "../../../glory/crates/glory", default-features = false, features = ["web", "ssr", "hydrate", "dsl", "routing"] }
 

@@ -61,7 +61,10 @@ impl Render for Host {
             ..Default::default()
         }
     }
-    fn apply(&mut self, mutations: &[Mutation]) -> std::result::Result<Receipt, Error> {
+    fn apply(
+        &mut self,
+        mutations: &[Mutation],
+    ) -> std::result::Result<Receipt, glory::render::ApplyError> {
         let receipt = self.memory.apply(mutations)?;
         self.applied = receipt.applied;
         Ok(receipt)
@@ -123,12 +126,18 @@ fn default_grip_has_three_dots_on_a_full_width_divider() {
             .descriptor
             .view()
             .style
-            .width,
+            .get_width(),
         Some(Length::Px(6.0))
     );
     let grip = tree.node(class(&app, "sapid-splitter-grip")).unwrap();
-    assert_eq!(grip.descriptor.view().style.width, Some(Length::Px(2.0)));
-    assert_eq!(grip.descriptor.view().style.height, Some(Length::Px(12.0)));
+    assert_eq!(
+        grip.descriptor.view().style.get_width(),
+        Some(Length::Px(2.0))
+    );
+    assert_eq!(
+        grip.descriptor.view().style.get_height(),
+        Some(Length::Px(12.0))
+    );
     assert_eq!(grip.children.len(), 3);
     assert!(
         grip.children
@@ -184,7 +193,7 @@ fn live_orientation_keeps_panes_and_cancels_the_previous_axis_geometry() {
             .descriptor
             .view()
             .style
-            .flex_direction,
+            .get_flex_direction(),
         Some(FlexDirection::Column)
     );
     assert_eq!(
@@ -193,7 +202,7 @@ fn live_orientation_keeps_panes_and_cancels_the_previous_axis_geometry() {
             .descriptor
             .view()
             .style
-            .width,
+            .get_width(),
         Some(Length::Percent(100.0))
     );
     assert_eq!(
@@ -250,7 +259,13 @@ fn local_same_tick_keys_accumulate_and_typed_callbacks_precede_generic_observers
     let first = class(&app, "sapid-splitter-first");
     let second = class(&app, "sapid-splitter-second");
     assert_eq!(
-        app.tree().node(first).unwrap().descriptor.view().style.grow,
+        app.tree()
+            .node(first)
+            .unwrap()
+            .descriptor
+            .view()
+            .style
+            .get_grow(),
         Some(52.0)
     );
     assert_eq!(
@@ -260,7 +275,7 @@ fn local_same_tick_keys_accumulate_and_typed_callbacks_precede_generic_observers
             .descriptor
             .view()
             .style
-            .grow,
+            .get_grow(),
         Some(48.0)
     );
 }

@@ -53,7 +53,7 @@ fn themed_icons_use_real_finite_paths_and_optional_image_alternatives() {
                 let root = tree.node(tree.roots()[0]).unwrap().descriptor.view();
                 assert!(root.name.is_none());
                 assert!(root.effective_role().is_none());
-                assert_eq!(root.style.width, Some(Length::Px(36.0)));
+                assert_eq!(root.style.get_width(), Some(Length::Px(36.0)));
                 assert_eq!(
                     value.stroke.unwrap().color,
                     if variant == ThemeIconVariant::Solid {
@@ -111,7 +111,7 @@ fn invalid_names_reject_before_creation_and_unstyled_keeps_content_paths() {
     assert!(!drawing(&app).commands.is_empty());
     let tree = app.tree();
     let style = tree.node(tree.roots()[0]).unwrap().descriptor.view().style;
-    assert!(style.background.is_none());
-    assert!(style.border_width.is_none());
-    assert_eq!(style.width, Some(Length::Px(64.0)));
+    assert!(style.get_background().is_none());
+    assert!(style.get_border_width().is_none());
+    assert_eq!(style.get_width(), Some(Length::Px(64.0)));
 }

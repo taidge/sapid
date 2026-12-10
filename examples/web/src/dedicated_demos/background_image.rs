@@ -17,27 +17,18 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
         .style(radius.map(|r|Style::new().radius(*r)))
         .fill(
             glory::ui::view()
-                .style(Style {
-                    background: Some(Color(0, 12, 24, 130)),
-                    ..Style::new()
+                .style(Style::new()
                         .height(Length::Px(220.))
-                        .padding(Edges::all(24.))
-                })
+                        .padding(Edges::all(24.)).background(Color(0, 12, 24, 130)))
                 .fill(
                     sapid::stack().theme(theme.clone()).gap(12.).fill((
                         sapid::title(3)
                             .theme(theme.clone())
-                            .style(Style {
-                                color: Some(Color(255, 255, 255, 255)),
-                                ..Style::new()
-                            })
+                            .style(Style::new().color(Color(255, 255, 255, 255)))
                             .content("Make room for a new view"),
                         sapid::text()
                             .theme(theme)
-                            .style(Style {
-                                color: Some(Color(255, 255, 255, 255)),
-                                ..Style::new()
-                            })
+                            .style(Style::new().color(Color(255, 255, 255, 255)))
                             .content("A responsive cover image with readable foreground content."),
                     )),
                 ),

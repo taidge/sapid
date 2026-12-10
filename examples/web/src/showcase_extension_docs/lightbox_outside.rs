@@ -15,7 +15,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .close_on_click_outside(close)
                     .images(vec![sapid::lightbox_image(
                         "lake",
-                        format!("{media}/alpine-lake-photo.png"),
+                        format!("{media}/alpine-lake-photo.webp"),
                         "Alpine lake",
                     )])
             });

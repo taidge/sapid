@@ -10,6 +10,7 @@ use glory::render::{
     Current, Direction, Event, EventKind, FocusMode, GridCommand, NodeId, Role, SemanticId,
     Semantics, TableMetadata,
 };
+use glory::style::StylePatch;
 use glory::style::{
     Align, BorderStyle, Display, Edges, FlexDirection, Justify, Length, Position, Style,
 };
@@ -604,7 +605,7 @@ impl<T: DatePeriod> Widget for PeriodPicker<T> {
         })?;
         let theme = self.common.theme.clone();
         let themed = !self.common.unstyled;
-        let height = match theme.control(self.common.size).min_height {
+        let height = match theme.control(self.common.size).get_min_height() {
             Some(Length::Px(v)) => v,
             _ => 36.,
         };
@@ -620,24 +621,28 @@ impl<T: DatePeriod> Widget for PeriodPicker<T> {
             } else {
                 "sapid-year-picker"
             },
-            Style {
-                background: Some(theme.surface),
-                color: Some(theme.foreground),
-                ..Style::new()
-            }
-            .display(Display::Flex)
-            .flex_direction(FlexDirection::Column)
-            .gap(8.),
+            Style::new()
+                .background(theme.surface)
+                .color(theme.foreground)
+                .display(Display::Flex)
+                .flex_direction(FlexDirection::Column)
+                .gap(8.),
         );
         let outer = scope.cage(None);
         glory::ui::view()
             .class(class)
             .style(scope.bond(move || {
                 let mut style = appearance.get();
-                style.width.get_or_insert(Length::Px(total));
-                style.display.get_or_insert(Display::Flex);
-                style.flex_direction.get_or_insert(FlexDirection::Column);
-                style.gap.get_or_insert(8.);
+                style.apply_patch(StylePatch::Width(
+                    style.get_width().or(Some(Length::Px(total))),
+                ));
+                style.apply_patch(StylePatch::Display(
+                    style.get_display().or(Some(Display::Flex)),
+                ));
+                style.apply_patch(StylePatch::FlexDirection(
+                    style.get_flex_direction().or(Some(FlexDirection::Column)),
+                ));
+                style.apply_patch(StylePatch::Gap(style.get_gap().or(Some(8.))));
                 style
             }))
             .node_ref(outer)
@@ -647,14 +652,12 @@ impl<T: DatePeriod> Widget for PeriodPicker<T> {
         glory::ui::view()
             .class("sapid-period-header")
             .style(
-                Style {
-                    align: Some(Align::Center),
-                    justify: Some(Justify::Between),
-                    ..Style::new()
-                }
-                .display(Display::Flex)
-                .width(Length::Px(total))
-                .height(Length::Px(height)),
+                Style::new()
+                    .align(Align::Center)
+                    .justify(Justify::Between)
+                    .display(Display::Flex)
+                    .width(Length::Px(total))
+                    .height(Length::Px(height)),
             )
             .node_ref(header)
             .show_in(&content)?;
@@ -677,8 +680,8 @@ impl<T: DatePeriod> Widget for PeriodPicker<T> {
                 .height(Length::Px(height))
                 .padding(Edges::all(0.));
             if themed {
-                style.background = Some(theme.surface);
-                style.color = Some(theme.foreground);
+                style.apply_patch(StylePatch::Background(Some(theme.surface)));
+                style.apply_patch(StylePatch::Color(Some(theme.foreground)));
                 style = style
                     .border_width(Edges::all(1.))
                     .border_style(BorderStyle::Solid)
@@ -727,16 +730,16 @@ impl<T: DatePeriod> Widget for PeriodPicker<T> {
                         .class("sapid-period-level-control")
                         .label(label)
                         .name("Choose year")
-                        .style(Style {
-                            background: Some(theme.surface),
-                            color: Some(theme.foreground),
-                            ..Style::new()
+                        .style(
+                            Style::new()
                                 .min_height(Length::Px(height))
                                 .min_width(Length::Px(0.))
                                 .padding(Edges::all(4.))
                                 .border_width(Edges::all(0.))
                                 .radius(theme.radius)
-                        })
+                                .background(theme.surface)
+                                .color(theme.foreground),
+                        )
                         .on(EventKind::Activate, move |_| {
                             level.level_control.emit(level.owner, ())
                         })
@@ -993,15 +996,19 @@ impl<T: DatePeriod> Widget for PeriodButton<T> {
                     .padding(Edges::all(0.))
                     .min_width(Length::Px(0.));
                 if themed {
-                    style.font_size = Some(if height < 30. { 11. } else { 14. });
-                    style.background = Some(if interior {
+                    style.apply_patch(StylePatch::FontSize(Some(if height < 30. {
+                        11.
+                    } else {
+                        14.
+                    })));
+                    style.apply_patch(StylePatch::Background(Some(if interior {
                         theme.accent_soft
                     } else if chosen {
                         theme.accent
                     } else {
                         theme.surface
-                    });
-                    style.color = Some(if !enabled {
+                    })));
+                    style.apply_patch(StylePatch::Color(Some(if !enabled {
                         theme.disabled_text
                     } else if interior {
                         theme.accent
@@ -1009,7 +1016,7 @@ impl<T: DatePeriod> Widget for PeriodButton<T> {
                         theme.on_accent
                     } else {
                         theme.foreground
-                    });
+                    })));
                     style = style
                         .radius(theme.radius)
                         .border_width(Edges::all(1.))

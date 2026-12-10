@@ -1,4 +1,5 @@
 use glory::render::{FieldPart, FormControl, SemanticId, Semantics};
+use glory::style::StylePatch;
 use glory::style::{BorderStyle, Edges};
 use glory::ui::{IntoChildren, Result, Widget};
 use glory::{Cage, Scope, Vary};
@@ -477,7 +478,7 @@ impl Widget for Description {
         let id = self.id.clone();
         let mut base = self.common.theme.description(self.common.size);
         if self.error {
-            base.color = Some(self.common.theme.danger);
+            base.apply_patch(StylePatch::Color(Some(self.common.theme.danger)));
         }
         let root = configure!(
             self.common,
@@ -545,7 +546,7 @@ impl Widget for Fieldset {
             .border_style(BorderStyle::Solid)
             .border_color(self.common.theme.border)
             .radius(self.common.theme.radius);
-        base.background = Some(self.common.theme.surface);
+        base.apply_patch(StylePatch::Background(Some(self.common.theme.surface)));
         let legend = glory::ui::view()
             .field_part(FieldPart::Legend)
             .class(if self.common.unstyled {

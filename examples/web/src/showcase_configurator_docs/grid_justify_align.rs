@@ -3,18 +3,18 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
     widget(move |scope| {
         let justify = scope.cage(Some("start".to_owned()));
         let align = scope.cage(Some("start".to_owned()));
-        let layout = scope.bond(move || Style {
-            justify: Some(controls::layout_justify(
-                justify.get().as_deref().unwrap_or("start"),
-            )),
-            align: Some(controls::layout_align(
-                align.get().as_deref().unwrap_or("start"),
-            )),
-            ..Style::new()
+        let layout = scope.bond(move || {
+            Style::new()
                 .width(Length::Percent(100.))
                 .min_height(Length::Px(120.))
                 .grid_columns(glory::style::GridTracks::Tracks(
                     vec![glory::style::GridTrack::Percent(24.); 3],
+                ))
+                .justify(controls::layout_justify(
+                    justify.get().as_deref().unwrap_or("start"),
+                ))
+                .align(controls::layout_align(
+                    align.get().as_deref().unwrap_or("start"),
                 ))
         });
         let preview = sapid::grid("aligned-grid")
@@ -82,16 +82,16 @@ mod controls {
                 .fill((
                     col()
                         .class("site-playground-preview")
-                        .style(Style {
-                            grow: Some(1.0),
-                            align: Some(Align::Center),
-                            justify: Some(Justify::Center),
-                            ..Style::new()
+                        .style(
+                            Style::new()
                                 .display(Display::Flex)
                                 .flex_direction(FlexDirection::Column)
                                 .gap(16.0)
                                 .min_width(Length::Px(180.0))
-                        })
+                                .grow(1.0)
+                                .align(Align::Center)
+                                .justify(Justify::Center),
+                        )
                         .fill(preview),
                     col()
                         .class("site-playground-controls")
@@ -156,22 +156,18 @@ mod controls {
             )
         };
         view()
-            .style(Style {
-                justify: Some(Justify::Center),
-                align: Some(Align::Center),
-                background: Some(background),
-                ..Style::new()
+            .style(
+                Style::new()
                     .display(Display::Flex)
                     .padding(glory::style::Edges::all(16.))
                     .height(Length::Percent(100.))
-            })
+                    .justify(Justify::Center)
+                    .align(Align::Center)
+                    .background(background),
+            )
             .fill(
                 text()
-                    .style(Style {
-                        font_size: Some(20.),
-                        color: Some(color),
-                        ..Style::new().font_weight(700.)
-                    })
+                    .style(Style::new().font_weight(700.).font_size(20.).color(color))
                     .content(label),
             )
     }

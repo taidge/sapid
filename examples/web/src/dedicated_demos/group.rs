@@ -6,20 +6,14 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
         let gap = scope.cage(Some("md".to_owned()));
         let grow = scope.cage(false);
         let palette = theme.clone();
-        let layout = scope.bond(move || Style {
-            justify: Some(controls::layout_justify(
-                justify.get().as_deref().unwrap_or("start"),
-            )),
-            ..Style::new()
+        let layout = scope.bond(move || Style::new()
                 .width(Length::Percent(100.))
-                .gap(palette.spacing(controls::size_value(gap.get().as_deref().unwrap_or("md"))))
-        });
+                .gap(palette.spacing(controls::size_value(gap.get().as_deref().unwrap_or("md")))).justify(controls::layout_justify(
+                justify.get().as_deref().unwrap_or("start"),
+            )));
         let child = grow.map(|grow| {
             if *grow {
-                Style {
-                    grow: Some(1.),
-                    ..Style::new().width(Length::Px(0.)).min_width(Length::Px(0.))
-                }
+                Style::new().width(Length::Px(0.)).min_width(Length::Px(0.)).grow(1.)
             } else {
                 Style::new()
             }

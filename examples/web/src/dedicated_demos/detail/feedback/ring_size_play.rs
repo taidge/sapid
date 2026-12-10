@@ -24,10 +24,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .label(value.map(|v| format!("{v:.0}%")))
                     .value_text(value.map(|v| format!("{v:.0} percent of storage used")))
                     .style(
-                        Style {
-                            font_size: Some(22.),
-                            ..Style::new()
-                        }
+                        Style::new().font_size(22.)
                         .font_weight(500.),
                     )
             });

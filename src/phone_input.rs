@@ -2,6 +2,7 @@
 use crate::composite::{self, Callback};
 use crate::state::Value;
 use glory::render::{FormControl, Purpose, Semantics};
+use glory::style::StylePatch;
 use glory::style::{Align, Display, FlexWrap, Length, PointerEvents, Position, Style};
 use glory::ui::{Result, Widget};
 use glory::{Scope, Vary};
@@ -406,13 +407,12 @@ impl Widget for PhoneInput {
         let appearance = self.editor_style.clone();
         let region_style = scope.bond(move || {
             let field = appearance.get();
-            Style {
-                min_height: field.min_height,
-                radius: field.radius,
-                background: field.background,
-                border_color: field.border_color,
-                ..Style::new().width(Length::Percent(100.))
-            }
+            Style::new()
+                .width(Length::Percent(100.))
+                .with_patch(StylePatch::MinHeight(field.get_min_height()))
+                .with_patch(StylePatch::Radius(field.get_radius()))
+                .with_patch(StylePatch::Background(field.get_background()))
+                .with_patch(StylePatch::BorderColor(field.get_border_color()))
         });
         let country: Box<dyn Widget> = if self.searchable_region {
             let open = scope.cage(self.region_open);
@@ -482,12 +482,12 @@ impl Widget for PhoneInput {
             Box::new(
                 glory::ui::view()
                     .class("sapid-phone-region")
-                    .style(Style {
-                        shrink: Some(0.),
-                        ..Style::new()
+                    .style(
+                        Style::new()
                             .position(Position::Relative)
                             .width(Length::Px(54.))
-                    })
+                            .shrink(0.),
+                    )
                     .fill((
                         select.style(region_style),
                         glory::ui::view()
@@ -496,16 +496,16 @@ impl Widget for PhoneInput {
                                 inert: true,
                                 ..Default::default()
                             })))
-                            .style(Style {
-                                align: Some(Align::Center),
-                                ..Style::new()
+                            .style(
+                                Style::new()
                                     .position(Position::Absolute)
                                     .left(Length::Px(10.))
                                     .top(Length::Px(0.))
                                     .height(Length::Percent(100.))
                                     .display(Display::None)
                                     .pointer_events(PointerEvents::None)
-                            })
+                                    .align(Align::Center),
+                            )
                             .fill(glory::ui::text().content(flag)),
                     )),
             )
@@ -514,21 +514,17 @@ impl Widget for PhoneInput {
             .theme(self.theme.clone())
             .class("sapid-phone-input")
             .gap(0.)
-            .style(Style {
-                align: Some(Align::End),
-                ..Style::new()
+            .style(
+                Style::new()
                     .width(Length::Percent(100.))
                     .flex_wrap(FlexWrap::NoWrap)
-            })
+                    .align(Align::End),
+            )
             .fill((
                 country,
                 glory::ui::view()
                     .class("sapid-phone-editor")
-                    .style(Style {
-                        grow: Some(1.),
-                        shrink: Some(1.),
-                        ..Style::new().min_width(Length::Px(0.))
-                    })
+                    .style(Style::new().min_width(Length::Px(0.)).grow(1.).shrink(1.))
                     .fill(editor),
             ))
             .show_in(scope)?;

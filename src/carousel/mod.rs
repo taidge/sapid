@@ -6,6 +6,7 @@ use glory::render::{
     Direction, DragPhase, Event, EventKind, FocusMode, Navigation, NodeId, Orientation, Query,
     QueryToken, QueryValue, Role, Semantics, SwipeCapture,
 };
+use glory::style::StylePatch;
 use glory::style::{
     Align, BorderStyle, Color, Display, Edges, FlexDirection, FlexWrap, Justify, Length, Limit,
     Overflow, Position, Style,
@@ -196,26 +197,26 @@ fn control_style(
         .padding(Edges::all(0.))
         .radius(size / 2.);
     if axis == Orientation::Horizontal {
-        style.top = Some(Length::Percent(50.));
-        style.margin = Some(Edges {
+        style.apply_patch(StylePatch::Top(Some(Length::Percent(50.))));
+        style.apply_patch(StylePatch::Margin(Some(Edges {
             top: -size / 2.,
             ..Edges::all(0.)
-        });
+        })));
         if previous == (direction == Direction::Ltr) {
-            style.left = Some(Length::Px(offset));
+            style.apply_patch(StylePatch::Left(Some(Length::Px(offset))));
         } else {
-            style.right = Some(Length::Px(offset));
+            style.apply_patch(StylePatch::Right(Some(Length::Px(offset))));
         }
     } else {
-        style.left = Some(Length::Percent(50.));
-        style.margin = Some(Edges {
+        style.apply_patch(StylePatch::Left(Some(Length::Percent(50.))));
+        style.apply_patch(StylePatch::Margin(Some(Edges {
             left: -size / 2.,
             ..Edges::all(0.)
-        });
+        })));
         if previous {
-            style.top = Some(Length::Px(offset));
+            style.apply_patch(StylePatch::Top(Some(Length::Px(offset))));
         } else {
-            style.bottom = Some(Length::Px(offset));
+            style.apply_patch(StylePatch::Bottom(Some(Length::Px(offset))));
         }
     }
     style
@@ -226,22 +227,20 @@ fn indicator_style(unstyled: bool, axis: Orientation) -> Style {
     } else {
         (5., 25.)
     };
-    let mut style = Style {
-        align: Some(Align::Center),
-        justify: Some(Justify::Center),
-        ..Style::new()
-            .display(Display::InlineFlex)
-            .width(Length::Px(width))
-            .height(Length::Px(height))
-            .min_width(Length::Px(0.))
-            .min_height(Length::Px(0.))
-            .padding(Edges::all(0.))
-            .gap(0.)
-    };
+    let mut style = Style::new()
+        .display(Display::InlineFlex)
+        .width(Length::Px(width))
+        .height(Length::Px(height))
+        .min_width(Length::Px(0.))
+        .min_height(Length::Px(0.))
+        .padding(Edges::all(0.))
+        .gap(0.)
+        .align(Align::Center)
+        .justify(Justify::Center);
     if !unstyled {
-        style.background = Some(Color(0, 0, 0, 0));
-        style.border_width = Some(Edges::all(0.));
-        style.radius = Some(12.);
+        style.apply_patch(StylePatch::Background(Some(Color(0, 0, 0, 0))));
+        style.apply_patch(StylePatch::BorderWidth(Some(Edges::all(0.))));
+        style.apply_patch(StylePatch::Radius(Some(12.)));
     }
     style
 }
@@ -489,12 +488,12 @@ impl Widget for Carousel {
             .max_width(Limit::Percent(100.))
             .overflow_x(Overflow::Hidden);
         if !self.common.unstyled {
-            base.background = Some(self.common.theme.surface);
-            base.color = Some(self.common.theme.foreground);
-            base.border_width = Some(Edges::all(1.));
-            base.border_style = Some(BorderStyle::Solid);
-            base.border_color = Some(self.common.theme.border);
-            base.radius = Some(self.common.theme.radius);
+            base.apply_patch(StylePatch::Background(Some(self.common.theme.surface)));
+            base.apply_patch(StylePatch::Color(Some(self.common.theme.foreground)));
+            base.apply_patch(StylePatch::BorderWidth(Some(Edges::all(1.))));
+            base.apply_patch(StylePatch::BorderStyle(Some(BorderStyle::Solid)));
+            base.apply_patch(StylePatch::BorderColor(Some(self.common.theme.border)));
+            base.apply_patch(StylePatch::Radius(Some(self.common.theme.radius)));
         }
         let external = self.common.node_ref;
         self.common.node_ref = Some(root);
@@ -748,13 +747,13 @@ impl Widget for Carousel {
                 .overflow_y(Overflow::Hidden);
         }
         if let Some(height) = self.viewport_height {
-            viewport_style.height = Some(Length::Px(height));
+            viewport_style.apply_patch(StylePatch::Height(Some(Length::Px(height))));
         }
         let mut track_style = Style::new()
             .position(Position::Relative)
             .width(Length::Percent(100.));
         if self.viewport_height.is_some() {
-            track_style.height = Some(Length::Percent(100.));
+            track_style.apply_patch(StylePatch::Height(Some(Length::Percent(100.))));
         }
         glory::ui::view()
             .class("sapid-carousel-viewport")
@@ -800,32 +799,48 @@ impl Widget for Carousel {
                                                     Position::Absolute
                                                 });
                                             if axis == Orientation::Horizontal {
-                                                style.width =
-                                                    Some(Length::Percent(fraction * 100.));
+                                                style.apply_patch(StylePatch::Width(Some(
+                                                    Length::Percent(fraction * 100.),
+                                                )));
                                                 if direction == Direction::Rtl {
-                                                    style.right =
-                                                        Some(Length::Percent(start * 100.));
+                                                    style.apply_patch(StylePatch::Right(Some(
+                                                        Length::Percent(start * 100.),
+                                                    )));
                                                 } else {
-                                                    style.left =
-                                                        Some(Length::Percent(start * 100.));
+                                                    style.apply_patch(StylePatch::Left(Some(
+                                                        Length::Percent(start * 100.),
+                                                    )));
                                                 }
-                                                style.top = Some(Length::Px(0.));
-                                                style.padding = Some(Edges {
-                                                    left: gap / 2.,
-                                                    right: gap / 2.,
-                                                    ..Edges::all(0.)
-                                                });
+                                                style.apply_patch(StylePatch::Top(Some(
+                                                    Length::Px(0.),
+                                                )));
+                                                style.apply_patch(StylePatch::Padding(Some(
+                                                    Edges {
+                                                        left: gap / 2.,
+                                                        right: gap / 2.,
+                                                        ..Edges::all(0.)
+                                                    },
+                                                )));
                                             } else {
-                                                style.height =
-                                                    Some(Length::Percent(fraction * 100.));
-                                                style.top = Some(Length::Percent(start * 100.));
-                                                style.width = Some(Length::Percent(100.));
-                                                style.left = Some(Length::Px(0.));
-                                                style.padding = Some(Edges {
-                                                    top: gap / 2.,
-                                                    bottom: gap / 2.,
-                                                    ..Edges::all(0.)
-                                                });
+                                                style.apply_patch(StylePatch::Height(Some(
+                                                    Length::Percent(fraction * 100.),
+                                                )));
+                                                style.apply_patch(StylePatch::Top(Some(
+                                                    Length::Percent(start * 100.),
+                                                )));
+                                                style.apply_patch(StylePatch::Width(Some(
+                                                    Length::Percent(100.),
+                                                )));
+                                                style.apply_patch(StylePatch::Left(Some(
+                                                    Length::Px(0.),
+                                                )));
+                                                style.apply_patch(StylePatch::Padding(Some(
+                                                    Edges {
+                                                        top: gap / 2.,
+                                                        bottom: gap / 2.,
+                                                        ..Edges::all(0.)
+                                                    },
+                                                )));
                                             }
                                             style
                                         }))
@@ -907,10 +922,14 @@ impl Widget for Carousel {
                     .style(owner.bond(move || {
                         let mut style = style.clone();
                         if page.with(|page| page.count == 0) {
-                            style.display = Some(Display::None);
+                            style.apply_patch(StylePatch::Display(Some(Display::None)));
                         }
                         if !plain {
-                            style.opacity = Some(if available.get() { 1. } else { 0.35 });
+                            style.apply_patch(StylePatch::Opacity(Some(if available.get() {
+                                1.
+                            } else {
+                                0.35
+                            })));
                         }
                         style
                     }))
@@ -931,16 +950,16 @@ impl Widget for Carousel {
         glory::ui::view()
             .node_ref(control_ref)
             .class("sapid-carousel-controls")
-            .style(Style {
-                justify: Some(Justify::Center),
-                align: Some(Align::Center),
-                ..Style::new()
+            .style(
+                Style::new()
                     .display(Display::Flex)
                     .flex_direction(FlexDirection::Row)
                     .flex_wrap(FlexWrap::Wrap)
                     .gap(8.)
                     .padding(Edges::all(8.))
-            })
+                    .justify(Justify::Center)
+                    .align(Align::Center),
+            )
             .show_in(&child)?;
         let controls = child.child_in(control_ref.try_get()?.ok_or(glory::ui::Error::Gone)?)?;
         if self.indicators {
@@ -960,9 +979,8 @@ impl Widget for Carousel {
                 .class("sapid-carousel-indicators")
                 .role(Role::Group)
                 .name("Choose a slide")
-                .style(Style {
-                    justify: Some(Justify::Center),
-                    ..Style::new()
+                .style(
+                    Style::new()
                         .display(Display::Flex)
                         .flex_wrap(FlexWrap::Wrap)
                         .flex_direction(if axis == Orientation::Horizontal {
@@ -973,7 +991,8 @@ impl Widget for Carousel {
                         .gap(8.)
                         .min_width(Length::Px(0.))
                         .max_width(Limit::Percent(100.))
-                })
+                        .justify(Justify::Center),
+                )
                 .fill(
                     glory::ui::each(indicators)
                         .key(|index| *index)
@@ -993,20 +1012,18 @@ impl Widget for Carousel {
                                     .content("")
                                     .class("sapid-carousel-indicator-dot")
                                     .style(scope.bond(move || {
-                                        Style {
-                                            background: Some(if !color_enabled.get() {
+                                        Style::new()
+                                            .width(Length::Percent(100.))
+                                            .height(Length::Percent(100.))
+                                            .radius(4.)
+                                            .pointer_events(glory::style::PointerEvents::None)
+                                            .background(if !color_enabled.get() {
                                                 unavailable
                                             } else if selected.get() {
                                                 foreground
                                             } else {
                                                 muted
-                                            }),
-                                            ..Style::new()
-                                                .width(Length::Percent(100.))
-                                                .height(Length::Percent(100.))
-                                                .radius(4.)
-                                                .pointer_events(glory::style::PointerEvents::None)
-                                        }
+                                            })
                                     }));
                                 let controller = local.clone();
                                 let mut button = crate::button()

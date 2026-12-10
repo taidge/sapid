@@ -415,10 +415,13 @@ fn alphanumeric_and_unstyled_keep_structural_mono_geometry_without_a_fake_editor
     assert_eq!(text(&app, id), "aZ09");
     let tree = app.tree();
     let node = tree.node(id).unwrap().descriptor.view();
-    assert_eq!(node.style.width, Some(Length::ChPx { ch: 4., px: 141. }));
-    assert_eq!(node.style.letter_spacing, Some(32.));
     assert_eq!(
-        node.style.font_family.as_deref(),
+        node.style.get_width(),
+        Some(Length::ChPx { ch: 4., px: 141. })
+    );
+    assert_eq!(node.style.get_letter_spacing(), Some(32.));
+    assert_eq!(
+        node.style.get_font_family(),
         Some([Family::Mono].as_slice())
     );
     assert_eq!(

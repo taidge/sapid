@@ -64,7 +64,7 @@ fn native_pin_has_actual_glyph_aligned_cells_real_hit_targets_focus_and_theme_pi
                 .descriptor
                 .view()
                 .style
-                .padding
+                .get_padding()
                 .unwrap();
             assert!((rect.width - padding.left - padding.right - f64::from(advance)).abs() < 0.2);
             let frame = app.tree().node(id).unwrap().parent.unwrap();
@@ -140,10 +140,7 @@ fn native_pin_unstyled_large_mono_readonly_and_controlled_restoration_keep_edito
             .readonly(readonly)
             .enabled(enabled)
             .unstyled()
-            .style(Style {
-                font_size: Some(24.),
-                ..Style::new()
-            })
+            .style(Style::new().font_size(24.))
             .node_ref(r),
     )
     .unwrap();

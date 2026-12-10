@@ -9,7 +9,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
         ])
         .toolbar_glyph(sapid::EditorToolbarAction::Bold, "𝐁")
         .toolbar_glyph(sapid::EditorToolbarAction::Italic, "𝑰")
-        .default_document(std::rc::Rc::new(
+        .default_document(std::sync::Arc::new(
             sapid::RichDocument::new(vec![sapid::RichBlock {
                 kind: sapid::RichBlockKind::Paragraph,
                 runs: vec![sapid::RichRun {

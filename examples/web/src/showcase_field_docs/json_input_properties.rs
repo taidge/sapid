@@ -40,16 +40,16 @@ mod controls {
                 .fill((
                     col()
                         .class("site-playground-preview")
-                        .style(Style {
-                            grow: Some(1.0),
-                            align: Some(Align::Center),
-                            justify: Some(Justify::Center),
-                            ..Style::new()
+                        .style(
+                            Style::new()
                                 .display(Display::Flex)
                                 .flex_direction(FlexDirection::Column)
                                 .gap(16.0)
                                 .min_width(Length::Px(180.0))
-                        })
+                                .grow(1.0)
+                                .align(Align::Center)
+                                .justify(Justify::Center),
+                        )
                         .fill(preview),
                     col()
                         .class("site-playground-controls")
@@ -132,15 +132,17 @@ mod controls {
     ) -> Bond<Style> {
         scope.bond(move || {
             let mut appearance = style.get();
-            let size = appearance.font_size.unwrap_or(14.) - if monospace { 2. } else { 0. };
-            appearance.font_size = Some(size);
-            appearance.line_height = Some(size * 1.55);
-            appearance.padding.get_or_insert(Edges {
-                left: 12.,
-                right: 12.,
-                top: 5.5,
-                bottom: 5.5,
-            });
+            let size = appearance.get_font_size().unwrap_or(14.) - if monospace { 2. } else { 0. };
+            appearance = appearance.font_size(size);
+            appearance = appearance.line_height(size * 1.55);
+            if appearance.get_padding().is_none() {
+                appearance = appearance.padding(Edges {
+                    left: 12.,
+                    right: 12.,
+                    top: 5.5,
+                    bottom: 5.5,
+                });
+            }
             appearance
         })
     }
@@ -187,32 +189,30 @@ mod controls {
                 let index = size.get() as usize;
                 let font_size = [12., 14., 16., 18., 20.][index];
                 let transparent = Color(0, 0, 0, 0);
-                let mut appearance = Style {
-                    font_size: Some(font_size),
-                    line_height: Some(font_size * 1.4),
-                    ..Style::new()
-                        .width(Length::Percent(100.))
-                        .min_width(Length::Px(0.))
-                        .min_height(Length::Px([30., 36., 42., 50., 60.][index]))
-                        .radius([2., 4., 8., 16., 32.][radius.get() as usize])
-                };
+                let mut appearance = Style::new()
+                    .width(Length::Percent(100.))
+                    .min_width(Length::Px(0.))
+                    .min_height(Length::Px([30., 36., 42., 50., 60.][index]))
+                    .radius([2., 4., 8., 16., 32.][radius.get() as usize])
+                    .font_size(font_size)
+                    .line_height(font_size * 1.4);
                 match variant.get().as_str() {
                     "filled" => {
-                        appearance.background = Some(if palette.disabled == palette.input {
+                        appearance = appearance.background(if palette.disabled == palette.input {
                             palette.border
                         } else {
                             palette.disabled
                         });
-                        appearance.border_color = Some(transparent);
+                        appearance = appearance.border_color(transparent);
                     }
                     "unstyled" => {
-                        appearance.background = Some(transparent);
-                        appearance.border_color = Some(transparent);
+                        appearance = appearance.background(transparent);
+                        appearance = appearance.border_color(transparent);
                     }
                     _ => {}
                 }
                 if !error.get().is_empty() {
-                    appearance.border_color = Some(palette.danger);
+                    appearance = appearance.border_color(palette.danger);
                 }
                 appearance
             });

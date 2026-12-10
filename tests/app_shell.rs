@@ -131,10 +131,10 @@ fn reactive_regions_keep_content_and_release_space_without_writing_sources() {
             .unwrap()
             .descriptor
             .view();
-        assert_eq!(header.style.height, Some(Length::Px(height.get())));
-        assert_eq!(header.style.min_height, None);
+        assert_eq!(header.style.get_height(), Some(Length::Px(height.get())));
+        assert_eq!(header.style.get_min_height(), None);
         assert_eq!(
-            header.style.border_width.unwrap().bottom,
+            header.style.get_border_width().unwrap().bottom,
             if state { 1. } else { 0. }
         );
     }
@@ -329,7 +329,7 @@ fn controlled_collapse_proposes_without_writing_and_external_changes_are_silent(
             .descriptor
             .view()
             .style
-            .width,
+            .get_width(),
         Some(Length::Px(72.0))
     );
 }

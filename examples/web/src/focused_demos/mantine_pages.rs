@@ -13,11 +13,7 @@ use std::{boxed::Box, cell::RefCell, rc::Rc, time::Duration};
 fn tile(theme: &Theme, label: &str) -> sapid::Box {
     sapid::box_()
         .theme(theme.clone())
-        .style(Style {
-            background: Some(theme.accent_soft),
-            color: Some(theme.accent_text),
-            ..Style::new().padding(Edges::all(16.0)).radius(theme.radius)
-        })
+        .style(Style::new().padding(Edges::all(16.0)).radius(theme.radius).background(theme.accent_soft).color(theme.accent_text))
         .fill(text().content(label.to_owned()))
 }
 
@@ -1724,16 +1720,8 @@ pub fn demo_for(name: &str, theme: Theme) -> Box<dyn Widget> {
                 code().theme(theme.clone()).content("let answer = 42;"),
                 code_block().theme(theme.clone()).source("fn main() {\n    println!(\"Hello\");\n}"),
                 group().theme(theme.clone()).fill((
-                    code().theme(theme.clone()).content("Accent code").style(Style {
-                        background: Some(theme.accent),
-                        color: Some(theme.on_accent),
-                        ..Style::new().padding(Edges::all(4.0)).radius(theme.radius)
-                    }),
-                    code().theme(theme.clone()).content("Soft accent code").style(Style {
-                        background: Some(theme.accent_soft),
-                        color: Some(theme.accent_text),
-                        ..Style::new().padding(Edges::all(4.0)).radius(theme.radius)
-                    }),
+                    code().theme(theme.clone()).content("Accent code").style(Style::new().padding(Edges::all(4.0)).radius(theme.radius).background(theme.accent).color(theme.on_accent)),
+                    code().theme(theme.clone()).content("Soft accent code").style(Style::new().padding(Edges::all(4.0)).radius(theme.radius).background(theme.accent_soft).color(theme.accent_text)),
                 )),
             )),
         ),

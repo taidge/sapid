@@ -8,6 +8,7 @@ use crate::{FieldControl, LocalTime};
 use glory::render::{
     Event, EventKind, InputEdit, InputEditCapture, InputEditRejection, SemanticId, Semantics,
 };
+use glory::style::StylePatch;
 use glory::style::{Display, FlexDirection, Length, Style};
 use glory::ui::{Result, WeakScope, Widget};
 use glory::{Cage, Scope, Vary};
@@ -473,7 +474,7 @@ impl Widget for TimeInput {
             .common
             .theme
             .control(self.common.size)
-            .min_height
+            .get_min_height()
             .unwrap_or(Length::Px(36.));
         let (class, appearance) = self.common.appearance(
             scope,
@@ -485,8 +486,12 @@ impl Widget for TimeInput {
         );
         let style = scope.bond(move || {
             let mut style = appearance.get();
-            style.width.get_or_insert(Length::Px(240.));
-            style.min_height.get_or_insert(default_height);
+            style.apply_patch(StylePatch::Width(
+                style.get_width().or(Some(Length::Px(240.))),
+            ));
+            style.apply_patch(StylePatch::MinHeight(
+                style.get_min_height().or(Some(default_height)),
+            ));
             style
         });
         let id = self.common.node_ref.unwrap_or_else(|| scope.cage(None));

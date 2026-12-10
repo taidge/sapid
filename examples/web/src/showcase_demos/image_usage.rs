@@ -1,6 +1,6 @@
 use glory::prelude::*;
 pub fn demo(theme: sapid::Theme) -> impl Widget {
-    sapid::image(media("alpine-lake-photo.png"))
+    sapid::image(media("alpine-lake-photo.webp"))
         .theme(theme.clone())
         .alt("An alpine village beside a turquoise lake and high mountains")
         .fit(glory::style::ObjectFit::Cover)

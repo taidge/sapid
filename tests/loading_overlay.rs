@@ -1,4 +1,5 @@
 use glory::render::{Event, EventKind, Props};
+use glory::style::StylePatch;
 use glory::style::{Color, Length, PointerEvents, Position, Style};
 use glory::ui::{App, button};
 use sapid::{Theme, loading_overlay, overlay};
@@ -109,7 +110,7 @@ fn decorative_overlay_never_sets_busy_inert_or_input_roles_and_pointer_targeting
             .descriptor
             .view()
             .style
-            .pointer_events,
+            .get_pointer_events(),
         Some(PointerEvents::None)
     );
     assert!(tree.node(mask).unwrap().children.is_empty());
@@ -141,16 +142,16 @@ fn theme_unstyled_and_explicit_alpha_keep_geometry_and_spinner_foreground_indepe
             let root = tree.node(tree.roots()[0]).unwrap();
             let mask = tree.node(root.children[1]).unwrap();
             assert_eq!(
-                root.descriptor.view().style.position,
+                root.descriptor.view().style.get_position(),
                 Some(Position::Relative)
             );
             assert_eq!(
-                mask.descriptor.view().style.position,
+                mask.descriptor.view().style.get_position(),
                 Some(Position::Absolute)
             );
-            assert_eq!(mask.descriptor.view().style.opacity, None);
+            assert_eq!(mask.descriptor.view().style.get_opacity(), None);
             assert_eq!(
-                mask.descriptor.view().style.background,
+                mask.descriptor.view().style.get_background(),
                 if unstyled {
                     None
                 } else {
@@ -201,7 +202,7 @@ fn theme_unstyled_and_explicit_alpha_keep_geometry_and_spinner_foreground_indepe
             .descriptor
             .view()
             .style
-            .background,
+            .get_background(),
         Some(Color(1, 2, 3, 64))
     );
 }
@@ -228,10 +229,12 @@ fn invalid_initial_budget_and_runtime_names_or_position_retain_the_last_valid_wi
     let mask = app.tree().node(root).unwrap().children[1];
     let spinner = app.tree().node(mask).unwrap().children[0];
     label.revise(|v| *v = " ".into());
-    style.revise(|v| v.position = Some(Position::Static));
+    style.revise(|v| {
+        v.apply_patch(StylePatch::Position(Some(Position::Static)));
+    });
     assert!(app.flush().is_err());
     assert_eq!(label.get(), " ");
-    assert_eq!(style.get().position, Some(Position::Static));
+    assert_eq!(style.get().get_position(), Some(Position::Static));
     assert_eq!(
         app.tree()
             .node(root)
@@ -239,7 +242,7 @@ fn invalid_initial_budget_and_runtime_names_or_position_retain_the_last_valid_wi
             .descriptor
             .view()
             .style
-            .position,
+            .get_position(),
         Some(Position::Relative)
     );
     assert_eq!(
@@ -253,7 +256,9 @@ fn invalid_initial_budget_and_runtime_names_or_position_retain_the_last_valid_wi
         Some("Working")
     );
     label.revise(|v| *v = "Saved".into());
-    style.revise(|v| v.position = Some(Position::Absolute));
+    style.revise(|v| {
+        v.apply_patch(StylePatch::Position(Some(Position::Absolute)));
+    });
     app.flush().unwrap();
     assert_eq!(
         app.tree()
@@ -262,7 +267,7 @@ fn invalid_initial_budget_and_runtime_names_or_position_retain_the_last_valid_wi
             .descriptor
             .view()
             .style
-            .position,
+            .get_position(),
         Some(Position::Absolute)
     );
     assert_eq!(

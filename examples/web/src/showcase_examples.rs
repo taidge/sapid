@@ -1108,7 +1108,7 @@ mod tests {
                         .is_some_and(|value| value.option.is_some() && !value.hidden),
                 );
                 if view.role == Some(glory::render::Role::Listbox) {
-                    listbox_heights.push(view.style.max_height);
+                    listbox_heights.push(view.style.get_max_height());
                 }
                 pending.extend(node.children.iter().copied());
             }

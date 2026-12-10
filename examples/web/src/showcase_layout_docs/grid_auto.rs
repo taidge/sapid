@@ -29,22 +29,18 @@ mod controls {
             )
         };
         view()
-            .style(Style {
-                justify: Some(Justify::Center),
-                align: Some(Align::Center),
-                background: Some(background),
-                ..Style::new()
+            .style(
+                Style::new()
                     .display(Display::Flex)
                     .padding(glory::style::Edges::all(16.))
                     .height(Length::Percent(100.))
-            })
+                    .justify(Justify::Center)
+                    .align(Align::Center)
+                    .background(background),
+            )
             .fill(
                 text()
-                    .style(Style {
-                        font_size: Some(20.),
-                        color: Some(color),
-                        ..Style::new().font_weight(700.)
-                    })
+                    .style(Style::new().font_weight(700.).font_size(20.).color(color))
                     .content(label),
             )
     }

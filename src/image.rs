@@ -1,6 +1,7 @@
 //! Actual semantic images with host-owned request completion and bounded retry.
 use crate::appearance::{Common, configure, observe};
 use glory::render::{Event, EventKind, FocusMode, ImageStatus, NodeId, ResponsiveImage};
+use glory::style::StylePatch;
 use glory::style::{Display, Length, Limit, ObjectFit, Overflow, Position, Style};
 use glory::ui::{IntoChildren, Result, Widget};
 use glory::{Cage, Scope, Vary};
@@ -229,20 +230,16 @@ impl Widget for Image {
                 scope.report_error(error);
             }
         });
-        let base = Style {
-            display: Some(Display::Block),
-            max_width: Some(Limit::Percent(100.0)),
-            background: Some(self.common.theme.surface),
-            color: Some(self.common.theme.foreground),
-            ..Style::new()
-        };
+        let base = Style::new()
+            .display(Display::Block)
+            .max_width(Limit::Percent(100.0))
+            .background(self.common.theme.surface)
+            .color(self.common.theme.foreground);
         // Explicit sizing/fit survive unstyled; custom declarations remain last.
-        let structural = Style {
-            width: self.width,
-            height: self.height,
-            object_fit: self.fit,
-            ..Style::new()
-        };
+        let structural = Style::new()
+            .with_patch(StylePatch::Width(self.width))
+            .with_patch(StylePatch::Height(self.height))
+            .with_patch(StylePatch::ObjectFit(self.fit));
         let custom = self.common.style.clone();
         let merged = move || crate::appearance::merge(structural.clone(), custom.get());
         self.common.style = if self.common.style.is_reactive() {
@@ -369,22 +366,18 @@ impl Widget for BackgroundImage {
         if let Some(fallback) = &image.fallback {
             validate_source(fallback)?;
         }
-        let base = Style {
-            background: Some(self.common.theme.surface),
-            color: Some(self.common.theme.foreground),
-            width: Some(Length::Percent(100.)),
-            min_width: Some(Length::Px(0.)),
-            max_width: Some(Limit::Percent(100.)),
-            ..Style::new()
-        };
-        let structural = Style {
-            position: Some(Position::Relative),
-            overflow_x: Some(Overflow::Hidden),
-            overflow_y: Some(Overflow::Hidden),
-            width: self.width,
-            height: self.height,
-            ..Style::new()
-        };
+        let base = Style::new()
+            .background(self.common.theme.surface)
+            .color(self.common.theme.foreground)
+            .width(Length::Percent(100.))
+            .min_width(Length::Px(0.))
+            .max_width(Limit::Percent(100.));
+        let structural = Style::new()
+            .position(Position::Relative)
+            .overflow_x(Overflow::Hidden)
+            .overflow_y(Overflow::Hidden)
+            .with_patch(StylePatch::Width(self.width))
+            .with_patch(StylePatch::Height(self.height));
         let custom = self.common.style.clone();
         let merged = move || crate::appearance::merge(structural.clone(), custom.get());
         self.common.style = if self.common.style.is_reactive() {
@@ -400,14 +393,14 @@ impl Widget for BackgroundImage {
             base
         )
         .fill((
-            image.class("sapid-background-image-media").style(Style {
-                position: Some(Position::Absolute),
-                top: Some(Length::Px(0.0)),
-                left: Some(Length::Px(0.0)),
-                width: Some(Length::Percent(100.0)),
-                height: Some(Length::Percent(100.0)),
-                ..Style::new()
-            }),
+            image.class("sapid-background-image-media").style(
+                Style::new()
+                    .position(Position::Absolute)
+                    .top(Length::Px(0.0))
+                    .left(Length::Px(0.0))
+                    .width(Length::Percent(100.0))
+                    .height(Length::Percent(100.0)),
+            ),
             glory::ui::view()
                 .class("sapid-background-image-content")
                 .style(Style::new().position(Position::Relative))

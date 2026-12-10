@@ -1,5 +1,6 @@
 //! Named native button actions. Expansion is independent from actual focus.
 use glory::render::{Direction, Event, EventKind, Orientation, Role, SemanticId, Semantics};
+use glory::style::StylePatch;
 use glory::style::{
     Align, BorderStyle, Color, Display, Edges, FlexDirection, Justify, Length, Overflow, Style,
 };
@@ -70,14 +71,14 @@ fn icon_side(size: crate::Size) -> f64 {
 
 fn square(common: &Common, side: f64) -> Style {
     let mut style = common.theme.control(common.size);
-    style.width = Some(Length::Px(side));
-    style.height = Some(Length::Px(side));
-    style.min_width = Some(Length::Px(side));
-    style.min_height = Some(Length::Px(side));
-    style.padding = Some(Edges::all(0.0));
-    style.display = Some(Display::InlineFlex);
-    style.align = Some(Align::Center);
-    style.justify = Some(Justify::Center);
+    style.apply_patch(StylePatch::Width(Some(Length::Px(side))));
+    style.apply_patch(StylePatch::Height(Some(Length::Px(side))));
+    style.apply_patch(StylePatch::MinWidth(Some(Length::Px(side))));
+    style.apply_patch(StylePatch::MinHeight(Some(Length::Px(side))));
+    style.apply_patch(StylePatch::Padding(Some(Edges::all(0.0))));
+    style.apply_patch(StylePatch::Display(Some(Display::InlineFlex)));
+    style.apply_patch(StylePatch::Align(Some(Align::Center)));
+    style.apply_patch(StylePatch::Justify(Some(Justify::Center)));
     style
 }
 
@@ -225,27 +226,31 @@ impl Widget for ActionIcon {
         match self.variant {
             ActionIconVariant::Default => {}
             ActionIconVariant::Filled => {
-                base.background = Some(theme.accent);
-                base.color = Some(theme.on_accent);
-                base.border_color = Some(theme.accent);
+                base.apply_patch(StylePatch::Background(Some(theme.accent)));
+                base.apply_patch(StylePatch::Color(Some(theme.on_accent)));
+                base.apply_patch(StylePatch::BorderColor(Some(theme.accent)));
             }
             ActionIconVariant::Light | ActionIconVariant::Subtle => {
-                base.background = Some(if self.variant == ActionIconVariant::Light {
-                    theme.accent_soft
-                } else {
-                    Color(0, 0, 0, 0)
-                });
-                base.color = Some(if self.variant == ActionIconVariant::Subtle {
-                    theme.muted
-                } else {
-                    theme.accent_text
-                });
-                base.border_color = Some(Color(0, 0, 0, 0));
+                base.apply_patch(StylePatch::Background(Some(
+                    if self.variant == ActionIconVariant::Light {
+                        theme.accent_soft
+                    } else {
+                        Color(0, 0, 0, 0)
+                    },
+                )));
+                base.apply_patch(StylePatch::Color(Some(
+                    if self.variant == ActionIconVariant::Subtle {
+                        theme.muted
+                    } else {
+                        theme.accent_text
+                    },
+                )));
+                base.apply_patch(StylePatch::BorderColor(Some(Color(0, 0, 0, 0))));
             }
             ActionIconVariant::Outline => {
-                base.background = Some(Color(0, 0, 0, 0));
-                base.color = Some(theme.accent_text);
-                base.border_color = Some(theme.accent);
+                base.apply_patch(StylePatch::Background(Some(Color(0, 0, 0, 0))));
+                base.apply_patch(StylePatch::Color(Some(theme.accent_text)));
+                base.apply_patch(StylePatch::BorderColor(Some(theme.accent)));
             }
         }
         let own_style = self.common.style.clone();
@@ -255,9 +260,9 @@ impl Widget for ActionIcon {
         let state_style = move || {
             let mut base = if plain { Style::new() } else { base.clone() };
             if !plain && !enabled.get() {
-                base.background = Some(theme.disabled);
-                base.color = Some(theme.disabled_text);
-                base.border_color = Some(theme.border);
+                base.apply_patch(StylePatch::Background(Some(theme.disabled)));
+                base.apply_patch(StylePatch::Color(Some(theme.disabled_text)));
+                base.apply_patch(StylePatch::BorderColor(Some(theme.border)));
             }
             crate::appearance::action_style(
                 &theme,
@@ -620,17 +625,19 @@ impl Widget for Burger {
         let mut base = square(&self.common, icon_side + 10.)
             .display(Display::InlineFlex)
             .padding(Edges::all(4.0));
-        base.align = Some(glory::style::Align::Center);
-        base.justify = Some(glory::style::Justify::Center);
-        base.border_width = Some(Edges::all(0.));
-        base.background = Some(glory::style::Color(0, 0, 0, 0));
+        base.apply_patch(StylePatch::Align(Some(glory::style::Align::Center)));
+        base.apply_patch(StylePatch::Justify(Some(glory::style::Justify::Center)));
+        base.apply_patch(StylePatch::BorderWidth(Some(Edges::all(0.))));
+        base.apply_patch(StylePatch::Background(Some(glory::style::Color(
+            0, 0, 0, 0,
+        ))));
         self.common.style = scope
             .bond(move || {
                 let mut style = if unstyled { Style::new() } else { base.clone() };
                 if !unstyled && !enabled.get() {
-                    style.background = Some(theme.disabled);
-                    style.color = Some(theme.disabled_text);
-                    style.border_color = Some(theme.border);
+                    style.apply_patch(StylePatch::Background(Some(theme.disabled)));
+                    style.apply_patch(StylePatch::Color(Some(theme.disabled_text)));
+                    style.apply_patch(StylePatch::BorderColor(Some(theme.border)));
                 }
                 crate::appearance::merge(style, own_style.get())
             })
@@ -664,7 +671,7 @@ impl Widget for Burger {
                     .flat_map(|(x, y, a, b)| [C::Move(P::new(x, y)), C::Line(P::new(a, b))])
                     .collect(),
                 stroke: Some(glory::render::GraphicStroke {
-                    color: style.get().color.unwrap_or(fallback),
+                    color: style.get().get_color().unwrap_or(fallback),
                     width: line_size.get(),
                     cap: glory::render::StrokeCap::Round,
                 }),
@@ -831,12 +838,12 @@ impl Widget for ButtonGroup {
             })
             .gap(if self.joined { 0.0 } else { 8.0 });
         if self.joined {
-            base.border_width = Some(Edges::all(1.0));
-            base.border_style = Some(BorderStyle::Solid);
-            base.border_color = Some(self.common.theme.border);
-            base.radius = Some(self.common.theme.radius);
-            base.overflow_x = Some(Overflow::Hidden);
-            base.overflow_y = Some(Overflow::Hidden);
+            base.apply_patch(StylePatch::BorderWidth(Some(Edges::all(1.0))));
+            base.apply_patch(StylePatch::BorderStyle(Some(BorderStyle::Solid)));
+            base.apply_patch(StylePatch::BorderColor(Some(self.common.theme.border)));
+            base.apply_patch(StylePatch::Radius(Some(self.common.theme.radius)));
+            base.apply_patch(StylePatch::OverflowX(Some(Overflow::Hidden)));
+            base.apply_patch(StylePatch::OverflowY(Some(Overflow::Hidden)));
         }
         let structural = Style::new()
             .display(Display::Flex)

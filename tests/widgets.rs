@@ -1,3 +1,4 @@
+use glory::style::StylePatch;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
@@ -105,18 +106,24 @@ fn user_classes_and_dynamic_style_overrides_preserve_widget_defaults() {
     let descriptor = app.tree().node(id).unwrap().descriptor.view().to_owned();
     assert!(descriptor.classes.iter().any(|v| v == "sapid-button"));
     assert!(descriptor.classes.iter().any(|v| v == "custom"));
-    assert_eq!(descriptor.style.background, Some(Theme::light().danger));
-    assert_eq!(descriptor.style.radius, Some(0.0));
-    assert_eq!(descriptor.style.padding, Some(Edges::all(2.0)));
+    assert_eq!(
+        descriptor.style.get_background(),
+        Some(Theme::light().danger)
+    );
+    assert_eq!(descriptor.style.get_radius(), Some(0.0));
+    assert_eq!(descriptor.style.get_padding(), Some(Edges::all(2.0)));
     class.revise(|v| *v = "updated".into());
     style.revise(|v| *v = Style::new().width(Length::Px(180.0)));
     app.flush().unwrap();
     let descriptor = app.tree().node(id).unwrap().descriptor.view().to_owned();
     assert!(!descriptor.classes.iter().any(|v| v == "custom"));
     assert!(descriptor.classes.iter().any(|v| v == "updated"));
-    assert_eq!(descriptor.style.width, Some(Length::Px(180.0)));
-    assert_eq!(descriptor.style.radius, Some(Theme::light().radius));
-    assert_eq!(descriptor.style.background, Some(Theme::light().danger));
+    assert_eq!(descriptor.style.get_width(), Some(Length::Px(180.0)));
+    assert_eq!(descriptor.style.get_radius(), Some(Theme::light().radius));
+    assert_eq!(
+        descriptor.style.get_background(),
+        Some(Theme::light().danger)
+    );
 }
 
 #[test]
@@ -462,7 +469,7 @@ impl Render for Queued {
     fn capabilities(&self) -> Capabilities {
         Capabilities::default()
     }
-    fn apply(&mut self, mutations: &[Mutation]) -> Result<Receipt, glory::render::Error> {
+    fn apply(&mut self, mutations: &[Mutation]) -> Result<Receipt, glory::render::ApplyError> {
         self.memory.apply(mutations)
     }
     fn request(&mut self, query: Query, token: QueryToken) -> Result<(), glory::render::Error> {
@@ -537,9 +544,13 @@ fn invalid_dynamic_styles_and_values_surface_as_typed_flush_errors() {
     app.clear().unwrap();
     let style = app.scope().cage(Style::new());
     app.mount(button().style(style)).unwrap();
-    style.revise(|v| v.opacity = Some(f64::NAN));
+    style.revise(|v| {
+        v.apply_patch(StylePatch::Opacity(Some(f64::NAN)));
+    });
     assert!(app.flush().is_err());
-    style.revise(|v| v.opacity = Some(0.5));
+    style.revise(|v| {
+        v.apply_patch(StylePatch::Opacity(Some(0.5)));
+    });
     app.flush().unwrap();
     assert_eq!(
         app.tree()
@@ -548,7 +559,7 @@ fn invalid_dynamic_styles_and_values_surface_as_typed_flush_errors() {
             .descriptor
             .view()
             .style
-            .opacity,
+            .get_opacity(),
         Some(0.5)
     );
 }
@@ -570,7 +581,7 @@ fn dark_theme_does_not_change_control_semantics() {
         .descriptor
         .view()
         .to_owned();
-    assert_eq!(descriptor.style.background, Some(Theme::dark().input));
+    assert_eq!(descriptor.style.get_background(), Some(Theme::dark().input));
     assert_eq!(descriptor.name.as_deref(), Some("Email"));
     assert_eq!(input(&app, node(&app)).purpose, glory::ui::Purpose::Email);
 }

@@ -505,7 +505,7 @@
 
 **官方功能章节：** Not a searchable select；Usage；Loading state；Controlled；Uncontrolled；Select first option on change；autoSelectOnBlur；Data prop；Filtering；Sort options；Fuzzy search with fuse.js；Large datasets；renderOption；Nothing found message；Scrollable dropdown；Fit dropdown to viewport height；Group options；Disabled options；Inside Popover；Clearable；Control dropdown opened state；Dropdown position；Dropdown animation；Dropdown padding；Dropdown shadow；Input sections；Input props；Read only；Disabled；Error state
 
-**本地实现：** [src/autocomplete.rs](../src/autocomplete.rs)、[src/combobox.rs](../src/combobox.rs)
+**本地实现：** [src/autocomplete.rs](../src/autocomplete.rs)、[src/combobox/mod.rs](../src/combobox/mod.rs)
 
 **本地公开入口（同族）：** `auto_select_on_blur`, `autocomplete`, `autocomplete_option`, `check_position`, `class`, `clear_all`, `clear_label`, `clearable`, `combobox`, `default_open`, `default_search`, `default_value`, `empty_group_message`, `empty_message`, `enabled`, `field`, `filter`, `focus`, `footer`, `form_name`, `group`, `header`, `inline_list`, `invalid`, `label`, `limit`, `loading`, `loading_left`, `loading_position`, `name`, `node_ref`, `on`, `on_commit`, `on_open_change`, `on_option_select`, `on_search_change`, `on_search_commit`, `on_value_change`, `open`, `option`, `option_content`, `options`, `placeholder`, `readonly`, `required`, `search`, `select_all`, `select_first_on_change`, `select_first_option_on_change`, `selected_key`, `size`, `style`, `theme`, `unstyled`, `value`, `virtualized`, `with_aligned_labels`
 
@@ -519,7 +519,7 @@
 
 **官方功能章节：** Usage；Data prop；Value and onChange；Change on select；Close on select；Allow deselect；Expand trigger；Flat list layout；Max displayed levels；Searchable；Controlled search value；Nothing found；Display value；Column width；Custom option rendering；Check icon；Disabled options；Left and right sections；Clearable；Scrollable columns；Control dropdown opened state；Dropdown position；Dropdown offset；Dropdown width；Dropdown padding；Dropdown shadow；Dropdown animation；Inside Popover；Input props；Read only；Disabled；Error state；Success state；Loading state；Accessibility；Keyboard interactions
 
-**本地实现：** [../glory/crates/render/src/choice.rs](../../glory/crates/render/src/choice.rs)、[../glory/crates/render/src/tree.rs](../../glory/crates/render/src/tree.rs)、[src/cascader.rs](../src/cascader.rs)、[src/tree.rs](../src/tree.rs)、[src/tree_choice_model.rs](../src/tree_choice_model.rs)、[src/tree_select.rs](../src/tree_select.rs)
+**本地实现：** [../glory/crates/render/src/choice.rs](../../glory/crates/render/src/choice.rs)、[../glory/crates/render/src/tree.rs](../../glory/crates/render/src/tree.rs)、[src/cascader.rs](../src/cascader.rs)、[src/tree/mod.rs](../src/tree/mod.rs)、[src/tree_choice_model.rs](../src/tree_choice_model.rs)、[src/tree_select.rs](../src/tree_select.rs)
 
 **本地公开入口（同族）：** `allow_deselect`, `allow_drop`, `as_str`, `cascader`, `change_on_select`, `checked`, `choice`, `choice_remove_last`, `class`, `clear_label`, `clearable`, `close_on_select`, `columns`, `contains`, `default_expanded`, `default_open`, `default_search`, `default_selected`, `default_value`, `direction`, `drag_handle`, `empty_message`, `enabled`, `expanded`, `field`, `file_icons`, `file_tree`, `focus`, `form_name`, `height`, `hide_picked`, `invalid`, `is_empty`, `key`, `keys`, `leaf`, `max_dropdown_height`, `max_values`, `multiple`, `name`, `new`, `node_ref`, `nodes`, `nothing_found_message`, `on`, `on_activate`, `on_drag_drop`, `on_expanded_change`, `on_load_children`, `on_open_change`, `on_search_change`, `on_selection_change`, `on_selection_intent`, `on_value_change`, `open`, `path`, `path_separator`, `paths`, `placeholder`, `policy`, `popup_placement`, `popup_width`, `readonly`, `render_label`, `render_node`, `render_value`, `required`, `resolve_active_descendant`, `search`, `searchable`, `selected`, `selection_follows_focus`, `selection_mode`, `size`, `style`, `theme`, `toggle`, `tree`, `tree_select`, `typeahead`, `unstyled`, `validate`, `value`, `virtual_rows`, `with_columns`, `with_lines`
 
@@ -533,7 +533,7 @@
 
 **官方功能章节：** Examples；Usage；useCombobox hook；useCombobox options；Combobox store；useCombobox handlers；Combobox.Target；Split events and dropdown targets；Update selected option index；Search input；Select first option；Active option；Options groups；Scrollable list；Scrollable list with ScrollArea；Fit dropdown to viewport height；Hide dropdown；Control dropdown opened state；Popover props；Virtualization
 
-**本地实现：** [src/combobox.rs](../src/combobox.rs)
+**本地实现：** [src/combobox/mod.rs](../src/combobox/mod.rs)
 
 **本地公开入口（同族）：** `check_position`, `class`, `clear_all`, `combobox`, `default_open`, `default_search`, `default_value`, `empty_group_message`, `empty_message`, `enabled`, `field`, `filter`, `focus`, `footer`, `form_name`, `group`, `header`, `inline_list`, `invalid`, `label`, `limit`, `loading`, `loading_left`, `name`, `node_ref`, `on`, `on_open_change`, `on_search_change`, `on_search_commit`, `on_value_change`, `open`, `option`, `option_content`, `options`, `placeholder`, `readonly`, `required`, `search`, `select_all`, `select_first_on_change`, `size`, `style`, `theme`, `unstyled`, `value`, `virtualized`, `with_aligned_labels`
 
@@ -561,7 +561,7 @@
 
 **官方功能章节：** Usage；Loading state；Controlled；Clearable；Searchable；Controlled search value；Nothing found；Checked option icon；Max selected values；Hide selected options；Data prop；Value type；Filtering；Sort options；Fuzzy search with fuse.js；Large datasets；renderOption；renderPill；Reorder pills；Scrollable dropdown；Fit dropdown to viewport height；Group options；Disabled options；Inside Popover；Control dropdown opened state；Dropdown position；Dropdown width；Dropdown offset；Dropdown animation；Dropdown padding；Dropdown shadow；Input sections；Input props；Read only；Disabled；Error state；Backspace key
 
-**本地实现：** [src/combobox.rs](../src/combobox.rs)、[src/multi_select.rs](../src/multi_select.rs)、[src/tag.rs](../src/tag.rs)
+**本地实现：** [src/combobox/mod.rs](../src/combobox/mod.rs)、[src/multi_select.rs](../src/multi_select.rs)、[src/tag.rs](../src/tag.rs)
 
 **本地公开入口（同族）：** `check_position`, `class`, `clear_all`, `clear_label`, `clearable`, `combobox`, `default_open`, `default_search`, `default_value`, `dropdown_label`, `empty_group_message`, `empty_message`, `enabled`, `field`, `filter`, `focus`, `footer`, `form_name`, `group`, `header`, `hide_picked_options`, `inline_list`, `invalid`, `label`, `limit`, `loading`, `loading_left`, `loading_position`, `max_values`, `mount`, `multi_select`, `name`, `node_ref`, `on`, `on_open_change`, `on_ready`, `on_search_change`, `on_search_commit`, `on_value_change`, `open`, `option`, `option_content`, `options`, `placeholder`, `readonly`, `required`, `search`, `select_all`, `select_first_on_change`, `size`, `style`, `theme`, `unstyled`, `value`, `virtualized`, `with_aligned_labels`
 
@@ -603,7 +603,7 @@
 
 **官方功能章节：** Usage；Loading state；Controlled；onChange handler；autoSelectOnBlur；Clearable；Allow deselect；Open on focus；Searchable；Controlled search value；Nothing found；Checked option icon；Value type；Data prop；Filtering；Sort options；Fuzzy search with fuse.js；Large datasets；renderOption；Scrollable dropdown；Fit dropdown to viewport height；Group options；Disabled options；Inside Popover；Control dropdown opened state；Dropdown position；Dropdown width；Dropdown offset；Prevent horizontal infinite scrolling；Dropdown animation；Dropdown padding；Dropdown shadow；Input sections；Input props；Read only；Disabled；Error state
 
-**本地实现：** [../glory/crates/render/src/choice.rs](../../glory/crates/render/src/choice.rs)、[src/input_actions.rs](../src/input_actions.rs)、[src/select.rs](../src/select.rs)
+**本地实现：** [../glory/crates/render/src/choice.rs](../../glory/crates/render/src/choice.rs)、[src/input_actions.rs](../src/input_actions.rs)、[src/select/mod.rs](../src/select/mod.rs)
 
 **本地公开入口（同族）：** `check_position`, `choice`, `choice_remove_last`, `class`, `clearable`, `default_open`, `default_value`, `description`, `empty_message`, `enabled`, `field`, `focus`, `form_name`, `group`, `invalid`, `label`, `leading`, `loading`, `max_dropdown_height`, `name`, `node_ref`, `on`, `on_open_change`, `on_value_change`, `open`, `option`, `option_content`, `options`, `placeholder`, `popup_placement`, `readonly`, `required`, `resolve_active_descendant`, `select`, `size`, `style`, `theme`, `trailing`, `trigger_content`, `unstyled`, `value`, `with_aligned_labels`, `with_check_icon`
 
@@ -631,7 +631,7 @@
 
 **官方功能章节：** Usage；Data prop；Selection modes；Controlled；Searchable；Nothing found；Clearable；Expand on click；Connecting lines；Check strictly；Checked strategy；Max values；renderNode；renderPill；Scrollable dropdown；Control dropdown opened state；Dropdown position；Dropdown width；Dropdown offset；Dropdown animation；Dropdown padding；Dropdown shadow；Keyboard navigation；Expand state；Input sections；Input props；Read only；Disabled；Error state；Success state；Accessibility
 
-**本地实现：** [../glory/crates/render/src/choice.rs](../../glory/crates/render/src/choice.rs)、[../glory/crates/render/src/tree.rs](../../glory/crates/render/src/tree.rs)、[src/cascader.rs](../src/cascader.rs)、[src/tree.rs](../src/tree.rs)、[src/tree_choice_model.rs](../src/tree_choice_model.rs)、[src/tree_select.rs](../src/tree_select.rs)
+**本地实现：** [../glory/crates/render/src/choice.rs](../../glory/crates/render/src/choice.rs)、[../glory/crates/render/src/tree.rs](../../glory/crates/render/src/tree.rs)、[src/cascader.rs](../src/cascader.rs)、[src/tree/mod.rs](../src/tree/mod.rs)、[src/tree_choice_model.rs](../src/tree_choice_model.rs)、[src/tree_select.rs](../src/tree_select.rs)
 
 **本地公开入口（同族）：** `allow_deselect`, `allow_drop`, `as_str`, `cascader`, `change_on_select`, `checked`, `choice`, `choice_remove_last`, `class`, `clear_label`, `clearable`, `close_on_select`, `columns`, `contains`, `default_expanded`, `default_open`, `default_search`, `default_selected`, `default_value`, `direction`, `drag_handle`, `empty_message`, `enabled`, `expanded`, `field`, `file_icons`, `file_tree`, `focus`, `form_name`, `height`, `hide_picked`, `invalid`, `is_empty`, `key`, `keys`, `leaf`, `max_dropdown_height`, `max_values`, `multiple`, `name`, `new`, `node_ref`, `nodes`, `nothing_found_message`, `on`, `on_activate`, `on_drag_drop`, `on_expanded_change`, `on_load_children`, `on_open_change`, `on_search_change`, `on_selection_change`, `on_selection_intent`, `on_value_change`, `open`, `path`, `path_separator`, `paths`, `placeholder`, `policy`, `popup_placement`, `popup_width`, `readonly`, `render_label`, `render_node`, `render_value`, `required`, `resolve_active_descendant`, `search`, `searchable`, `selected`, `selection_follows_focus`, `selection_mode`, `size`, `style`, `theme`, `toggle`, `tree`, `tree_select`, `typeahead`, `unstyled`, `validate`, `value`, `virtual_rows`, `with_columns`, `with_lines`
 
@@ -855,7 +855,7 @@
 
 **官方功能章节：** Usage；Data prop；Data type；renderNode；useTree hook；Checked state；Check strictly；Initial expanded state；Async loading；Search and filter；Drag and drop；Connecting lines；Virtualization；Example: files tree；Example: docs navigation editor
 
-**本地实现：** [../glory/crates/render/src/tree.rs](../../glory/crates/render/src/tree.rs)、[src/tree.rs](../src/tree.rs)、[src/tree_model.rs](../src/tree_model.rs)
+**本地实现：** [../glory/crates/render/src/tree.rs](../../glory/crates/render/src/tree.rs)、[src/tree/mod.rs](../src/tree/mod.rs)、[src/tree_model.rs](../src/tree_model.rs)
 
 **本地公开入口（同族）：** `allow_drop`, `as_str`, `checked`, `children`, `class`, `default_expanded`, `default_selected`, `direction`, `disabled`, `drag_handle`, `empty_message`, `enabled`, `expanded`, `expanded_tree_branches`, `file_icons`, `file_tree`, `file_tree_nodes`, `filter_tree_nodes`, `focus`, `height`, `index`, `key`, `kind`, `message`, `move_tree_node`, `name`, `new`, `node_ref`, `nodes`, `on`, `on_activate`, `on_drag_drop`, `on_expanded_change`, `on_load_children`, `on_selection_change`, `on_selection_intent`, `parent`, `render_label`, `selected`, `selection_follows_focus`, `selection_mode`, `size`, `style`, `theme`, `tree`, `typeahead`, `unstyled`, `valid_tree_key`, `validate`, `validate_tree_keys`, `virtual_rows`, `visible`, `with_lines`
 

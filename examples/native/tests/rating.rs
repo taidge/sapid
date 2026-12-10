@@ -244,7 +244,7 @@ fn native_radio_preflight_and_direct_apply_keep_the_same_protocol_and_query_wate
         host.apply(&[
             Mutation::Create {
                 id: first,
-                node: Box::new(Descriptor::default())
+                node: std::rc::Rc::new(Descriptor::default())
             },
             Mutation::Place {
                 id: first,
@@ -253,7 +253,7 @@ fn native_radio_preflight_and_direct_apply_keep_the_same_protocol_and_query_wate
             },
             Mutation::Create {
                 id: radio_id,
-                node: Box::new(radio)
+                node: std::rc::Rc::new(radio)
             }
         ])
         .map(|_| ()),

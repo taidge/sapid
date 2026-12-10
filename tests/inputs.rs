@@ -3,6 +3,7 @@ use glory::render::memory::Memory;
 use glory::render::{Capabilities, Input, Mutation, Query, QueryToken, Receipt, Render};
 use glory::render::{EventKind, InputProps, NodeId, Props};
 use glory::style::FieldSizing;
+use glory::style::StylePatch;
 use sapid::{
     button, field, fieldset, input_addon, input_group, input_section, password_input, text_field,
     textarea,
@@ -56,7 +57,7 @@ fn textarea_reuses_controlled_tick_order_field_metadata_and_composition() {
         fn apply(
             &mut self,
             mutations: &[Mutation],
-        ) -> std::result::Result<Receipt, glory::render::Error> {
+        ) -> std::result::Result<Receipt, glory::render::ApplyError> {
             self.memory.apply(mutations)
         }
         fn request(
@@ -140,12 +141,12 @@ fn textarea_reuses_controlled_tick_order_field_metadata_and_composition() {
 #[test]
 fn textarea_row_constraints_follow_effective_style_and_reject_invalid_configuration() {
     let app = App::memory();
-    let style = app.scope().cage(Style {
-        line_height: Some(20.0),
-        ..Style::new()
+    let style = app.scope().cage(
+        Style::new()
             .padding(Edges::all(2.0))
             .border_width(Edges::all(1.0))
-    });
+            .line_height(20.0),
+    );
     app.mount(
         textarea()
             .autosize(true)
@@ -156,17 +157,17 @@ fn textarea_row_constraints_follow_effective_style_and_reject_invalid_configurat
     .unwrap();
     let id = find(&app, "sapid-textarea");
     let sizing = || app.tree().node(id).unwrap().descriptor.view().style.clone();
-    assert_eq!(sizing().field_sizing, Some(FieldSizing::Content));
-    assert_eq!(sizing().height, Some(Length::Auto));
-    assert_eq!(sizing().min_height, Some(Length::Px(46.0)));
-    assert_eq!(sizing().max_height, Some(Limit::Px(106.0)));
+    assert_eq!(sizing().get_field_sizing(), Some(FieldSizing::Content));
+    assert_eq!(sizing().get_height(), Some(Length::Auto));
+    assert_eq!(sizing().get_min_height(), Some(Length::Px(46.0)));
+    assert_eq!(sizing().get_max_height(), Some(Limit::Px(106.0)));
     style.revise(|s| {
-        s.line_height = Some(30.0);
-        s.height = Some(Length::Px(75.0));
+        s.apply_patch(StylePatch::LineHeight(Some(30.0)));
+        s.apply_patch(StylePatch::Height(Some(Length::Px(75.0))));
     });
     app.flush().unwrap();
-    assert_eq!(sizing().min_height, Some(Length::Px(66.0)));
-    assert_eq!(sizing().height, Some(Length::Px(75.0)));
+    assert_eq!(sizing().get_min_height(), Some(Length::Px(66.0)));
+    assert_eq!(sizing().get_height(), Some(Length::Px(75.0)));
     for widget in [
         textarea().rows(0),
         textarea().min_rows(0),
@@ -482,9 +483,9 @@ fn input_group_decorations_do_not_replace_control_label_or_intrinsic_controls() 
     ));
     let tree = app.tree();
     let addon_style = &tree.node(addon).unwrap().descriptor.view().style;
-    assert_eq!(addon_style.shrink, Some(0.0));
+    assert_eq!(addon_style.get_shrink(), Some(0.0));
     assert_eq!(
-        addon_style.white_space,
+        addon_style.get_white_space(),
         Some(glory::style::WhiteSpace::NoWrap)
     );
     let section = find(&app, "sapid-input-section");
@@ -495,7 +496,7 @@ fn input_group_decorations_do_not_replace_control_label_or_intrinsic_controls() 
             .descriptor
             .view()
             .style
-            .shrink,
+            .get_shrink(),
         Some(0.0)
     );
     drop(tree);
