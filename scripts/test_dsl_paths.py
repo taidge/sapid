@@ -66,10 +66,17 @@ class DslBuildPathTests(unittest.TestCase):
         return result
 
     def test_fresh_native_stage_creates_temp_before_a_real_rust_link(self):
+        # Resolve the selected compiler with a valid TEMP so the negative smoke
+        # exercises rustc itself without timing the rustup proxy's initialization.
+        sysroot = subprocess.run([RUSTC, "--print", "sysroot"], env=self.env,
+                                 capture_output=True, text=True, timeout=60)
+        self.assertEqual(sysroot.returncode, 0, sysroot.stdout + sysroot.stderr)
+        compiler = Path(sysroot.stdout.strip()) / "bin" / "rustc.exe"
+        self.assertTrue(compiler.is_file(), f"Missing compiler at {compiler}")
         source = self.root / "smoke.rs"
         source.write_text('fn main() { println!("DSL native link smoke"); }\n', encoding="utf-8")
         missing = self.root / "absent-temp"
-        bad = subprocess.run([RUSTC, "--edition=2024", str(source), "-o", str(self.root / "bad.exe")],
+        bad = subprocess.run([str(compiler), "--edition=2024", str(source), "-o", str(self.root / "bad.exe")],
                              env=self.env | {"TEMP": str(missing), "TMP": str(missing)},
                              capture_output=True, text=True, timeout=60)
         self.assertNotEqual(bad.returncode, 0, "The negative smoke must exercise a genuinely missing compiler TEMP")
@@ -85,7 +92,7 @@ class DslBuildPathTests(unittest.TestCase):
         self.assertTrue(Path(paths["target"]).is_dir())
         self.assertTrue(Path(paths["temp"]).is_dir())
         binary = Path(paths["target"]) / "smoke.exe"
-        linked = subprocess.run([RUSTC, "--edition=2024", str(source), "-o", str(binary)],
+        linked = subprocess.run([str(compiler), "--edition=2024", str(source), "-o", str(binary)],
                                 env=self.env | {"TEMP": paths["temp"], "TMP": paths["tmp"]},
                                 capture_output=True, text=True, timeout=60)
         self.assertEqual(linked.returncode, 0, linked.stdout + linked.stderr)
