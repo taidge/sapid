@@ -398,7 +398,8 @@ impl HighlightSlots {
     }
 
     fn write_slot(slot: &Cage<bool>, active: bool) {
-        let changed = slot.try_with(|current| *current != active).unwrap_or(false);
+        let changed =
+            glory::core::untracked(|| slot.try_with(|current| *current != active)).unwrap_or(false);
         if changed && slot.try_revise(|current| *current = active).is_ok() {
             #[cfg(test)]
             HIGHLIGHT_SLOT_WRITES.with(|count| count.set(count.get() + 1));

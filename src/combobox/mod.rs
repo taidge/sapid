@@ -2146,7 +2146,7 @@ impl Widget for Combobox {
                 let search = controller.accepted_search.try_get()?;
                 let selected = controller.selected.try_get()?;
                 if let Some(multiple) = &controller.multiple {
-                    let _ = multiple.selected.try_get()?;
+                    multiple.selected.try_with(|_| ())?;
                 }
                 if !controller.composing.try_get()? {
                     let query = query_for(

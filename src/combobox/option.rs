@@ -62,7 +62,7 @@ pub(super) fn mount_option(
         })
         .unwrap_or(false)
     } else {
-        state.cursor.current().ok().flatten().as_ref() == Some(&member)
+        glory::core::untracked(|| state.cursor.current().ok().flatten().as_ref() == Some(&member))
     };
     let is_active = state
         .active_slots
@@ -124,7 +124,7 @@ pub(super) fn mount_option(
     let plain = common.unstyled;
     let styled_key = option.key.as_str().to_owned();
     let style: Vary<Style> = if plain && styled.window.is_none() {
-        Style::new().into()
+        base.into()
     } else {
         scope
             .bond(move || {

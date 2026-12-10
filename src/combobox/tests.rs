@@ -473,6 +473,39 @@ fn maximum_embellished_rows_fit_with_all_options_and_overflow_rejects_before_nod
     }
 }
 #[test]
+fn unstyled_options_keep_passive_row_layout() {
+    let app = App::memory();
+    app.mount(
+        combobox("unstyled-content")
+            .unstyled()
+            .default_open(true)
+            .option(crate::select_option("rust", "Rust"))
+            .option_content("rust", crate::SelectOptionContent::default().leading("R")),
+    )
+    .unwrap();
+    let tree = app.tree();
+    let id = nodes(&app)
+        .into_iter()
+        .find(|id| {
+            tree.node(*id)
+                .unwrap()
+                .descriptor
+                .view()
+                .classes
+                .iter()
+                .any(|class| class == "sapid-combobox-option")
+        })
+        .unwrap();
+    let descriptor = tree.node(id).unwrap().descriptor.view();
+    assert_eq!(
+        descriptor.style.get_display(),
+        Some(glory::style::Display::Flex)
+    );
+    assert_eq!(descriptor.style.get_gap(), Some(8.));
+    assert_eq!(descriptor.style.get_background(), None);
+}
+
+#[test]
 fn passive_content_rejects_unknown_keys_and_unbounded_text_before_nodes() {
     for (key, text) in [
         ("missing", "Description".to_owned()),
