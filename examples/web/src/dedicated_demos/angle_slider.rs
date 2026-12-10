@@ -26,18 +26,13 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                 when(label, move || {
                     text()
                         .class("site-angle-value")
-                        .style(Style {
-                            display: Some(Display::Flex),
-                            align: Some(Align::Center),
-                            justify: Some(Justify::Center),
-                            ..Style::new()
+                        .style(Style::new()
                                 .position(Position::Absolute)
                                 .left(Length::Px(0.))
                                 .top(Length::Px(0.))
                                 .width(Length::Percent(100.))
                                 .height(Length::Percent(100.))
-                                .pointer_events(glory::style::PointerEvents::None)
-                        })
+                                .pointer_events(glory::style::PointerEvents::None).display(Display::Flex).align(Align::Center).justify(Justify::Center))
                         .content(angle.map(|v| format!("{v:.0}")))
                 }),
             ));

@@ -1,8 +1,8 @@
 use glory::prelude::*;
-use std::rc::Rc;
+use std::sync::Arc;
 pub fn demo(theme: sapid::Theme) -> impl Widget {
     widget(move |scope| {
-        let document = scope.cage(Rc::new(sapid::RichDocument::default()));
+        let document = scope.cage(Arc::new(sapid::RichDocument::default()));
         let accept = scope.cage(true);
         sapid::stack()
             .theme(theme.clone())

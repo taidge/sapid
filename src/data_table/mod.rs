@@ -8,6 +8,7 @@ use crate::{
     state::{Control, Dirty, Value},
 };
 use glory::render::{NodeId, Role, Semantics, SortDirection, TableMetadata};
+use glory::style::StylePatch;
 use glory::style::{Display, Edges, FlexDirection, Length, Overflow, Style};
 use glory::ui::{Result, Widget, list::ListStats};
 use glory::{Cage, Scope, Vary};
@@ -394,7 +395,7 @@ impl DataTable {
 }
 fn fixed_width(width: f64) -> Style {
     let mut style = Style::new().width(Length::Px(width));
-    style.shrink = Some(0.);
+    style.apply_patch(StylePatch::Shrink(Some(0.)));
     style
 }
 fn row_style() -> Style {
@@ -408,17 +409,35 @@ fn metadata(value: TableMetadata) -> Option<Box<Semantics>> {
         ..Default::default()
     }))
 }
-fn column_index(
-    columns: &[DataColumn],
-    query: &DataTableQuery,
-    index: usize,
-    selectable: bool,
-) -> u16 {
-    (usize::from(selectable)
-        + columns[..index]
-            .iter()
-            .filter(|column| !query.hidden.contains(&column.key))
-            .count()) as u16
+#[derive(PartialEq, Eq)]
+struct ColumnLayout {
+    hidden: BTreeSet<String>,
+    cells: Vec<(bool, u16)>,
+    visible_count: u16,
+    total_width: u32,
+}
+
+impl ColumnLayout {
+    fn compute(columns: &[DataColumn], hidden: &BTreeSet<String>, selectable: bool) -> Self {
+        let mut visible_so_far = u16::from(selectable);
+        let mut total_width = u32::from(selectable) * 48;
+        let mut cells = Vec::with_capacity(columns.len());
+        for column in columns {
+            let is_hidden = hidden.contains(&column.key);
+            let col_index = visible_so_far;
+            if !is_hidden {
+                visible_so_far += 1;
+                total_width += u32::from(column.width);
+            }
+            cells.push((is_hidden, col_index));
+        }
+        Self {
+            hidden: hidden.clone(),
+            cells,
+            visible_count: visible_so_far,
+            total_width,
+        }
+    }
 }
 impl Widget for DataTable {
     fn build(&mut self, scope: &Scope) -> Result {
@@ -530,6 +549,47 @@ impl Widget for DataTable {
             .node_ref(root)
             .show_in(scope)?;
         let parent = scope.child_in(root.get().ok_or(glory::ui::Error::Gone)?)?;
+        let selectable = self.selectable;
+        let column_count = columns.len();
+        let layout_columns = columns.clone();
+        let initial_layout =
+            query.with(|q| ColumnLayout::compute(&layout_columns, &q.hidden, selectable));
+        let column_layout = scope.cage(Rc::new(initial_layout));
+        scope.structural(move || {
+            let next = query.with(|q| {
+                let unchanged = glory::core::untracked(|| {
+                    column_layout.with(|current| current.hidden == q.hidden)
+                });
+                if unchanged {
+                    None
+                } else {
+                    Some(Rc::new(ColumnLayout::compute(
+                        &layout_columns,
+                        &q.hidden,
+                        selectable,
+                    )))
+                }
+            });
+            if let Some(next) = next {
+                column_layout.revise(|current| *current = next);
+            }
+        });
+        let active_sort = scope.cage(query.with(|q| q.request.sort.clone()));
+        scope.structural(move || {
+            let next = query.with(|q| {
+                let unchanged = glory::core::untracked(|| {
+                    active_sort.with(|current| current == &q.request.sort)
+                });
+                if unchanged {
+                    None
+                } else {
+                    Some(q.request.sort.clone())
+                }
+            });
+            if let Some(next) = next {
+                active_sort.revise(|current| *current = next);
+            }
+        });
         let theme = self.common.theme.clone();
         let enabled = self.common.enabled.clone();
         let size = self.common.size;
@@ -563,28 +623,24 @@ impl Widget for DataTable {
                 .node_ref(visibility)
                 .show_in(&parent)?;
             let visibility_scope = parent.child_in(visibility.get().unwrap())?;
-            for column in columns.iter() {
+            for (col_idx, column) in columns.iter().enumerate() {
                 let key = column.key.clone();
                 let name = format!("Show {}", column.label);
                 let edit = controller.clone();
                 let weak = scope.downgrade();
-                let current = key.clone();
-                let validation = columns.clone();
                 let source = enabled.clone();
-                let visibility_key = key.clone();
                 let active = scope.bond(move || {
                     source.get()
-                        && (query.with(|q| {
-                            q.hidden.contains(&visibility_key)
-                                || q.hidden.len() + 1 < validation.len()
-                        }))
+                        && column_layout
+                            .with(|l| l.cells[col_idx].0 || l.hidden.len() + 1 < column_count)
                 });
+                let checked = scope.bond(move || column_layout.with(|l| !l.cells[col_idx].0));
                 let mut check = crate::checkbox()
                     .theme(theme.clone())
                     .size(size)
                     .label(name)
                     .enabled(active)
-                    .checked(query.map(move |q| !q.hidden.contains(&current)))
+                    .checked(checked)
                     .on_checked_change(move |checked| {
                         if let Err(error) = edit.propose(|q| {
                             if checked {
@@ -612,20 +668,8 @@ impl Widget for DataTable {
             .show_in(&parent)?;
         let horizontal = parent.child_in(scroll.get().unwrap())?;
         let table = horizontal.cage(None);
-        let selectable = self.selectable;
-        let widths = columns.clone();
-        let total_width = scope.bond(move || {
-            f64::from(
-                u32::from(selectable) * 48
-                    + widths
-                        .iter()
-                        .filter(|column| !query.with(|q| q.hidden.contains(&column.key)))
-                        .map(|column| u32::from(column.width))
-                        .sum::<u32>(),
-            )
-        });
+        let total_width = scope.bond(move || column_layout.with(|l| f64::from(l.total_width)));
         let table_style = scope.bond(move || Style::new().min_width(Length::Px(total_width.get())));
-        let column_count = columns.len();
         let total = scope.bond(move || {
             metadata(TableMetadata::Table {
                 rows: resolved
@@ -633,9 +677,7 @@ impl Widget for DataTable {
                     .and_then(|total| u32::try_from(total).ok())
                     .and_then(|total| total.checked_add(1))
                     .filter(|count| *count < u32::MAX),
-                columns: Some(
-                    (columns_count(query, column_count) + usize::from(selectable)) as u16,
-                ),
+                columns: Some(column_layout.with(|l| l.visible_count)),
             })
         });
         let name = self
@@ -671,22 +713,20 @@ impl Widget for DataTable {
         }
         for (index, column) in columns.iter().enumerate() {
             let key = column.key.clone();
-            let layout = columns.clone();
-            let visible = key.clone();
             let sort_key = key.clone();
             let sortable = column.sortable;
             let header = scope.bond(move || {
-                let q = query.get();
+                let (hidden, col_idx) = column_layout.with(|l| l.cells[index]);
                 Some(Box::new(Semantics {
-                    hidden: q.hidden.contains(&visible),
+                    hidden,
                     sort: if sortable {
-                        column_sort(&q, &sort_key)
+                        active_sort.with(|sort| sort_direction(sort.as_ref(), &sort_key))
                     } else {
                         None
                     },
                     table: Some(TableMetadata::Cell {
                         row: 0,
-                        column: column_index(&layout, &q, index, selectable),
+                        column: col_idx,
                         row_span: 1,
                         column_span: 1,
                         headers: vec![],
@@ -708,7 +748,7 @@ impl Widget for DataTable {
                     format!(
                         "{}{}",
                         label,
-                        match query.with(|q| column_sort(q, &sort_key)) {
+                        match active_sort.with(|sort| sort_direction(sort.as_ref(), &sort_key)) {
                             Some(SortDirection::Ascending) => " ↑",
                             Some(SortDirection::Descending) => " ↓",
                             _ => "",
@@ -824,20 +864,14 @@ impl Widget for DataTable {
                                 })
                                 .unwrap_or_default()
                         });
-                        let column_key = column.key.clone();
-                        let metadata_columns = columns.clone();
                         let meta = row_scope.bond(move || {
-                            let q = query.get();
+                            let (hidden, col_idx) =
+                                column_layout.with(|l| l.cells[column_index_value]);
                             Some(Box::new(Semantics {
-                                hidden: q.hidden.contains(&column_key),
+                                hidden,
                                 table: Some(TableMetadata::Cell {
                                     row: offset.get() + index.get() as u32,
-                                    column: column_index(
-                                        &metadata_columns,
-                                        &q,
-                                        column_index_value,
-                                        selectable,
-                                    ),
+                                    column: col_idx,
                                     row_span: 1,
                                     column_span: 1,
                                     headers: vec![],
@@ -850,10 +884,12 @@ impl Widget for DataTable {
                             .overflow_x(Overflow::Clip)
                             .overflow_y(Overflow::Clip);
                         if !unstyled {
-                            style.padding = Some(Edges::all(8.));
-                            style.color = Some(theme.foreground);
-                            style.font_size = theme.label(size).font_size;
-                            style.background = Some(theme.surface);
+                            style.apply_patch(StylePatch::Padding(Some(Edges::all(8.))));
+                            style.apply_patch(StylePatch::Color(Some(theme.foreground)));
+                            style.apply_patch(StylePatch::FontSize(
+                                theme.label(size).get_font_size(),
+                            ));
+                            style.apply_patch(StylePatch::Background(Some(theme.surface)));
                         }
                         let mut cell = glory::ui::view()
                             .class("sapid-data-table-cell")
@@ -972,11 +1008,8 @@ impl Widget for DataTable {
         Ok(())
     }
 }
-fn columns_count(query: Cage<DataTableQuery>, count: usize) -> usize {
-    query.with(|q| count - q.hidden.len())
-}
-fn column_sort(query: &DataTableQuery, key: &str) -> Option<SortDirection> {
-    Some(match &query.request.sort {
+fn sort_direction(sort: Option<&DataSort>, key: &str) -> Option<SortDirection> {
+    Some(match sort {
         Some(sort) if sort.column == key => {
             if sort.descending {
                 SortDirection::Descending

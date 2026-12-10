@@ -86,10 +86,7 @@ pub fn form(scope: &Scope, theme: Theme) -> (impl Widget + use<>, State) {
                         .length(4)
                         .default_value("0000")
                         .unstyled()
-                        .style(Style {
-                            font_size: Some(24.),
-                            ..Style::new()
-                        }),
+                        .style(Style::new().font_size(24.)),
                     glory::ui::input()
                         .name("Unrelated draft")
                         .class("pin-draft")

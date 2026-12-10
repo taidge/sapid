@@ -13,7 +13,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
         .max_height(112.)
         .labels("Read the full walking guide", "Show a shorter guide")
         .illustration(
-            sapid::image(format!("{media}/alpine-lake-photo.png"))
+            sapid::image(format!("{media}/alpine-lake-photo.webp"))
                 .theme(theme)
                 .alt("The lakeside village below the alpine peaks")
                 .width(Length::Percent(44.))

@@ -11,13 +11,13 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
         let images = scope.cage(vec![
             sapid::lightbox_image(
                 "lake",
-                media("alpine-lake-photo.png"),
+                media("alpine-lake-photo.webp"),
                 "A fictional alpine village beside a lake",
             )
             .caption("Morning beside an imaginary alpine lake"),
             sapid::lightbox_image(
                 "portrait",
-                media("team-member-photo.png"),
+                media("team-member-photo.webp"),
                 "A fictional team member in a workspace",
             )
             .caption("A fictional team portrait"),
@@ -30,8 +30,8 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
         let _ = (accept, first_close);
         let mut cards = Vec::new();
         for (key, file, label) in [
-            ("lake", "alpine-lake-photo.png", "Open lake photo"),
-            ("portrait", "team-member-photo.png", "Open portrait photo"),
+            ("lake", "alpine-lake-photo.webp", "Open lake photo"),
+            ("portrait", "team-member-photo.webp", "Open portrait photo"),
         ] {
             cards.push(
                 sapid::stack()

@@ -28,7 +28,7 @@ impl Render for Host {
             ..Default::default()
         }
     }
-    fn apply(&mut self, m: &[Mutation]) -> Result<Receipt, Error> {
+    fn apply(&mut self, m: &[Mutation]) -> Result<Receipt, glory::render::ApplyError> {
         self.tree.apply(m)
     }
     fn request(&mut self, q: Query, t: QueryToken) -> Result<(), Error> {
@@ -374,7 +374,7 @@ fn themes_unstyled_slots_and_native_unavailable_are_explicit() {
                 .descriptor
                 .view()
                 .style
-                .background,
+                .get_background(),
             Some(theme.input)
         );
         app.dispatch(id, Event::Activate).unwrap();

@@ -18,31 +18,25 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                         sapid::empty_state()
                             .theme(empty_theme.clone())
                             .size(controls::size_value(size.get().as_deref().unwrap_or("lg")))
-                            .style(align.map(|s| Style {
-                                align: Some(match s.as_deref() {
+                            .style(align.map(|s| Style::new().align(match s.as_deref() {
                                     Some("start") => Align::Start,
                                     Some("end") => Align::End,
                                     _ => Align::Center,
-                                }),
-                                ..Style::new()
-                            }))
+                                })))
                             .illustration(
                                 glory::ui::graphic()
                                     .drawing(sapid::Icon::Search.drawing(empty_theme.muted))
                                     .style(background.map({
                                         let soft = Color(241,243,245,255);
-                                        move |on| Style {
-                                            background: Some(if *on {
-                                                soft
-                                            } else {
-                                                Color(0, 0, 0, 0)
-                                            }),
-                                            ..Style::new()
+                                        move |on| Style::new()
                                                 .width(Length::Px(if *on {80.} else {48.}))
                                                 .height(Length::Px(if *on {80.} else {48.}))
                                                 .padding(Edges::all(if *on {18.} else {2.}))
-                                                .radius(40.)
-                                        }
+                                                .radius(40.).background(if *on {
+                                                soft
+                                            } else {
+                                                Color(0, 0, 0, 0)
+                                            })
                                     })),
                             )
                             .title("No results found")
@@ -95,16 +89,16 @@ mod controls {
                 .fill((
                     col()
                         .class("site-playground-preview")
-                        .style(Style {
-                            grow: Some(1.0),
-                            align: Some(Align::Center),
-                            justify: Some(Justify::Center),
-                            ..Style::new()
+                        .style(
+                            Style::new()
                                 .display(Display::Flex)
                                 .flex_direction(FlexDirection::Column)
                                 .gap(16.0)
                                 .min_width(Length::Px(180.0))
-                        })
+                                .grow(1.0)
+                                .align(Align::Center)
+                                .justify(Justify::Center),
+                        )
                         .fill(preview),
                     col()
                         .class("site-playground-controls")

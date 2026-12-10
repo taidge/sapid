@@ -100,9 +100,12 @@ fn every_base_color_is_customizable_and_construction_has_no_light_or_dark_replac
         .unwrap();
         let tree = app.tree();
         let root = tree.node(tree.roots()[0]).unwrap();
-        assert_eq!(root.descriptor.view().style.background, Some(base.canvas));
+        assert_eq!(
+            root.descriptor.view().style.get_background(),
+            Some(base.canvas)
+        );
         let button = tree.node(root.children[0]).unwrap().descriptor.view();
-        assert_eq!(button.style.background, Some(base.accent));
+        assert_eq!(button.style.get_background(), Some(base.accent));
         assert!(
             button
                 .classes
@@ -318,13 +321,13 @@ fn formerly_embedded_status_shadow_and_checker_colors_follow_custom_roles() {
         let d = n.descriptor.view();
         pending.extend(n.children.iter().copied());
         if d.classes.iter().any(|c| c == "sapid-alert") {
-            assert_eq!(d.style.background, Some(custom));
-            assert_eq!(d.style.color, Some(custom));
+            assert_eq!(d.style.get_background(), Some(custom));
+            assert_eq!(d.style.get_color(), Some(custom));
             alerts += 1;
         }
         if d.classes.iter().any(|c| c == "sapid-paper") {
             assert!(
-                matches!(d.style.box_shadow,Some(BoxShadow::Outset(Shadow{color,..})) if color==custom)
+                matches!(d.style.get_box_shadow(),Some(BoxShadow::Outset(Shadow{color,..})) if color==custom)
             );
             papers += 1;
         }

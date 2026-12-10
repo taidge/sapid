@@ -1,6 +1,7 @@
 //! Bounded Drawer snap configuration. The host owns pointer capture and pixels;
 //! this module owns accepted application state and accessible snap buttons.
 use glory::render::{Event, EventKind, Semantics, SheetConfig};
+use glory::style::StylePatch;
 use glory::style::{Align, Color, Display, FlexWrap, Length, Style};
 use glory::ui::{Result, Widget};
 use glory::{Cage, Scope, Vary};
@@ -146,17 +147,17 @@ pub(crate) fn controls(
         }));
     let mut line = Style::new().width(Length::Px(48.0)).height(Length::Px(4.0));
     if !unstyled {
-        line.background = Some(color);
-        line.radius = Some(2.0);
+        line.apply_patch(StylePatch::Background(Some(color)));
+        line.apply_patch(StylePatch::Radius(Some(2.0)));
     }
     grip = grip
-        .style(Style {
-            display: Some(Display::Flex),
-            align: Some(Align::Center),
-            justify: Some(glory::style::Justify::Center),
-            min_height: Some(Length::Px(24.0)),
-            ..Style::new()
-        })
+        .style(
+            Style::new()
+                .display(Display::Flex)
+                .align(Align::Center)
+                .justify(glory::style::Justify::Center)
+                .min_height(Length::Px(24.0)),
+        )
         .fill(glory::ui::view().style(line));
     grip.show_in(scope)?;
     let mut buttons = glory::ui::view().class("sapid-sheet-snaps").style(

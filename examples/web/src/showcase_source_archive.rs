@@ -8,6 +8,9 @@ pub fn get(name: &str) -> String {
         .binary_search_by_key(&name, |&(key, _, _, _)| key)
         .unwrap_or_else(|_| panic!("unknown documentation source: {name}"));
     let (_, chunk_idx, offset, len) = ENTRIES[idx];
+    if len == 0 {
+        return String::new();
+    }
     let (comp_start, comp_len) = CHUNKS[usize::from(chunk_idx)];
     let chunk = miniz_oxide::inflate::decompress_to_vec(
         &ARCHIVE[comp_start as usize..(comp_start + comp_len) as usize],

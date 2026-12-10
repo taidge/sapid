@@ -10,7 +10,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .max_width(glory::style::Limit::Px(420.)),
             )
             .header(
-                sapid::image(media("alpine-lake-photo.png"))
+                sapid::image(media("alpine-lake-photo.webp"))
                     .theme(theme.clone())
                     .alt("An alpine village beside a turquoise lake")
                     .fit(glory::style::ObjectFit::Cover)

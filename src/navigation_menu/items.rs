@@ -1,5 +1,6 @@
 use super::*;
 use glory::render::{Current, FocusMode, LinkOpen};
+use glory::style::StylePatch;
 
 macro_rules! common {
     () => {
@@ -228,7 +229,7 @@ impl Widget for NavigationMenuLink {
             })
         });
         let mut style = self.common.theme.label(self.common.size);
-        style.color = Some(self.common.theme.accent_text);
+        style.apply_patch(StylePatch::Color(Some(self.common.theme.accent_text)));
         let mut link = configure!(
             self.common,
             glory::ui::link(),
@@ -528,13 +529,13 @@ impl Widget for NavigationMenuPanel {
             .class("sapid-navigation-menu-panel")
             .node_ref(panel_ref)
             .semantics(root.metadata(&entry, false))
-            .style(Style {
-                background: Some(self.common.theme.surface),
-                color: Some(self.common.theme.foreground),
-                ..Style::new()
+            .style(
+                Style::new()
                     .width(Length::Px(280.0))
                     .padding(Edges::all(12.0))
-            })
+                    .background(self.common.theme.surface)
+                    .color(self.common.theme.foreground),
+            )
             .on(EventKind::FocusWithin, move |event| {
                 if let Event::FocusWithin {
                     node,

@@ -1,6 +1,7 @@
 //! Shared finite presentation for static and keyed composite controls.
 use crate::{Size, Theme};
 use glory::render::Orientation;
+use glory::style::StylePatch;
 use glory::style::{
     Align, BorderStyle, Color, Display, Edges, FlexDirection, FlexWrap, Justify, Length, Style,
     WhiteSpace,
@@ -17,19 +18,19 @@ pub enum AccordionVariant {
 
 pub(crate) fn accordion_trigger(theme: &Theme, size: Size, leading: bool) -> Style {
     let mut style = theme.control(size);
-    style.display = Some(Display::Flex);
-    style.align = Some(Align::Center);
-    style.justify = Some(if leading {
+    style.apply_patch(StylePatch::Display(Some(Display::Flex)));
+    style.apply_patch(StylePatch::Align(Some(Align::Center)));
+    style.apply_patch(StylePatch::Justify(Some(if leading {
         Justify::Start
     } else {
         Justify::Between
-    });
-    style.gap = Some(12.);
-    style.background = Some(Color(0, 0, 0, 0));
-    style.border_width = Some(Edges::all(0.));
-    style.radius = Some(0.);
-    style.width = Some(Length::Percent(100.));
-    style.white_space = Some(WhiteSpace::Normal);
+    })));
+    style.apply_patch(StylePatch::Gap(Some(12.)));
+    style.apply_patch(StylePatch::Background(Some(Color(0, 0, 0, 0))));
+    style.apply_patch(StylePatch::BorderWidth(Some(Edges::all(0.))));
+    style.apply_patch(StylePatch::Radius(Some(0.)));
+    style.apply_patch(StylePatch::Width(Some(Length::Percent(100.))));
+    style.apply_patch(StylePatch::WhiteSpace(Some(WhiteSpace::Normal)));
     style
 }
 
@@ -42,7 +43,7 @@ pub(crate) fn accordion_item(
     let mut style = Style::new()
         .border_style(BorderStyle::Solid)
         .border_color(theme.border);
-    style.border_width = Some(match variant {
+    style.apply_patch(StylePatch::BorderWidth(Some(match variant {
         AccordionVariant::Default => Edges {
             top: 0.,
             right: 0.,
@@ -51,12 +52,12 @@ pub(crate) fn accordion_item(
         },
         AccordionVariant::Filled => Edges::all(0.),
         _ => Edges::all(1.),
-    });
+    })));
     if radius.is_some() || variant != AccordionVariant::Default {
-        style.radius = Some(radius.unwrap_or(theme.radius));
+        style.apply_patch(StylePatch::Radius(Some(radius.unwrap_or(theme.radius))));
     }
     if variant == AccordionVariant::Filled || variant == AccordionVariant::Separated && open {
-        style.background = Some(theme.surface);
+        style.apply_patch(StylePatch::Background(Some(theme.surface)));
     }
     style
 }
@@ -99,12 +100,12 @@ pub(crate) fn chevron(
                 ..Default::default()
             }
         }))
-        .style(Style {
-            shrink: Some(0.),
-            ..Style::new()
+        .style(
+            Style::new()
                 .width(Length::Px(size))
                 .height(Length::Px(size))
-        })
+                .shrink(0.),
+        )
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -124,27 +125,29 @@ pub(crate) fn tab(
     grow: bool,
 ) -> Style {
     let mut style = theme.control(size);
-    style.shrink = Some(0.);
-    style.grow = Some(if grow { 1. } else { 0. });
-    style.min_width = Some(Length::Px(0.));
-    style.white_space = Some(WhiteSpace::NoWrap);
-    style.color = Some(if selected {
+    style.apply_patch(StylePatch::Shrink(Some(0.)));
+    style.apply_patch(StylePatch::Grow(Some(if grow { 1. } else { 0. })));
+    style.apply_patch(StylePatch::MinWidth(Some(Length::Px(0.))));
+    style.apply_patch(StylePatch::WhiteSpace(Some(WhiteSpace::NoWrap)));
+    style.apply_patch(StylePatch::Color(Some(if selected {
         theme.accent_text
     } else {
         theme.foreground
-    });
-    style.background = Some(Color(0, 0, 0, 0));
-    style.border_color = Some(if selected {
+    })));
+    style.apply_patch(StylePatch::Background(Some(Color(0, 0, 0, 0))));
+    style.apply_patch(StylePatch::BorderColor(Some(if selected {
         theme.accent
     } else {
         Color(0, 0, 0, 0)
-    });
-    style.radius = Some(if variant != TabsVariant::Default {
-        theme.radius
-    } else {
-        0.
-    });
-    style.border_width = Some(match variant {
+    })));
+    style.apply_patch(StylePatch::Radius(Some(
+        if variant != TabsVariant::Default {
+            theme.radius
+        } else {
+            0.
+        },
+    )));
+    style.apply_patch(StylePatch::BorderWidth(Some(match variant {
         TabsVariant::Pills => Edges::all(0.),
         TabsVariant::Outline => Edges::all(1.),
         TabsVariant::Default if axis == Orientation::Vertical => Edges {
@@ -159,15 +162,15 @@ pub(crate) fn tab(
             right: 0.,
             bottom: 2.,
         },
-    });
+    })));
     if selected {
-        style.font_weight = Some(600.);
+        style.apply_patch(StylePatch::FontWeight(Some(600.)));
         if variant == TabsVariant::Pills {
-            style.background = Some(theme.accent);
-            style.color = Some(theme.on_accent);
+            style.apply_patch(StylePatch::Background(Some(theme.accent)));
+            style.apply_patch(StylePatch::Color(Some(theme.on_accent)));
         } else if variant == TabsVariant::Outline {
-            style.background = Some(theme.surface);
-            style.border_color = Some(theme.border);
+            style.apply_patch(StylePatch::Background(Some(theme.surface)));
+            style.apply_patch(StylePatch::BorderColor(Some(theme.border)));
         }
     }
     style
@@ -191,28 +194,30 @@ pub(crate) fn tab_list(
         } else {
             0.
         });
-    style.shrink = Some(0.);
+    style.apply_patch(StylePatch::Shrink(Some(0.)));
     if axis == Orientation::Horizontal {
-        style.flex_wrap = Some(FlexWrap::Wrap);
+        style.apply_patch(StylePatch::FlexWrap(Some(FlexWrap::Wrap)));
     }
     if !unstyled && variant != TabsVariant::Pills {
-        style.border_style = Some(BorderStyle::Solid);
-        style.border_color = Some(theme.border);
-        style.border_width = Some(if axis == Orientation::Horizontal {
-            Edges {
-                bottom: 1.,
-                top: 0.,
-                left: 0.,
-                right: 0.,
-            }
-        } else {
-            Edges {
-                right: 1.,
-                top: 0.,
-                left: 0.,
-                bottom: 0.,
-            }
-        });
+        style.apply_patch(StylePatch::BorderStyle(Some(BorderStyle::Solid)));
+        style.apply_patch(StylePatch::BorderColor(Some(theme.border)));
+        style.apply_patch(StylePatch::BorderWidth(Some(
+            if axis == Orientation::Horizontal {
+                Edges {
+                    bottom: 1.,
+                    top: 0.,
+                    left: 0.,
+                    right: 0.,
+                }
+            } else {
+                Edges {
+                    right: 1.,
+                    top: 0.,
+                    left: 0.,
+                    bottom: 0.,
+                }
+            },
+        )));
     }
     style
 }
@@ -220,8 +225,8 @@ pub(crate) fn tab_list(
 pub(crate) fn tabs_root(axis: Orientation) -> Style {
     let mut style = crate::composite::column(0.);
     if axis == Orientation::Vertical {
-        style.flex_direction = Some(FlexDirection::Row);
+        style.apply_patch(StylePatch::FlexDirection(Some(FlexDirection::Row)));
     }
-    style.min_width = Some(Length::Px(0.));
+    style.apply_patch(StylePatch::MinWidth(Some(Length::Px(0.))));
     style
 }

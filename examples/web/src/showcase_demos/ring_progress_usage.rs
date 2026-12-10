@@ -7,10 +7,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
         .size(120.)
         .thickness(12.)
         .label("Application data usage")
-        .style(Style {
-            font_size: Some(12.),
-            ..Style::new()
-        })
+        .style(Style::new().font_size(12.))
         .sections([
             sapid::ProgressSection::new(40., Color(21, 170, 191, 255)),
             sapid::ProgressSection::new(15., Color(253, 126, 20, 255)),

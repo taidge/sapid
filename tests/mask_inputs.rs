@@ -27,7 +27,7 @@ impl Render for Capture {
     fn drain(&mut self, v: &mut Vec<Input>) {
         self.tree.drain(v)
     }
-    fn apply(&mut self, m: &[Mutation]) -> std::result::Result<Receipt, glory::render::Error> {
+    fn apply(&mut self, m: &[Mutation]) -> std::result::Result<Receipt, glory::render::ApplyError> {
         self.tree.apply(m)
     }
     fn action(&mut self, a: Action) -> std::result::Result<(), glory::render::Error> {

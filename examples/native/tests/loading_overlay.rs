@@ -36,14 +36,12 @@ fn native_loading_mask_has_real_alpha_geometry_hit_blocking_and_an_opaque_spinne
         let content_ref = app.scope().cage(None);
         let mask_ref = app.scope().cage(None);
         let root_ref = app.scope().cage(None);
-        let red = Style {
-            background: Some(Color(255, 0, 0, 255)),
-            border_width: Some(Edges::all(0.)),
-            radius: Some(0.),
-            ..Style::new()
-                .width(Length::Px(120.))
-                .height(Length::Px(100.))
-        };
+        let red = Style::new()
+            .width(Length::Px(120.))
+            .height(Length::Px(100.))
+            .background(Color(255, 0, 0, 255))
+            .border_width(Edges::all(0.))
+            .radius(0.);
         host.mount(
             sapid::loading_overlay(loading)
                 .theme(theme.clone())
@@ -133,12 +131,12 @@ fn native_decorative_mask_has_pixels_but_passes_real_hits_through_its_full_box()
             .opacity(0.5)
             .style(Style::new().width(Length::Px(120.)))
             .fill(
-                glory::ui::view().style(Style {
-                    background: Some(Color(255, 0, 0, 255)),
-                    ..Style::new()
+                glory::ui::view().style(
+                    Style::new()
                         .width(Length::Px(120.))
                         .height(Length::Px(100.))
-                }),
+                        .background(Color(255, 0, 0, 255)),
+                ),
             ),
     )
     .unwrap();

@@ -86,15 +86,15 @@ fn themed_text_variants_have_distinct_metrics_and_preserve_custom_declarations()
         .descriptor
         .view()
         .style;
-    assert_eq!(body.color, Some(Theme::green_dark().foreground));
-    assert!(lead.font_size > body.font_size);
+    assert_eq!(body.get_color(), Some(Theme::green_dark().foreground));
+    assert!(lead.get_font_size() > body.get_font_size());
     assert_eq!(
         tree.node(find(&app, "muted"))
             .unwrap()
             .descriptor
             .view()
             .style
-            .color,
+            .get_color(),
         Some(Theme::green_dark().muted)
     );
     let style = &tree
@@ -103,11 +103,11 @@ fn themed_text_variants_have_distinct_metrics_and_preserve_custom_declarations()
         .descriptor
         .view()
         .style;
-    assert_eq!(style.font_size, Some(13.0));
-    assert_eq!(style.line_height, Some(19.0));
-    assert_eq!(style.font_weight, Some(600.0));
-    assert_eq!(style.color, Some(Color(10, 20, 30, 255)));
-    assert_eq!(style.width, Some(Length::Px(80.0)));
+    assert_eq!(style.get_font_size(), Some(13.0));
+    assert_eq!(style.get_line_height(), Some(19.0));
+    assert_eq!(style.get_font_weight(), Some(600.0));
+    assert_eq!(style.get_color(), Some(Color(10, 20, 30, 255)));
+    assert_eq!(style.get_width(), Some(Length::Px(80.0)));
 }
 #[test]
 fn truncation_is_typed_keeps_full_text_and_false_omits_native_unsupported_property() {
@@ -131,10 +131,10 @@ fn truncation_is_typed_keeps_full_text_and_false_omits_native_unsupported_proper
         .unwrap()
         .descriptor
         .view();
-    assert_eq!(node.style.text_overflow, Some(TextOverflow::Ellipsis));
-    assert_eq!(node.style.overflow_x, Some(Overflow::Hidden));
-    assert_eq!(node.style.white_space, Some(WhiteSpace::NoWrap));
-    assert_eq!(node.style.display, Some(Display::Block));
+    assert_eq!(node.style.get_text_overflow(), Some(TextOverflow::Ellipsis));
+    assert_eq!(node.style.get_overflow_x(), Some(Overflow::Hidden));
+    assert_eq!(node.style.get_white_space(), Some(WhiteSpace::NoWrap));
+    assert_eq!(node.style.get_display(), Some(Display::Block));
     assert!(matches!(&node.props,Props::Text(p)if p.content=="Full accessible content"));
     assert_eq!(
         tree.node(find(&app, "plain"))
@@ -142,7 +142,7 @@ fn truncation_is_typed_keeps_full_text_and_false_omits_native_unsupported_proper
             .descriptor
             .view()
             .style
-            .text_overflow,
+            .get_text_overflow(),
         None
     );
 }
@@ -168,8 +168,8 @@ fn multiline_clamp_and_gradient_are_typed_and_preserve_full_semantic_text() {
         .unwrap()
         .descriptor
         .view();
-    assert_eq!(node.style.line_clamp, Some(3));
-    assert_eq!(node.style.text_gradient, Some(gradient));
+    assert_eq!(node.style.get_line_clamp(), Some(3));
+    assert_eq!(node.style.get_text_gradient(), Some(&gradient));
     assert!(
         matches!(&node.props, Props::Text(value) if value.content.contains("complete paragraph"))
     );
@@ -201,10 +201,7 @@ fn unstyled_removes_theme_but_keeps_explicit_text_and_truncation_declarations() 
             .unstyled()
             .font_size(18.0)
             .truncate(true)
-            .style(Style {
-                line_height: Some(24.0),
-                ..Style::new()
-            })
+            .style(Style::new().line_height(24.0))
             .content("Text"),
     )
     .unwrap();
@@ -215,10 +212,10 @@ fn unstyled_removes_theme_but_keeps_explicit_text_and_truncation_declarations() 
         .descriptor
         .view()
         .style;
-    assert_eq!(style.color, None);
-    assert_eq!(style.font_size, Some(18.0));
-    assert_eq!(style.line_height, Some(24.0));
-    assert_eq!(style.text_overflow, Some(TextOverflow::Ellipsis));
+    assert_eq!(style.get_color(), None);
+    assert_eq!(style.get_font_size(), Some(18.0));
+    assert_eq!(style.get_line_height(), Some(24.0));
+    assert_eq!(style.get_text_overflow(), Some(TextOverflow::Ellipsis));
 }
 #[test]
 fn reactive_content_updates_without_replacing_text_identity_or_heading_name() {
@@ -280,7 +277,7 @@ fn typography_context_explicitly_inherits_theme_size_and_unstyled() {
             .descriptor
             .view()
             .style
-            .color,
+            .get_color(),
         None
     );
 }

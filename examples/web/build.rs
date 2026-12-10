@@ -8,6 +8,8 @@ fn pack_example_sources() -> io::Result<()> {
     const CHUNK_TARGET_BYTES: usize = 32 * 1024;
     let destination = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo sets OUT_DIR"));
     let src_root = PathBuf::from("src");
+    // Watch the parent so an added source directory invalidates the archive.
+    println!("cargo:rerun-if-changed={}", src_root.display());
     let mut dirs = fs::read_dir(&src_root)?
         .collect::<Result<Vec<_>, _>>()?
         .into_iter()

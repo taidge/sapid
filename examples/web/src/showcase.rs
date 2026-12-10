@@ -448,10 +448,7 @@ fn palette_link(name: &str, choice: &Theme, selected: &str, active: bool) -> sap
             "site-palette"
         })
         .on_navigate(crate::showcase_host::palette_request)
-        .style(Style {
-            background: Some(choice.accent),
-            ..Style::new()
-        })
+        .style(Style::new().background(choice.accent))
         .name(format!("Use {name} palette"))
         .current(if active {
             Some(Current::Location)

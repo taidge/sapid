@@ -12,19 +12,19 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
             sapid::avatar("Blue user")
                 .theme(theme.clone())
                 .fallback_icon(sapid::Icon::User)
-                .style(Style {
-                    background: Some(theme.accent),
-                    color: Some(Color(255, 255, 255, 255)),
-                    ..Style::new()
-                }),
+                .style(
+                    Style::new()
+                        .background(theme.accent)
+                        .color(Color(255, 255, 255, 255)),
+                ),
             sapid::avatar("Vernon Ross")
                 .theme(theme.clone())
                 .fallback("VR")
-                .style(Style {
-                    background: Some(Color(255, 227, 227, 255)),
-                    color: Some(Color(224, 49, 49, 255)),
-                    ..Style::new()
-                }),
+                .style(
+                    Style::new()
+                        .background(Color(255, 227, 227, 255))
+                        .color(Color(224, 49, 49, 255)),
+                ),
             sapid::avatar("Favorite")
                 .theme(theme)
                 .fallback_icon(sapid::Icon::Star),

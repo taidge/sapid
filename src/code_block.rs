@@ -2,6 +2,7 @@
 use crate::appearance::{Common, configure, observe};
 use crate::code_model::*;
 use glory::render::{Event, EventKind, NodeId, Semantics, TextKind};
+use glory::style::StylePatch;
 use glory::style::{
     Color, Display, Edges, Family, FlexDirection, Length, Overflow, Style, WhiteSpace,
 };
@@ -291,12 +292,12 @@ fn build(config: &mut Config, scope: &Scope) -> Result {
     let theme = common.theme.clone();
     let unstyled = common.unstyled;
     let mut base = common.theme.label(common.size);
-    base.font_family = Some(vec![Family::Mono]);
-    base.font_weight = Some(400.);
-    base.background = Some(common.theme.input);
-    base.padding = Some(Edges::all(12.));
-    base.radius = Some(common.theme.radius);
-    base.min_width = Some(Length::Px(0.));
+    base.apply_patch(StylePatch::FontFamily(Some(vec![Family::Mono])));
+    base.apply_patch(StylePatch::FontWeight(Some(400.)));
+    base.apply_patch(StylePatch::Background(Some(common.theme.input)));
+    base.apply_patch(StylePatch::Padding(Some(Edges::all(12.))));
+    base.apply_patch(StylePatch::Radius(Some(common.theme.radius)));
+    base.apply_patch(StylePatch::MinWidth(Some(Length::Px(0.))));
     let mut root =
         configure!(common, glory::ui::view(), scope, "sapid-code-block", base).node_ref(reference);
     let owner = scope.id();
@@ -325,13 +326,11 @@ fn build(config: &mut Config, scope: &Scope) -> Result {
             .gap(16.)
             .overflow_x(Overflow::Auto),
     );
-    let gutter_style = Style {
-        color: (!unstyled).then_some(theme.muted),
-        white_space: Some(WhiteSpace::Pre),
-        font_family: Some(vec![Family::Mono]),
-        shrink: Some(0.),
-        ..Style::new()
-    };
+    let gutter_style = Style::new()
+        .with_patch(StylePatch::Color((!unstyled).then_some(theme.muted)))
+        .white_space(WhiteSpace::Pre)
+        .font_family(vec![Family::Mono])
+        .shrink(0.);
     if config.numbers {
         row = row.fill(
             glory::ui::view()
@@ -354,12 +353,12 @@ fn build(config: &mut Config, scope: &Scope) -> Result {
     row.fill(
         glory::ui::view()
             .class("sapid-code-source")
-            .style(Style {
-                white_space: Some(WhiteSpace::Pre),
-                font_family: Some(vec![Family::Mono]),
-                shrink: Some(0.),
-                ..Style::new()
-            })
+            .style(
+                Style::new()
+                    .white_space(WhiteSpace::Pre)
+                    .font_family(vec![Family::Mono])
+                    .shrink(0.),
+            )
             .fill(
                 glory::ui::each(spans)
                     .key(|value| value.0)
@@ -373,20 +372,20 @@ fn build(config: &mut Config, scope: &Scope) -> Result {
                                 .selectable(true)
                                 .class("sapid-code-token")
                                 .content(
-                                    scope.bond(move || {
-                                        span.with(|(_, value)| value.text.clone())
-                                    }),
+                                    scope.bond(move || span.with(|(_, value)| value.text.clone())),
                                 )
                                 .style(scope.bond(move || {
-                                    span.with(|(_, value)| Style {
-                                        color: if unstyled {
-                                            None
-                                        } else {
-                                            color(&theme, value.kind)
-                                        },
-                                        background: (!unstyled && value.highlighted)
-                                            .then_some(theme.accent_soft),
-                                        ..Style::new()
+                                    span.with(|(_, value)| {
+                                        Style::new()
+                                            .with_patch(StylePatch::Color(if unstyled {
+                                                None
+                                            } else {
+                                                color(&theme, value.kind)
+                                            }))
+                                            .with_patch(StylePatch::Background(
+                                                (!unstyled && value.highlighted)
+                                                    .then_some(theme.accent_soft),
+                                            ))
                                     })
                                 }))
                                 .show_in(scope)

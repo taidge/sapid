@@ -560,15 +560,13 @@ fn build_content(scope: &Scope, state: &State, theme: &crate::Theme, unstyled: b
         })
         .node_ref(viewport)
         .style(
-            Style {
-                position: Some(glory::style::Position::Relative),
-                ..Style::new()
-            }
-            .width(Length::Percent(100.))
-            .height(Length::Px(320.))
-            .min_width(Length::Px(0.))
-            .overflow_x(Overflow::Auto)
-            .overflow_y(Overflow::Auto),
+            Style::new()
+                .position(glory::style::Position::Relative)
+                .width(Length::Percent(100.))
+                .height(Length::Px(320.))
+                .min_width(Length::Px(0.))
+                .overflow_x(Overflow::Auto)
+                .overflow_y(Overflow::Auto),
         )
         .on(EventKind::Navigate, move |event| {
             if let Event::Navigate { from, command } = event
@@ -657,14 +655,14 @@ fn build_content(scope: &Scope, state: &State, theme: &crate::Theme, unstyled: b
             let swipe_origin = Cell::new(None);
             glory::ui::view()
                 .class("sapid-lightbox-swipe-surface")
-                .style(Style {
-                    position: Some(glory::style::Position::Absolute),
-                    top: Some(Length::Px(0.)),
-                    left: Some(Length::Px(0.)),
-                    ..Style::new()
+                .style(
+                    Style::new()
                         .width(Length::Percent(100.))
                         .height(Length::Percent(100.))
-                })
+                        .position(glory::style::Position::Absolute)
+                        .top(Length::Px(0.))
+                        .left(Length::Px(0.)),
+                )
                 .semantics(Some(Box::new(glory::render::Semantics {
                     swipe_capture: Some(glory::render::SwipeCapture {
                         axis: glory::render::Orientation::Vertical,

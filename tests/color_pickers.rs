@@ -148,7 +148,7 @@ fn standalone_picker_supports_swatches_only_full_width_and_atomic_selection() {
             .descriptor
             .view()
             .style
-            .width,
+            .get_width(),
         Some(glory::style::Length::Percent(100.))
     );
 

@@ -5,6 +5,7 @@ use crate::composite::{self, Callback, Observers};
 use crate::json_tree_model::*;
 use crate::state::{Control, Value};
 use glory::render::{DocumentPart, EventKind, TextKind};
+use glory::style::StylePatch;
 use glory::style::{Display, Edges, Family, Style};
 use glory::ui::{Result, Widget};
 use glory::{Bond, Cage, Scope, Vary};
@@ -279,12 +280,17 @@ fn show_row(
                 row.with(|item| {
                     if let Some((tree, index)) = item {
                         let node = &tree.nodes()[*index];
-                        style.color = Some(value_ink(&paint.theme, node.kind));
-                        style.background = paint.marks.get(&node.path).copied().or_else(|| {
-                            paint
-                                .matching(&node.path)
-                                .then_some(paint.theme.accent_soft)
-                        });
+                        style.apply_patch(StylePatch::Color(Some(value_ink(
+                            &paint.theme,
+                            node.kind,
+                        ))));
+                        style.apply_patch(StylePatch::Background(
+                            paint.marks.get(&node.path).copied().or_else(|| {
+                                paint
+                                    .matching(&node.path)
+                                    .then_some(paint.theme.accent_soft)
+                            }),
+                        ));
                     }
                 });
             }
@@ -343,10 +349,10 @@ fn branch(state: Rc<State>, item: Cage<Item>) -> Box<dyn Widget> {
         let row = scope.cage(None);
         let mut style = Style::new().display(Display::Block);
         if !state.unstyled {
-            style.padding = Some(Edges {
+            style.apply_patch(StylePatch::Padding(Some(Edges {
                 left: 12.,
                 ..Edges::all(0.)
-            });
+            })));
         }
         glory::ui::view()
             .document_part(DocumentPart::ListItem)
@@ -624,8 +630,8 @@ impl Widget for JsonViewer {
         });
         let reference = self.common.node_ref.unwrap_or_else(|| scope.cage(None));
         let mut style = self.common.theme.label(self.common.size);
-        style.font_family = Some(vec![Family::Mono]);
-        style.background = Some(self.common.theme.canvas);
+        style.apply_patch(StylePatch::FontFamily(Some(vec![Family::Mono])));
+        style.apply_patch(StylePatch::Background(Some(self.common.theme.canvas)));
         let mut root = configure!(
             self.common,
             glory::ui::view(),
