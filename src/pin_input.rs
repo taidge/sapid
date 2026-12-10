@@ -6,6 +6,7 @@ use crate::field::control_metadata;
 use crate::pin_model::{PinAlphabet, PinDomain, PinRejection};
 use crate::state::{Control, Dirty, Value};
 use glory::render::{Event, EventKind, InputAssist, InputAutofill, InputMode, Purpose, Semantics};
+use glory::style::StylePatch;
 use glory::style::{
     BorderStyle, Color, Display, Edges, Family, Length, Limit, Overflow, PointerEvents, Position,
     Style,
@@ -372,13 +373,13 @@ impl Widget for PinInput {
         })?;
         let styles = composite::validated(scope, &self.common.style, |style: &Style| {
             if style
-                .font_family
+                .get_font_family()
                 .as_ref()
                 .is_some_and(|faces| faces.len() != 1 || faces[0] != Family::Mono)
             {
                 return Err(invalid());
             }
-            if style.letter_spacing.is_some() {
+            if style.get_letter_spacing().is_some() {
                 return Err(invalid());
             }
             Ok(())
@@ -408,32 +409,42 @@ impl Widget for PinInput {
             }
         })?;
         let base = self.common.theme.control(self.common.size);
-        let font = base.font_size.unwrap_or(14.);
-        let height = base.min_height.unwrap_or(Length::Px(36.));
+        let font = base.get_font_size().unwrap_or(14.);
+        let height = base.get_min_height().unwrap_or(Length::Px(36.));
         let theme = self.common.theme.clone();
         let themed = !self.common.unstyled;
         self.common.style = scope
             .bond(move || {
                 let mut s = styles.get();
-                let font = s.font_size.unwrap_or(font);
-                s.font_family = Some(vec![Family::Mono]);
-                s.font_size.get_or_insert(font);
-                s.line_height.get_or_insert(font * 1.55);
-                s.width.get_or_insert(editor_width);
-                s.min_width.get_or_insert(Length::Px(0.));
-                s.max_width.get_or_insert(Limit::Percent(100.));
-                s.overflow_x.get_or_insert(Overflow::Auto);
+                let font = s.get_font_size().unwrap_or(font);
+                s.apply_patch(StylePatch::FontFamily(Some(vec![Family::Mono])));
+                s.apply_patch(StylePatch::FontSize(s.get_font_size().or(Some(font))));
+                s.apply_patch(StylePatch::LineHeight(
+                    s.get_line_height().or(Some(font * 1.55)),
+                ));
+                s.apply_patch(StylePatch::Width(s.get_width().or(Some(editor_width))));
+                s.apply_patch(StylePatch::MinWidth(
+                    s.get_min_width().or(Some(Length::Px(0.))),
+                ));
+                s.apply_patch(StylePatch::MaxWidth(
+                    s.get_max_width().or(Some(Limit::Percent(100.))),
+                ));
+                s.apply_patch(StylePatch::OverflowX(
+                    s.get_overflow_x().or(Some(Overflow::Auto)),
+                ));
                 let default_height = match height {
                     Length::Px(h) => Length::Px(h.max(font * 1.55)),
                     _ => height,
                 };
-                s.height.get_or_insert(default_height);
+                s.apply_patch(StylePatch::Height(s.get_height().or(Some(default_height))));
                 if themed {
-                    s.color.get_or_insert(if accepted.with(|v| v.enabled) {
-                        theme.foreground
-                    } else {
-                        theme.disabled_text
-                    });
+                    s.apply_patch(StylePatch::Color(s.get_color().or(Some(
+                        if accepted.with(|v| v.enabled) {
+                            theme.foreground
+                        } else {
+                            theme.disabled_text
+                        },
+                    ))));
                 }
                 s
             })
@@ -457,13 +468,15 @@ impl Widget for PinInput {
             .class("sapid-pin-frame")
             .style(scope.bond(move || {
                 let s = geometry.get();
-                Style {
-                    shrink: Some(0.),
-                    ..Style::new()
-                }
-                .position(Position::Relative)
-                .width(editor_width)
-                .height(s.height.filter(|h| *h != Length::Auto).unwrap_or(height))
+                Style::new()
+                    .shrink(0.)
+                    .position(Position::Relative)
+                    .width(editor_width)
+                    .height(
+                        s.get_height()
+                            .filter(|h| *h != Length::Auto)
+                            .unwrap_or(height),
+                    )
             }))
             .node_ref(frame)
             .show_in(&parent)?;
@@ -503,12 +516,13 @@ impl Widget for PinInput {
                             } else {
                                 theme.border
                             });
-                        s.background =
-                            Some(if accepted.with(|v| v.enabled && !v.metadata.readonly) {
+                        s.apply_patch(StylePatch::Background(Some(
+                            if accepted.with(|v| v.enabled && !v.metadata.readonly) {
                                 theme.input
                             } else {
                                 theme.disabled
-                            });
+                            },
+                        )));
                     }
                     s
                 }));
@@ -521,15 +535,15 @@ impl Widget for PinInput {
                 .fill(
                     glory::ui::text()
                         .class("sapid-pin-placeholder")
-                        .style(Style {
-                            display: Some(Display::Flex),
-                            align: Some(glory::style::Align::Center),
-                            justify: Some(glory::style::Justify::Center),
-                            color: Some(muted),
-                            ..Style::new()
+                        .style(
+                            Style::new()
                                 .width(Length::Percent(100.))
                                 .height(Length::Percent(100.))
-                        })
+                                .display(Display::Flex)
+                                .align(glory::style::Align::Center)
+                                .justify(glory::style::Justify::Center)
+                                .color(muted),
+                        )
                         .content(scope.bond(move || {
                             if accepted.with(|s| index >= s.value.len()) {
                                 placeholder.with(|s| s.chars().take(1).collect::<String>())
@@ -563,24 +577,22 @@ impl Widget for PinInput {
             )
             .node_ref(reference)
             .style(
-                Style {
-                    background: Some(Color(0, 0, 0, 0)),
-                    ..Style::new()
-                }
-                .display(Display::Block)
-                .position(Position::Relative)
-                .width(editor_width)
-                .height(Length::Percent(100.))
-                .min_width(Length::Px(0.))
-                .padding(Edges {
-                    left: padding,
-                    right: 1.,
-                    top: 0.,
-                    bottom: 0.,
-                })
-                .border_width(Edges::all(0.))
-                .letter_spacing(tracking)
-                .font_family([Family::Mono]),
+                Style::new()
+                    .background(Color(0, 0, 0, 0))
+                    .display(Display::Block)
+                    .position(Position::Relative)
+                    .width(editor_width)
+                    .height(Length::Percent(100.))
+                    .min_width(Length::Px(0.))
+                    .padding(Edges {
+                        left: padding,
+                        right: 1.,
+                        top: 0.,
+                        bottom: 0.,
+                    })
+                    .border_width(Edges::all(0.))
+                    .letter_spacing(tracking)
+                    .font_family([Family::Mono]),
             );
         if let Some(name) = self.common.name.take() {
             input = input.name(name);

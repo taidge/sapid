@@ -50,18 +50,16 @@ pub fn floating_indicator_form(theme: Theme) -> impl Widget {
                 glory::ui::view()
                     .class("floating-demo-layout")
                     .style(vertical.map(|vertical| {
-                        Style {
-                            align: Some(glory::style::Align::Start),
-                            flex_wrap: Some(glory::style::FlexWrap::Wrap),
-                            ..Style::new()
-                                .display(Display::Flex)
-                                .flex_direction(if *vertical {
-                                    FlexDirection::Column
-                                } else {
-                                    FlexDirection::Row
-                                })
-                                .gap(12.)
-                        }
+                        Style::new()
+                            .display(Display::Flex)
+                            .flex_direction(if *vertical {
+                                FlexDirection::Column
+                            } else {
+                                FlexDirection::Row
+                            })
+                            .gap(12.)
+                            .align(glory::style::Align::Start)
+                            .flex_wrap(glory::style::FlexWrap::Wrap)
                     }))
                     .fill(
                         glory::ui::each(keys)
@@ -132,10 +130,12 @@ pub fn floating_indicator_form(theme: Theme) -> impl Widget {
             .fill(indicator)
             .fill(
                 glory::ui::view()
-                    .style(Style {
-                        flex_wrap: Some(glory::style::FlexWrap::Wrap),
-                        ..Style::new().display(Display::Flex).gap(8.)
-                    })
+                    .style(
+                        Style::new()
+                            .display(Display::Flex)
+                            .gap(8.)
+                            .flex_wrap(glory::style::FlexWrap::Wrap),
+                    )
                     .fill(
                         button()
                             .theme(theme.clone())

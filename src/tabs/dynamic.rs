@@ -410,11 +410,11 @@ pub(super) fn build(widget: &mut Tabs, scope: &Scope, input: Items) -> Result {
     .fill(
         glory::ui::view()
             .class("sapid-tab-panels")
-            .style(glory::style::Style {
-                grow: Some(1.),
-                min_width: Some(glory::style::Length::Px(0.)),
-                ..Default::default()
-            })
+            .style(
+                glory::style::Style::new()
+                    .grow(1.)
+                    .min_width(glory::style::Length::Px(0.)),
+            )
             .fill(panels),
     )
     .on(EventKind::FocusWithin, move |event| {

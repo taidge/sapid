@@ -66,7 +66,7 @@ fn aspect_demo(theme: Theme) -> impl Widget {
             heading("Inside a flex container", &theme),
             sapid::group().theme(theme.clone()).gap(16.0).fill((
                 sapid::aspect_ratio(1.0).theme(theme.clone()).width(Length::Px(100.0))
-                    .style(Style { background: Some(theme.accent_soft), ..Style::new().radius(theme.radius) })
+                    .style(Style::new().radius(theme.radius).background(theme.accent_soft))
                     .fill(sapid::text().theme(theme.clone()).content("1 : 1")),
                 sapid::text().theme(theme.clone()).content("Set a width when placing a ratio frame in a flex layout. Children are centered inside the reserved frame and cannot increase its height."),
             )),
@@ -77,18 +77,12 @@ fn aspect_demo(theme: Theme) -> impl Widget {
 fn pane(label: impl Into<Vary<String>>, color: Color) -> impl Widget {
     view()
         .class("site-splitter-pane")
-        .style(Style {
-            background: Some(color),
-            color: Some(Color(255, 255, 255, 255)),
-            align: Some(Align::Center),
-            justify: Some(Justify::Center),
-            ..Style::new()
+        .style(Style::new()
                 .display(Display::Flex)
                 .width(Length::Percent(100.0))
                 .height(Length::Percent(100.0))
                 .min_width(Length::Px(0.0))
-                .min_height(Length::Px(0.0))
-        })
+                .min_height(Length::Px(0.0)).background(color).color(Color(255, 255, 255, 255)).align(Align::Center).justify(Justify::Center))
         .fill(text().content(label))
 }
 
@@ -115,10 +109,7 @@ fn splitter_extra_demos(theme: Theme) -> impl Widget {
     widget(move |scope| {
         let fixed_sidebar = view()
             .class("site-splitter-fixed-sidebar")
-            .style(Style {
-                shrink: Some(0.0),
-                ..Style::new().width(Length::Px(240.0)).max_width(Limit::Percent(45.0))
-            })
+            .style(Style::new().width(Length::Px(240.0)).max_width(Limit::Percent(45.0)).shrink(0.0))
             .fill(pane("Fixed 240px sidebar", Color(34, 139, 230, 255)));
         let fixed = view()
             .class("site-splitter-fixed-layout")
@@ -135,11 +126,7 @@ fn splitter_extra_demos(theme: Theme) -> impl Widget {
                     .default_value(60.0)
                     .min(20.0)
                     .max(80.0)
-                    .style(Style {
-                        grow: Some(1.0),
-                        min_width: Some(Length::Px(0.0)),
-                        ..Style::new().height(Length::Percent(100.0))
-                    }),
+                    .style(Style::new().height(Length::Percent(100.0)).grow(1.0).min_width(Length::Px(0.0))),
             ));
         let multiple = splitter_pair(&theme, "showcase-multiple", "Resize workspace groups", "Panel A", "Panel B")
             .class("site-splitter-multiple")

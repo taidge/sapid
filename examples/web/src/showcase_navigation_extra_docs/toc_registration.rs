@@ -62,10 +62,12 @@ mod fixture {
                 .fill(glory::ui::text().class("toc-status").content(status))
                 .fill(
                     glory::ui::row()
-                        .style(Style {
-                            flex_wrap: Some(glory::style::FlexWrap::Wrap),
-                            ..Style::new().display(Display::Flex).gap(8.)
-                        })
+                        .style(
+                            Style::new()
+                                .display(Display::Flex)
+                                .gap(8.)
+                                .flex_wrap(glory::style::FlexWrap::Wrap),
+                        )
                         .fill(
                             button()
                                 .theme(theme.clone())

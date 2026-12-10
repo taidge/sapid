@@ -1,6 +1,6 @@
 # Development checks
 
-CI uses stable Rust 1.98.0, including its rustfmt and Clippy components. The
+CI uses stable Rust 1.99.0, for compilation and Clippy, and uses rolling nightly rustfmt for formatting. The
 repository rustfmt configuration uses stable options only. Generated showcase
 sources use the same configuration as ordinary Rust sources.
 

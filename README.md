@@ -33,21 +33,21 @@ Try the focused [Markdown example](examples/markdown/README.md).
 - **Documented capabilities.** Each catalog item records implementation scope,
   tests and host boundaries instead of promising uniform platform support.
 
-> **Sapid 0.10.1 targets Glory 0.10.0 and compatible 0.10 patches.**
-> Rust **1.95+** is required. For source development, keep `sapid`, `glory`,
+> **This branch targets Glory 0.11.0 and compatible 0.11 patches.**
+> Rust **1.99+** is required. For source development, keep `sapid`, `glory`,
 > `apace`, `takia` and `wingy` as sibling repositories. See [development versions](docs/development-versions.md).
 
 ## Start building
 
-Add Sapid and Glory to your application:
+To use this branch with Glory 0.11, add:
 
 ```toml
 [dependencies]
-sapid = "0.10.1"
-glory = { version = "0.10.0", default-features = false }
+sapid = { git = "https://github.com/taidge/sapid", branch = "main" }
+glory = { version = "0.11.0", default-features = false }
 ```
 
-A Git or path dependency on Sapid uses the same registry Glory. To test edits to a
+The published Sapid 0.10.1 uses Glory 0.10. To test edits to a
 sibling Glory checkout, set `glory = { path = "../glory/crates/glory" }` under
 `[patch.crates-io]` in the consuming workspace.
 

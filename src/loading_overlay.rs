@@ -1,6 +1,7 @@
 //! Local decorative shading and an explicit busy, inert loading region.
 use crate::appearance::{Common, configure};
 use glory::render::{NodeId, Semantics};
+use glory::style::StylePatch;
 use glory::style::{Align, Color, Display, Justify, Length, PointerEvents, Position, Style};
 use glory::ui::{Children, IntoChildren, Result, Widget};
 use glory::{Cage, Scope, Vary};
@@ -160,14 +161,14 @@ fn name(value: &str) -> Result {
     Ok(())
 }
 fn positioned(mut style: Style) -> Result<Style> {
-    if style.position == Some(Position::Static) {
+    if style.get_position() == Some(Position::Static) {
         return Err(glory::render::Error::InvalidProps(
             "overlay wrapper requires a positioned containing block",
         )
         .into());
     }
-    if style.position.is_none() {
-        style.position = Some(Position::Relative);
+    if style.get_position().is_none() {
+        style.apply_patch(StylePatch::Position(Some(Position::Relative)));
     }
     Ok(style)
 }
@@ -232,23 +233,21 @@ impl Widget for Shade {
             .class("sapid-overlay-mask")
             .semantics(hidden)
             .style(
-                Style {
-                    background,
-                    align: Some(Align::Center),
-                    justify: Some(Justify::Center),
-                    ..Style::new()
-                }
-                .position(Position::Absolute)
-                .top(Length::Px(0.))
-                .right(Length::Px(0.))
-                .bottom(Length::Px(0.))
-                .left(Length::Px(0.))
-                .display(Display::Flex)
-                .pointer_events(if loading {
-                    PointerEvents::Auto
-                } else {
-                    PointerEvents::None
-                }),
+                Style::new()
+                    .with_patch(StylePatch::Background(background))
+                    .align(Align::Center)
+                    .justify(Justify::Center)
+                    .position(Position::Absolute)
+                    .top(Length::Px(0.))
+                    .right(Length::Px(0.))
+                    .bottom(Length::Px(0.))
+                    .left(Length::Px(0.))
+                    .display(Display::Flex)
+                    .pointer_events(if loading {
+                        PointerEvents::Auto
+                    } else {
+                        PointerEvents::None
+                    }),
             );
         if let Some(reference) = self.mask_ref {
             mask = mask.node_ref(reference);

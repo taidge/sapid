@@ -37,15 +37,15 @@ pub fn translation_form(theme: sapid::Theme) -> impl Widget {
                 sapid::visually_hidden().content("Balance 123"),
                 glory::ui::view()
                     .class("translation-clip")
-                    .style(Style {
-                        width: Some(Length::Px(80.)),
-                        height: Some(Length::Px(60.)),
-                        overflow_x: Some(glory::style::Overflow::Hidden),
-                        overflow_y: Some(glory::style::Overflow::Hidden),
-                        background: Some(Color(255, 255, 255, 255)),
-                        opacity: Some(0.5),
-                        ..Style::new()
-                    })
+                    .style(
+                        Style::new()
+                            .width(Length::Px(80.))
+                            .height(Length::Px(60.))
+                            .overflow_x(glory::style::Overflow::Hidden)
+                            .overflow_y(glory::style::Overflow::Hidden)
+                            .background(Color(255, 255, 255, 255))
+                            .opacity(0.5),
+                    )
                     .fill(
                         glory::ui::view()
                             .class("translation-parent")
@@ -59,12 +59,12 @@ pub fn translation_form(theme: sapid::Theme) -> impl Widget {
                                     .class("translation-cube")
                                     .node_ref(reference)
                                     .semantics(semantic)
-                                    .style(Style {
-                                        width: Some(Length::Px(20.)),
-                                        height: Some(Length::Px(20.)),
-                                        background: Some(Color(255, 0, 0, 255)),
-                                        ..Style::new()
-                                    }),
+                                    .style(
+                                        Style::new()
+                                            .width(Length::Px(20.))
+                                            .height(Length::Px(20.))
+                                            .background(Color(255, 0, 0, 255)),
+                                    ),
                             ),
                     ),
                 glory::ui::view()
@@ -78,10 +78,12 @@ pub fn translation_form(theme: sapid::Theme) -> impl Widget {
                     .name("Motion focus probe")
                     .default_value("Retained motion focus"),
                 glory::ui::view()
-                    .style(Style {
-                        flex_wrap: Some(glory::style::FlexWrap::Wrap),
-                        ..Style::new().display(Display::Flex).gap(8.)
-                    })
+                    .style(
+                        Style::new()
+                            .display(Display::Flex)
+                            .gap(8.)
+                            .flex_wrap(glory::style::FlexWrap::Wrap),
+                    )
                     .fill((
                         sapid::button()
                             .theme(theme.clone())

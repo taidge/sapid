@@ -3,7 +3,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
     widget(move |scope| {
         let shown = scope.cage(false);
         let marks = scope.cage(Vec::<(i32, i32, String)>::new());
-        let initial = std::rc::Rc::new(
+        let initial = std::sync::Arc::new(
             sapid::RichDocument::new(
                 [
                     "Toggle the control to reveal spaces and paragraph breaks.",
@@ -28,12 +28,12 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
             each(marks.map(|items| items.iter().cloned().enumerate().collect::<Vec<_>>()))
                 .key(Clone::clone)
                 .seed(|(_, (x, y, value))| {
-                    text().content(value).style(Style {
-                        position: Some(glory::style::Position::Absolute),
-                        left: Some(Length::Px(f64::from(x))),
-                        top: Some(Length::Px(f64::from(y))),
-                        ..Style::new()
-                    })
+                    text().content(value).style(
+                        Style::new()
+                            .position(glory::style::Position::Absolute)
+                            .left(Length::Px(f64::from(x)))
+                            .top(Length::Px(f64::from(y))),
+                    )
                 });
         view()
             .class("showcase-whitespace-editor")
@@ -72,7 +72,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
 fn observe_marks(
     scope: &Scope,
     shown: Cage<bool>,
-    document: Cage<std::rc::Rc<sapid::RichDocument>>,
+    document: Cage<std::sync::Arc<sapid::RichDocument>>,
     marks: Cage<Vec<(i32, i32, String)>>,
 ) -> glory::ui::Result {
     use std::{cell::Cell, rc::Rc};

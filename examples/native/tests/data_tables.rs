@@ -169,7 +169,7 @@ fn four_theme_native_data_tables_have_real_tracks_bounded_windows_and_focused_ro
                     .descriptor
                     .view()
                     .style
-                    .overflow_y
+                    .get_overflow_y()
                     == Some(glory::style::Overflow::Auto)
             })
             .unwrap();

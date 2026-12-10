@@ -1,3 +1,4 @@
+use glory::style::StylePatch;
 use glory::style::{Color, Length, Style};
 use glory::{
     apace::{Config, Raster, Renderer},
@@ -32,12 +33,12 @@ fn custom_opacity_uses_the_same_native_current_phase() {
                 ..Default::default()
             }))
             .content(|| {
-                glory::ui::view().style(Style {
-                    height: Some(Length::Px(80.)),
-                    width: Some(Length::Px(80.)),
-                    background: Some(Color(255, 0, 0, 255)),
-                    ..Style::new()
-                })
+                glory::ui::view().style(
+                    Style::new()
+                        .height(Length::Px(80.))
+                        .width(Length::Px(80.))
+                        .background(Color(255, 0, 0, 255)),
+                )
             }),
     )
     .unwrap();
@@ -90,13 +91,17 @@ fn authored_css_hiding_settles_exit_and_restoring_the_ancestor_does_not_replay()
     mounted.revise(|v| *v = false);
     app.flush().unwrap();
     assert!(editor.get().is_some());
-    ancestor.revise(|style| style.display = Some(glory::style::Display::None));
+    ancestor.revise(|style| {
+        style.apply_patch(StylePatch::Display(Some(glory::style::Display::None)));
+    });
     app.flush().unwrap();
     pixels(&renderer);
     app.pump().unwrap();
     assert!(editor.get().is_none());
     assert_eq!(*completed.borrow(), 1);
-    ancestor.revise(|style| style.display = None);
+    ancestor.revise(|style| {
+        style.apply_patch(StylePatch::Display(None));
+    });
     app.flush().unwrap();
     renderer.advance_time(1.).unwrap();
     pixels(&renderer);
@@ -144,12 +149,12 @@ fn real_native_opacity_delay_reversal_identity_and_revisioned_completion() {
             .content_policy(ContentPolicy::KeepMounted)
             .on_exited(move || completed.borrow_mut().push("exited"))
             .content(move || {
-                glory::ui::view().node_ref(body).style(Style {
-                    width: Some(Length::Px(80.)),
-                    height: Some(Length::Px(80.)),
-                    background: Some(Color(255, 0, 0, 255)),
-                    ..Style::new()
-                })
+                glory::ui::view().node_ref(body).style(
+                    Style::new()
+                        .width(Length::Px(80.))
+                        .height(Length::Px(80.))
+                        .background(Color(255, 0, 0, 255)),
+                )
             }),
     )
     .unwrap();

@@ -21,10 +21,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
             .theme(theme.clone())
             .label("Custom fill")
             .auto_contrast(true)
-            .style(Style {
-                background: Some(glory::style::Color(252, 215, 80, 255)),
-                ..Style::new()
-            }),
+            .style(Style::new().background(glory::style::Color(252, 215, 80, 255))),
     );
     sapid::group().theme(theme).gap(12.).fill(examples)
 }

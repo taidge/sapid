@@ -56,13 +56,13 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                                 .map(|label| {
                                     sapid::box_()
                                         .theme(theme.clone())
-                                        .style(Style {
-                                            background: Some(theme.accent_soft),
-                                            shrink: Some(0.),
-                                            ..Style::new()
+                                        .style(
+                                            Style::new()
                                                 .width(Length::Px(132.))
                                                 .padding(Edges::all(12.))
-                                        })
+                                                .background(theme.accent_soft)
+                                                .shrink(0.),
+                                        )
                                         .fill(sapid::text().theme(theme.clone()).content(label))
                                 }),
                             )),

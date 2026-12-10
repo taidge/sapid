@@ -1,6 +1,7 @@
 //! Named avatars with explicit text/vector fallback and host-owned image completion.
 use crate::appearance::{Common, configure};
 use glory::render::{NodeId, SemanticId, Semantics};
+use glory::style::StylePatch;
 use glory::style::{
     Align, BorderStyle, Display, Edges, Justify, Length, ObjectFit, Overflow, Style, WhiteSpace,
 };
@@ -175,34 +176,34 @@ impl Widget for Avatar {
         };
         let width = diameter(self.common.size);
         let mut base = self.common.theme.label(self.common.size);
-        base.display = Some(Display::InlineFlex);
-        base.align = Some(Align::Center);
-        base.justify = Some(Justify::Center);
-        base.width = Some(Length::Px(width));
-        base.height = Some(Length::Px(width));
-        base.shrink = Some(0.0);
-        base.radius = Some(match self.shape {
+        base.apply_patch(StylePatch::Display(Some(Display::InlineFlex)));
+        base.apply_patch(StylePatch::Align(Some(Align::Center)));
+        base.apply_patch(StylePatch::Justify(Some(Justify::Center)));
+        base.apply_patch(StylePatch::Width(Some(Length::Px(width))));
+        base.apply_patch(StylePatch::Height(Some(Length::Px(width))));
+        base.apply_patch(StylePatch::Shrink(Some(0.0)));
+        base.apply_patch(StylePatch::Radius(Some(match self.shape {
             AvatarShape::Circle => width / 2.0,
             AvatarShape::Square => self.common.theme.radius,
-        });
-        base.background = Some(self.common.theme.accent_soft);
-        base.color = Some(self.common.theme.accent_text);
-        base.font_weight = Some(600.0);
-        base.white_space = Some(WhiteSpace::NoWrap);
-        base.overflow_x = Some(Overflow::Hidden);
-        base.overflow_y = Some(Overflow::Hidden);
+        })));
+        base.apply_patch(StylePatch::Background(Some(self.common.theme.accent_soft)));
+        base.apply_patch(StylePatch::Color(Some(self.common.theme.accent_text)));
+        base.apply_patch(StylePatch::FontWeight(Some(600.0)));
+        base.apply_patch(StylePatch::WhiteSpace(Some(WhiteSpace::NoWrap)));
+        base.apply_patch(StylePatch::OverflowX(Some(Overflow::Hidden)));
+        base.apply_patch(StylePatch::OverflowY(Some(Overflow::Hidden)));
         if let Some(overlap) = self.overlap {
-            base.margin = Some(Edges {
+            base.apply_patch(StylePatch::Margin(Some(Edges {
                 top: 0.0,
                 right: 0.0,
                 bottom: 0.0,
                 left: -overlap,
-            });
-            base.border_width = Some(Edges::all(2.0));
-            base.border_style = Some(BorderStyle::Solid);
-            base.border_color = Some(self.common.theme.surface);
+            })));
+            base.apply_patch(StylePatch::BorderWidth(Some(Edges::all(2.0))));
+            base.apply_patch(StylePatch::BorderStyle(Some(BorderStyle::Solid)));
+            base.apply_patch(StylePatch::BorderColor(Some(self.common.theme.surface)));
         }
-        let color = base.color.unwrap_or(self.common.theme.accent_text);
+        let color = base.get_color().unwrap_or(self.common.theme.accent_text);
         let mut root =
             configure!(self.common, glory::ui::view(), scope, "sapid-avatar", base).name(name);
         if let Some(id) = self.id.take() {
@@ -246,15 +247,15 @@ impl Widget for Avatar {
                     .unstyled()
                     .class("sapid-avatar-image")
                     .fit(ObjectFit::Cover)
-                    .style(loaded.map(|loaded| Style {
-                        display: Some(if *loaded {
-                            Display::Block
-                        } else {
-                            Display::None
-                        }),
-                        width: Some(Length::Percent(100.0)),
-                        height: Some(Length::Percent(100.0)),
-                        ..Style::new()
+                    .style(loaded.map(|loaded| {
+                        Style::new()
+                            .display(if *loaded {
+                                Display::Block
+                            } else {
+                                Display::None
+                            })
+                            .width(Length::Percent(100.0))
+                            .height(Length::Percent(100.0))
                     }))
                     .on_load(move |revision| {
                         let Some(scope) = weak.upgrade() else { return };
@@ -297,17 +298,19 @@ impl Widget for Avatar {
         let placeholder: Box<dyn Widget> = if let Some(icon) = self.fallback_icon {
             let explicit = self.common.style.clone();
             let reactive_drawing = explicit.is_reactive();
-            let drawing = move || icon.drawing(explicit.with(|style| style.color.unwrap_or(color)));
+            let drawing =
+                move || icon.drawing(explicit.with(|style| style.get_color().unwrap_or(color)));
             let drawing: Vary<glory::render::GraphicProps> = if reactive_drawing {
                 scope.bond(drawing).into()
             } else {
                 drawing().into()
             };
             let reactive = visibility.is_reactive();
-            let style = move || Style {
-                width: Some(Length::Px(width * 0.6)),
-                height: Some(Length::Px(width * 0.6)),
-                ..visibility.get()
+            let style = move || {
+                visibility
+                    .get()
+                    .width(Length::Px(width * 0.6))
+                    .height(Length::Px(width * 0.6))
             };
             let style: Vary<Style> = if reactive {
                 scope.bond(style).into()
@@ -453,10 +456,7 @@ impl Widget for AvatarGroup {
             avatar.overlap = Some(self.overlap);
             visible.push(avatar.class("sapid-avatar-overflow"));
         }
-        let base = Style {
-            align: Some(Align::Center),
-            ..Style::new().display(Display::Flex)
-        };
+        let base = Style::new().display(Display::Flex).align(Align::Center);
         configure!(
             self.common,
             glory::ui::view(),

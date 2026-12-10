@@ -463,5 +463,5 @@ fn focused_thumb_uses_the_theme_focus_ring() {
                 .then_some(node)
         })
         .expect("slider thumb");
-    assert_eq!(thumb.descriptor.view().style.border_color, Some(ring));
+    assert_eq!(thumb.descriptor.view().style.get_border_color(), Some(ring));
 }

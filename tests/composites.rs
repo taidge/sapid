@@ -72,7 +72,7 @@ impl Render for Recorder {
     fn style_profile(&self) -> glory::style::Profile {
         glory::style::Profile::RECORD
     }
-    fn apply(&mut self, mutations: &[Mutation]) -> Result<Receipt, glory::render::Error> {
+    fn apply(&mut self, mutations: &[Mutation]) -> Result<Receipt, glory::render::ApplyError> {
         self.memory.apply(mutations)
     }
     fn request(&mut self, query: Query, token: QueryToken) -> Result<(), glory::render::Error> {

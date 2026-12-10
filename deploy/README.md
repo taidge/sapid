@@ -39,7 +39,7 @@ The token is provided only to the deployment step. No DNS permission is needed
 for routine uploads. Configure `sapid.taidge.org` in the Pages project's Custom
 domains screen; keep its CNAME pointing to the project's actual pages.dev host.
 
-Rust 1.98.0, wasm-bindgen 0.2.130, Playwright 1.64.1, and Wrangler 4.152.0 are
+Rust 1.99.0, wasm-bindgen 0.2.130, Playwright 1.64.1, and Wrangler 4.152.0 are
 pinned. Node 22 or newer is required; CI selects Node 24 before installing tools.
 Verification output and pinned tools use `target/verification/sapid` on the
 Windows runner (build root `pages-ci`); Cargo home and compiler temporary files

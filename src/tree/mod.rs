@@ -10,6 +10,7 @@ use glory::render::{
     Direction, DragPhase, Event, EventKind, FocusMode, NodeId, Query, QueryToken, QueryValue, Role,
     Semantics, TreeCommand, TreeNavigation,
 };
+use glory::style::StylePatch;
 use glory::style::{Align, BorderStyle, Display, Edges, FlexDirection, Length, Overflow, Style};
 use glory::ui::{Result, WeakScope, Widget};
 use glory::{Cage, Scope, Vary};
@@ -18,6 +19,9 @@ use std::{
     collections::{BTreeMap, BTreeSet},
     rc::Rc,
 };
+
+mod visuals;
+use visuals::{check_indicator, guides};
 
 fn error(value: TreeError) -> glory::ui::Error {
     glory::render::Error::InvalidProps(value.message()).into()
@@ -30,204 +34,6 @@ fn selection(value: &BTreeSet<String>, mode: TreeSelectionMode) -> Result {
         return Err(error(TreeError::State));
     }
     Ok(())
-}
-fn check_indicator(
-    scope: &Scope,
-    theme: crate::Theme,
-    checked: Vary<BTreeMap<String, glory::render::TreeCheckState>>,
-    key: String,
-    enabled: Vary<bool>,
-) -> impl Widget {
-    let style_checked = checked.clone();
-    let style_enabled = enabled.clone();
-    let style_key = key.clone();
-    let style_theme = theme.clone();
-    let style = scope.bond(move || {
-        let state = style_checked
-            .get()
-            .get(&style_key)
-            .copied()
-            .unwrap_or(glory::render::TreeCheckState::Unchecked);
-        let active = state != glory::render::TreeCheckState::Unchecked;
-        let disabled = !style_enabled.get();
-        Style {
-            display: Some(Display::Flex),
-            align: Some(Align::Center),
-            justify: Some(glory::style::Justify::Center),
-            width: Some(Length::Px(18.)),
-            height: Some(Length::Px(18.)),
-            min_width: Some(Length::Px(18.)),
-            shrink: Some(0.),
-            padding: Some(Edges::all(0.)),
-            border_width: Some(Edges::all(1.)),
-            border_style: Some(BorderStyle::Solid),
-            border_color: Some(if active {
-                style_theme.accent
-            } else {
-                style_theme.border
-            }),
-            background: Some(if disabled {
-                style_theme.disabled
-            } else if active {
-                style_theme.accent
-            } else {
-                style_theme.input
-            }),
-            radius: Some(style_theme.radius),
-            pointer_events: Some(glory::style::PointerEvents::None),
-            ..Style::new()
-        }
-    });
-    let drawing = scope.bond(move || {
-        let values = checked.get();
-        let state = values
-            .get(&key)
-            .copied()
-            .unwrap_or(glory::render::TreeCheckState::Unchecked);
-        let p = glory::render::GraphicPoint::new;
-        let commands = match state {
-            glory::render::TreeCheckState::Checked => vec![
-                glory::render::PathCommand::Move(p(5., 12.)),
-                glory::render::PathCommand::Line(p(10., 17.)),
-                glory::render::PathCommand::Line(p(19., 7.)),
-            ],
-            glory::render::TreeCheckState::Mixed => vec![
-                glory::render::PathCommand::Move(p(6., 12.)),
-                glory::render::PathCommand::Line(p(18., 12.)),
-            ],
-            glory::render::TreeCheckState::Unchecked => Vec::new(),
-        };
-        glory::render::GraphicProps {
-            width: 24.,
-            height: 24.,
-            commands,
-            stroke: Some(glory::render::GraphicStroke {
-                color: if enabled.get() {
-                    theme.on_accent
-                } else {
-                    theme.disabled_text
-                },
-                width: 2.,
-                cap: glory::render::StrokeCap::Round,
-            }),
-            alternative: None,
-            ..Default::default()
-        }
-    });
-    glory::ui::view()
-        .class("sapid-tree-check sapid-tree-check-indicator")
-        .style(style)
-        .fill(
-            glory::ui::graphic()
-                .class("sapid-tree-check-icon")
-                .drawing(drawing)
-                .style(
-                    Style::new()
-                        .width(Length::Px(12.))
-                        .height(Length::Px(12.))
-                        .pointer_events(glory::style::PointerEvents::None),
-                ),
-        )
-}
-fn guide_element(
-    class: &str,
-    direction: Direction,
-    offset: f64,
-    horizontal: bool,
-    last: bool,
-    color: glory::style::Color,
-) -> Box<dyn Widget> {
-    let (left, right) = if direction == Direction::Rtl {
-        (None, Some(Length::Px(offset)))
-    } else {
-        (Some(Length::Px(offset)), None)
-    };
-    Box::new(
-        glory::ui::view()
-            .class(format!("sapid-tree-guide {class}"))
-            .style(Style {
-                position: Some(glory::style::Position::Absolute),
-                top: Some(if horizontal {
-                    Length::Percent(50.)
-                } else {
-                    // Absolute insets start inside the row's 1px border.
-                    // Include that border so adjacent row segments meet.
-                    Length::Px(-1.)
-                }),
-                left,
-                right,
-                bottom: (!horizontal).then_some(if last {
-                    Length::Percent(50.)
-                } else {
-                    Length::Px(-1.)
-                }),
-                width: Some(if horizontal {
-                    Length::Px(10.)
-                } else {
-                    Length::Px(0.)
-                }),
-                height: if horizontal {
-                    Some(Length::Px(0.))
-                } else {
-                    None
-                },
-                border_width: Some(if horizontal {
-                    Edges {
-                        top: 1.,
-                        ..Edges::all(0.)
-                    }
-                } else {
-                    Edges {
-                        left: 1.,
-                        ..Edges::all(0.)
-                    }
-                }),
-                border_style: Some(BorderStyle::Solid),
-                border_color: Some(color),
-                pointer_events: Some(glory::style::PointerEvents::None),
-                ..Style::new()
-            }),
-    )
-}
-fn guides(row: &TreeRow, direction: Direction, color: glory::style::Color) -> Vec<Box<dyn Widget>> {
-    if row.level <= 1 {
-        return Vec::new();
-    }
-    let mut result = row
-        .line_guides
-        .iter()
-        .enumerate()
-        .filter(|(_, show)| **show)
-        .map(|(index, _)| {
-            guide_element(
-                "sapid-tree-guide-line",
-                direction,
-                8. + (index + 1) as f64 * 20. - 10.,
-                false,
-                false,
-                color,
-            )
-        })
-        .collect::<Vec<_>>();
-    let offset = 8. + f64::from(row.level - 1) * 20. - 10.;
-    let last = row.position + 1 == row.count;
-    result.push(guide_element(
-        "sapid-tree-branch-vertical",
-        direction,
-        offset,
-        false,
-        last,
-        color,
-    ));
-    result.push(guide_element(
-        "sapid-tree-branch-horizontal",
-        direction,
-        offset,
-        true,
-        false,
-        color,
-    ));
-    result
 }
 fn accept_model(scope: &Scope, source: &Vary<Vec<TreeNode>>) -> Result<Cage<Rc<TreeModel>>> {
     let read = || {
@@ -1060,7 +866,7 @@ impl Widget for Tree {
         if !self.common.unstyled {
             base = crate::appearance::merge(base, self.common.theme.label(self.common.size))
                 .radius(self.common.theme.radius);
-            base.background = Some(self.common.theme.surface);
+            base.apply_patch(StylePatch::Background(Some(self.common.theme.surface)));
         }
         if let Some(height) = self.height {
             base = base.height(Length::Px(height)).overflow_y(Overflow::Auto);
@@ -1254,12 +1060,11 @@ impl Widget for Tree {
                     } else {
                         rows.with(Vec::len) - r.end
                     };
-                    Style {
-                        shrink: Some(0.),
-                        ..Style::new().height(Length::Px(
+                    Style::new()
+                        .height(Length::Px(
                             count as f64 * virtualization.map_or(0., |v| v.0),
                         ))
-                    }
+                        .shrink(0.)
                 }))
         };
         if virtualization.is_some() {
@@ -1389,9 +1194,11 @@ impl Widget for Tree {
                                     right: 8.,
                                 }
                             });
-                        style.align = Some(Align::Center);
+                        style.apply_patch(StylePatch::Align(Some(Align::Center)));
                         if !columns {
-                            style.position = Some(glory::style::Position::Relative);
+                            style.apply_patch(StylePatch::Position(Some(
+                                glory::style::Position::Relative,
+                            )));
                         }
                         if columns {
                             let position = row.with(|row| row.position);
@@ -1406,16 +1213,18 @@ impl Widget for Tree {
                                 });
                         }
                         if !unstyled {
-                            style.color = Some(if value.with(|node| node.disabled) {
-                                theme.disabled_text
-                            } else {
-                                theme.foreground
-                            });
-                            style.background = Some(if selected {
+                            style.apply_patch(StylePatch::Color(Some(
+                                if value.with(|node| node.disabled) {
+                                    theme.disabled_text
+                                } else {
+                                    theme.foreground
+                                },
+                            )));
+                            style.apply_patch(StylePatch::Background(Some(if selected {
                                 theme.accent_soft
                             } else {
                                 theme.surface
-                            });
+                            })));
                             style = style
                                 .radius(theme.radius)
                                 .border_width(Edges::all(1.))
@@ -1628,21 +1437,23 @@ impl Widget for Tree {
                             .unstyled()
                             .focus(FocusMode::Programmatic)
                             .class("sapid-tree-disclosure")
-                            .style(Style {
-                                display: Some(Display::Flex),
-                                align: Some(Align::Center),
-                                justify: Some(glory::style::Justify::Center),
-                                width: Some(Length::Px(16.)),
-                                height: Some(Length::Px(16.)),
-                                min_width: Some(Length::Px(16.)),
-                                shrink: Some(0.),
-                                padding: Some(Edges::all(0.)),
-                                margin: Some(Edges::all(0.)),
-                                border_width: Some(Edges::all(0.)),
-                                background: Some(glory::style::Color(0, 0, 0, 0)),
-                                color: (!unstyled).then_some(disclosure_color),
-                                ..Style::new()
-                            })
+                            .style(
+                                Style::new()
+                                    .display(Display::Flex)
+                                    .align(Align::Center)
+                                    .justify(glory::style::Justify::Center)
+                                    .width(Length::Px(16.))
+                                    .height(Length::Px(16.))
+                                    .min_width(Length::Px(16.))
+                                    .shrink(0.)
+                                    .padding(Edges::all(0.))
+                                    .margin(Edges::all(0.))
+                                    .border_width(Edges::all(0.))
+                                    .background(glory::style::Color(0, 0, 0, 0))
+                                    .with_patch(StylePatch::Color(
+                                        (!unstyled).then_some(disclosure_color),
+                                    )),
+                            )
                             .fill(
                                 glory::ui::group().fill(
                                     glory::ui::graphic()
@@ -1686,12 +1497,12 @@ impl Widget for Tree {
                                                 }
                                             }
                                         }))
-                                        .style(Style {
-                                            width: Some(Length::Px(14.)),
-                                            height: Some(Length::Px(14.)),
-                                            pointer_events: Some(glory::style::PointerEvents::None),
-                                            ..Style::new()
-                                        }),
+                                        .style(
+                                            Style::new()
+                                                .width(Length::Px(14.))
+                                                .height(Length::Px(14.))
+                                                .pointer_events(glory::style::PointerEvents::None),
+                                        ),
                                 ),
                             )
                             .name(value.map(|node| format!("Toggle {}", node.label)))
@@ -1725,7 +1536,7 @@ impl Widget for Tree {
                         widget.show_in(&content)?;
                     } else {
                         let mut style = Style::new().min_width(Length::Px(0.));
-                        style.grow = Some(1.);
+                        style.apply_patch(StylePatch::Grow(Some(1.)));
                         glory::ui::text()
                             .content(value.map(|node| node.label.clone()))
                             .class("sapid-tree-label")

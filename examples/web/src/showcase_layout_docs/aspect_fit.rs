@@ -13,12 +13,12 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                 sapid::stack()
                     .theme(theme.clone())
                     .gap(8.)
-                    .style(Style {
-                        grow: Some(1.),
-                        ..Style::new()
+                    .style(
+                        Style::new()
                             .width(Length::Px(180.))
                             .min_width(Length::Px(0.))
-                    })
+                            .grow(1.),
+                    )
                     .fill((
                         sapid::text().theme(theme.clone()).content(
                             if fit == glory::style::ObjectFit::Cover {
@@ -29,10 +29,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                         ),
                         sapid::aspect_ratio(1.)
                             .theme(theme.clone())
-                            .style(Style {
-                                background: Some(theme.input),
-                                ..Style::new()
-                            })
+                            .style(Style::new().background(theme.input))
                             .fill(
                                 sapid::image(format!(
                                     "{}/mountain-evening.svg",

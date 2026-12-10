@@ -8,6 +8,7 @@ use crate::{
 };
 use glory::render::{Direction, FormControl, NodeId};
 use glory::style::Display;
+use glory::style::StylePatch;
 use glory::ui::{Result, Widget};
 use glory::{Cage, Scope, Vary};
 #[derive(Clone, Copy, PartialEq)]
@@ -453,7 +454,7 @@ impl Widget for DatePickerInput {
                 .style(scope.bond(move || {
                     let mut style = style.clone();
                     if accepted.with(|value| value.value.anchor().is_none()) {
-                        style.display = Some(Display::None);
+                        style.apply_patch(StylePatch::Display(Some(Display::None)));
                     }
                     style
                 }))

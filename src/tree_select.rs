@@ -721,19 +721,17 @@ impl Widget for TreeSelect {
         let control = self.common.theme.control(self.common.size);
         let section_width = crate::input_actions::side(&self.common);
         let chevron_size = crate::input_actions::selector_size(section_width);
-        let padding = control.padding.unwrap_or(Edges::all(0.));
-        let base = Style {
-            display: Some(glory::style::Display::Flex),
-            align: Some(glory::style::Align::Center),
-            grow: Some(1.),
-            min_width: Some(Length::Px(0.)),
-            justify: Some(glory::style::Justify::Start),
-            padding: Some(Edges {
+        let padding = control.get_padding().unwrap_or(Edges::all(0.));
+        let base = control
+            .display(glory::style::Display::Flex)
+            .align(glory::style::Align::Center)
+            .grow(1.)
+            .min_width(Length::Px(0.))
+            .justify(glory::style::Justify::Start)
+            .padding(Edges {
                 right: 36.,
                 ..padding
-            }),
-            ..control
-        };
+            });
         let activation = Observers::new(
             self.common
                 .handlers
@@ -1021,24 +1019,24 @@ impl Widget for TreeSelect {
                     .class("sapid-tree-select-clear")
                     .name(self.clear_label.clone())
                     .enabled(clear_visible.clone())
-                    .style(scope.bond(move || Style {
-                        position: Some(glory::style::Position::Absolute),
-                        top: Some(Length::Px(0.)),
-                        right: Some(Length::Px(4.)),
-                        display: Some(if clear_style.get() {
-                            glory::style::Display::Flex
-                        } else {
-                            glory::style::Display::None
-                        }),
-                        align: Some(glory::style::Align::Center),
-                        justify: Some(glory::style::Justify::Center),
-                        width: Some(Length::Px(28.)),
-                        height: Some(Length::Percent(100.)),
-                        padding: Some(Edges::all(0.)),
-                        border_width: Some(Edges::all(0.)),
-                        background: Some(glory::style::Color(0, 0, 0, 0)),
-                        color: Some(action_color),
-                        ..Style::new()
+                    .style(scope.bond(move || {
+                        Style::new()
+                            .position(glory::style::Position::Absolute)
+                            .top(Length::Px(0.))
+                            .right(Length::Px(4.))
+                            .display(if clear_style.get() {
+                                glory::style::Display::Flex
+                            } else {
+                                glory::style::Display::None
+                            })
+                            .align(glory::style::Align::Center)
+                            .justify(glory::style::Justify::Center)
+                            .width(Length::Px(28.))
+                            .height(Length::Percent(100.))
+                            .padding(Edges::all(0.))
+                            .border_width(Edges::all(0.))
+                            .background(glory::style::Color(0, 0, 0, 0))
+                            .color(action_color)
                     }))
                     .on_press(move || {
                         let result = s.clear().and_then(|()| {
@@ -1061,32 +1059,32 @@ impl Widget for TreeSelect {
                 .unstyled()
                 .color(action_color)
                 .class("sapid-tree-select-chevron")
-                .style(scope.bond(move || Style {
-                    position: Some(glory::style::Position::Absolute),
-                    top: Some(Length::Px(0.)),
-                    right: Some(Length::Px(0.)),
-                    display: Some(if clear_visible.get() {
-                        glory::style::Display::None
-                    } else {
-                        glory::style::Display::Flex
-                    }),
-                    align: Some(glory::style::Align::Center),
-                    justify: Some(glory::style::Justify::Center),
-                    width: Some(Length::Px(section_width)),
-                    height: Some(Length::Percent(100.)),
-                    pointer_events: Some(glory::style::PointerEvents::None),
-                    ..Style::new()
+                .style(scope.bond(move || {
+                    Style::new()
+                        .position(glory::style::Position::Absolute)
+                        .top(Length::Px(0.))
+                        .right(Length::Px(0.))
+                        .display(if clear_visible.get() {
+                            glory::style::Display::None
+                        } else {
+                            glory::style::Display::Flex
+                        })
+                        .align(glory::style::Align::Center)
+                        .justify(glory::style::Justify::Center)
+                        .width(Length::Px(section_width))
+                        .height(Length::Percent(100.))
+                        .pointer_events(glory::style::PointerEvents::None)
                 })),
         ));
         glory::ui::view()
             .class("sapid-tree-select-control")
-            .style(Style {
-                position: Some(glory::style::Position::Relative),
-                display: Some(glory::style::Display::Flex),
-                align: Some(glory::style::Align::Center),
-                width: Some(Length::Percent(100.)),
-                ..Style::new()
-            })
+            .style(
+                Style::new()
+                    .position(glory::style::Position::Relative)
+                    .display(glory::style::Display::Flex)
+                    .align(glory::style::Align::Center)
+                    .width(Length::Percent(100.)),
+            )
             .fill(controls)
             .show_in(&content)?;
         // Only current accepted values are successful. Real readonly Inputs

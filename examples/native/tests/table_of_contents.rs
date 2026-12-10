@@ -71,30 +71,21 @@ fn four_theme_native_index_uses_actual_scroll_geometry_and_preserves_focus_and_e
                                 .content("Start")
                                 .theme(t.clone())
                                 .order(0),
-                            glory::ui::view().style(Style {
-                                height: Some(Length::Px(260.)),
-                                shrink: Some(0.),
-                                ..Style::new()
-                            }),
+                            glory::ui::view()
+                                .style(Style::new().height(Length::Px(260.)).shrink(0.)),
                             sapid::toc_heading(ctx.clone(), "b", 3)
                                 .content(label)
                                 .theme(t.clone())
                                 .order(order)
                                 .node_ref(heading),
-                            glory::ui::view().style(Style {
-                                height: Some(Length::Px(260.)),
-                                shrink: Some(0.),
-                                ..Style::new()
-                            }),
+                            glory::ui::view()
+                                .style(Style::new().height(Length::Px(260.)).shrink(0.)),
                             sapid::toc_heading(ctx, "c", 2)
                                 .content("Last")
                                 .theme(t.clone())
                                 .order(2),
-                            glory::ui::view().style(Style {
-                                height: Some(Length::Px(200.)),
-                                shrink: Some(0.),
-                                ..Style::new()
-                            }),
+                            glory::ui::view()
+                                .style(Style::new().height(Length::Px(200.)).shrink(0.)),
                         ))
                     }),
             )),

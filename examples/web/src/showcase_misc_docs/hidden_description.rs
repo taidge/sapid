@@ -16,16 +16,16 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                         described_by: Some(description),
                         ..Default::default()
                     })))
-                    .style(Style {
-                        background: Some(theme.surface),
-                        color: Some(theme.foreground),
-                        border_color: Some(theme.border),
-                        ..Style::new()
+                    .style(
+                        Style::new()
                             .padding(Edges::all(10.))
                             .border_width(Edges::all(1.))
                             .border_style(glory::style::BorderStyle::Solid)
                             .radius(6.)
-                    })
+                            .background(theme.surface)
+                            .color(theme.foreground)
+                            .border_color(theme.border),
+                    )
                     .on(glory::render::EventKind::Activate, move |_| {
                         shared.revise(|v| *v = true)
                     }),

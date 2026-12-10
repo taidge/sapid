@@ -1,6 +1,7 @@
 //! Semantic color tokens inspired by Mantine/Open Color. Themes are mount-time
 //! configuration; all colors remain portable Glory Style values.
 use crate::theme_tokens::{SIZES, ThemeTokens, TypographyMetrics, TypographyRole};
+use glory::style::StylePatch;
 use glory::style::{BorderStyle, Color, Edges, Family, Length, Style};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -180,26 +181,24 @@ impl Theme {
     pub(crate) fn control(&self, size: Size) -> Style {
         let control = self.tokens.control(size);
         let text = self.tokens.typography(TypographyRole::Control, size);
-        Style {
-            font_size: Some(text.font_size),
-            line_height: Some(text.line_height),
-            font_weight: text.weight,
-            color: Some(self.foreground),
-            background: Some(self.input),
-            ..Style::new()
-                .min_height(Length::Px(control.min_height))
-                .padding(Edges {
-                    top: control.padding_y,
-                    bottom: control.padding_y,
-                    left: control.padding_x,
-                    right: control.padding_x,
-                })
-                .radius(self.radius * control.radius_scale)
-                .border_width(Edges::all(1.0))
-                .border_style(BorderStyle::Solid)
-                .border_color(self.border)
-                .font_family([Family::System])
-        }
+        Style::new()
+            .min_height(Length::Px(control.min_height))
+            .padding(Edges {
+                top: control.padding_y,
+                bottom: control.padding_y,
+                left: control.padding_x,
+                right: control.padding_x,
+            })
+            .radius(self.radius * control.radius_scale)
+            .border_width(Edges::all(1.0))
+            .border_style(BorderStyle::Solid)
+            .border_color(self.border)
+            .font_family([Family::System])
+            .font_size(text.font_size)
+            .line_height(text.line_height)
+            .with_patch(StylePatch::FontWeight(text.weight))
+            .color(self.foreground)
+            .background(self.input)
     }
     pub(crate) fn checkbox(&self, size: Size) -> Style {
         self.label(size)
@@ -207,23 +206,21 @@ impl Theme {
     #[inline(never)]
     pub(crate) fn label(&self, size: Size) -> Style {
         let text = self.tokens.typography(TypographyRole::Label, size);
-        Style {
-            color: Some(self.foreground),
-            font_size: Some(text.font_size),
-            line_height: Some(text.line_height),
-            font_weight: text.weight,
-            ..Style::new().font_family([Family::System])
-        }
+        Style::new()
+            .font_family([Family::System])
+            .color(self.foreground)
+            .font_size(text.font_size)
+            .line_height(text.line_height)
+            .with_patch(StylePatch::FontWeight(text.weight))
     }
     #[inline(never)]
     pub(crate) fn description(&self, size: Size) -> Style {
         let text = self.tokens.typography(TypographyRole::Description, size);
-        Style {
-            color: Some(self.muted),
-            font_size: Some(text.font_size),
-            line_height: Some(text.line_height),
-            font_weight: text.weight,
-            ..Style::new().font_family([Family::System])
-        }
+        Style::new()
+            .font_family([Family::System])
+            .color(self.muted)
+            .font_size(text.font_size)
+            .line_height(text.line_height)
+            .with_patch(StylePatch::FontWeight(text.weight))
     }
 }

@@ -62,7 +62,7 @@ impl Render for MotionHost {
             ..Default::default()
         }
     }
-    fn apply(&mut self, mutations: &[Mutation]) -> Result<Receipt, Error> {
+    fn apply(&mut self, mutations: &[Mutation]) -> Result<Receipt, glory::render::ApplyError> {
         self.0.apply(mutations)
     }
     fn request(&mut self, query: Query, token: QueryToken) -> Result<(), Error> {

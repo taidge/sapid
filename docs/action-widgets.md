@@ -40,7 +40,7 @@ outer border/radius and one separator per adjacent pair. Non-joined groups use
 an 8 px gap and independent buttons. The group supplies theme/size to children.
 Child explicit style declarations take precedence over connection declarations,
 including reactive styles. Group enabled and each child's own enabled source are
-ANDed; toggling the group cannot enable a child that explicitly disabled itself.
+combined with logical AND. Toggling the group cannot enable a child that explicitly disabled itself.
 Loading remains an independent disable condition from the existing Button.
 Group unstyled removes group-owned outer/connection/button declarations but
 preserves explicit child styles. An unstyled child retains its own override.

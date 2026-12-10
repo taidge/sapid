@@ -21,10 +21,8 @@ pub(super) fn role_rows(
             let supported = scope
                 .bond(move || draft.with(|d| layer.scheme().is_none_or(|s| d.record.supports(s))));
             let overridden = scope.bond(move || draft.with(|d| d.overridden(layer, field)));
-            let style = scope.bond(move || Style {
-                background: Some(draft.with(|d| d.color(layer, field))),
-                ..Style::new()
-            });
+            let style =
+                scope.bond(move || Style::new().background(draft.with(|d| d.color(layer, field))));
             let invalid = scope.bond(move || parse_invalid(&draft.with(|d| d.text(layer, field))));
             let rowclass = scope.bond(move || {
                 if invalid.get() {

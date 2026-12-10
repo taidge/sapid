@@ -94,9 +94,9 @@ jobs:
           node-version: '24'
       - name: Install pinned Rust
         run: |
-          rustup toolchain install 1.98.0 --profile minimal --component clippy,rustfmt --target wasm32-unknown-unknown
+          rustup toolchain install 1.99.0 --profile minimal --component clippy,rustfmt --target wasm32-unknown-unknown
           if ($LASTEXITCODE -ne 0) { throw 'Rust installation failed' }
-          rustup default 1.98.0
+          rustup default 1.99.0
           if ($LASTEXITCODE -ne 0) { throw 'Rust selection failed' }
       # Cache helpers follow the workflow revision, including validation of an older release tag.
       - name: Check out workflow-versioned CI support

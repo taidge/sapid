@@ -12,7 +12,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                 .href("#card-sections")
                 .fill(
                     sapid::image(format!(
-                        "{}/alpine-lake-photo.png",
+                        "{}/alpine-lake-photo.webp",
                         option_env!("SAPID_SHOWCASE_MEDIA").unwrap_or("/assets")
                     ))
                     .alt("A lakeside village")

@@ -6,7 +6,7 @@ inputs:
     required: true
   toolchain:
     description: Installed compiler version
-    default: '1.98.0'
+    default: '1.99.0'
   tools-root:
     description: Optional project-local root used by install-build-tools.ps1
     default: ''

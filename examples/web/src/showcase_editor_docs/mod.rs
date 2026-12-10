@@ -95,7 +95,7 @@ pub fn sections(theme: sapid::Theme) -> Vec<DetailSection> {
         DetailSection {
             id: "editor-controlled",
             title: "Controlled documents and bounded history",
-            note: "document accepts Cage/Bond/Vary<Rc<RichDocument>>. on_document_change proposes the full finite value; this example accepts it. Refusing a proposal restores the accepted value without a history entry. Undo/redo records accepted edits only, with 32 snapshots and a shared 2MiB payload limit. External program changes are silent and clear history; the editor node remains stable.",
+            note: "document accepts Cage/Bond/Vary<Arc<RichDocument>>. on_document_change proposes the full finite value; this example accepts it. Refusing a proposal restores the accepted value without a history entry. Undo/redo records accepted edits only, with 32 snapshots and a shared 2MiB payload limit. External program changes are silent and clear history; the editor node remains stable.",
             example: Box::new(controlled::demo(theme.clone())),
             source: include_str!("controlled.rs"),
         },

@@ -25,10 +25,7 @@ pub fn layout_form(theme: sapid::Theme) -> impl Widget {
                             .theme(theme.clone())
                             .class("container-child")
                             .height(Length::Px(36.0))
-                            .style(Style {
-                                background: Some(theme.accent_soft),
-                                ..Style::new()
-                            })
+                            .style(Style::new().background(theme.accent_soft))
                             .fill(text().content("Centered bounded content")),
                     ),
                 sapid::button()
@@ -47,28 +44,19 @@ pub fn layout_form(theme: sapid::Theme) -> impl Widget {
                             .class("wrap-one")
                             .width(Length::Px(110.0))
                             .height(Length::Px(36.0))
-                            .style(Style {
-                                background: Some(theme.accent_soft),
-                                ..Style::new()
-                            }),
+                            .style(Style::new().background(theme.accent_soft)),
                         sapid::box_()
                             .theme(theme.clone())
                             .class("wrap-two")
                             .width(Length::Px(110.0))
                             .height(Length::Px(36.0))
-                            .style(Style {
-                                background: Some(theme.accent_soft),
-                                ..Style::new()
-                            }),
+                            .style(Style::new().background(theme.accent_soft)),
                         sapid::box_()
                             .theme(theme.clone())
                             .class("wrap-three")
                             .width(Length::Px(110.0))
                             .height(Length::Px(36.0))
-                            .style(Style {
-                                background: Some(theme.accent_soft),
-                                ..Style::new()
-                            }),
+                            .style(Style::new().background(theme.accent_soft)),
                     )),
                 sapid::center()
                     .theme(theme.clone())
@@ -80,10 +68,7 @@ pub fn layout_form(theme: sapid::Theme) -> impl Widget {
                             .class("center-child")
                             .width(Length::Px(70.0))
                             .height(Length::Px(28.0))
-                            .style(Style {
-                                background: Some(theme.accent),
-                                ..Style::new()
-                            }),
+                            .style(Style::new().background(theme.accent)),
                     ),
                 sapid::space()
                     .theme(theme.clone())

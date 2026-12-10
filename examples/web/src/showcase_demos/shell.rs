@@ -19,10 +19,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     sapid::text()
                         .theme(header_theme.clone())
                         .content("Acme workspace")
-                        .style(Style {
-                            font_weight: Some(650.),
-                            ..Style::new()
-                        }),
+                        .style(Style::new().font_weight(650.)),
                     sapid::badge()
                         .theme(header_theme.clone())
                         .content("Personal"),
@@ -93,10 +90,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                 sapid::text()
                     .theme(footer_theme.clone())
                     .content("Acme workspace · All changes saved")
-                    .style(Style {
-                        font_size: Some(12.),
-                        ..Style::new()
-                    })
+                    .style(Style::new().font_size(12.))
             })
             .show_in(scope)
     })

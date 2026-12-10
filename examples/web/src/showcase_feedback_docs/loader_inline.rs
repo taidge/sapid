@@ -15,10 +15,12 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                             ..Default::default()
                         }))
                     }))
-                    .style(Style {
-                        align: Some(glory::style::Align::Center),
-                        ..Style::new().display(Display::Flex).gap(8.)
-                    })
+                    .style(
+                        Style::new()
+                            .display(Display::Flex)
+                            .gap(8.)
+                            .align(glory::style::Align::Center),
+                    )
                     .fill((
                         sapid::loader()
                             .theme(theme.clone())

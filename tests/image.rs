@@ -203,9 +203,9 @@ fn four_themes_custom_overrides_and_unstyled_keep_explicit_fit_and_dimensions() 
         .unwrap();
         let tree = app.tree();
         let style = tree.node(tree.roots()[0]).unwrap().descriptor.view().style;
-        assert_eq!(style.background, Some(theme.surface));
-        assert_eq!(style.object_fit, Some(ObjectFit::Contain));
-        assert_eq!(style.width, Some(Length::Px(80.0)));
+        assert_eq!(style.get_background(), Some(theme.surface));
+        assert_eq!(style.get_object_fit(), Some(ObjectFit::Contain));
+        assert_eq!(style.get_width(), Some(Length::Px(80.0)));
     }
     let app = App::memory();
     app.mount(
@@ -239,18 +239,33 @@ fn background_is_a_decorative_real_image_behind_an_independent_content_slot() {
     let root = tree.roots()[0];
     assert_eq!(tree.node(root).unwrap().descriptor.view().role, None);
     assert_eq!(
-        tree.node(root).unwrap().descriptor.view().style.position,
+        tree.node(root)
+            .unwrap()
+            .descriptor
+            .view()
+            .style
+            .get_position(),
         Some(Position::Relative)
     );
     let media = find(&app, "sapid-background-image-media");
     assert_eq!(photo(&app, media).alternative, None);
     assert_eq!(
-        tree.node(media).unwrap().descriptor.view().style.position,
+        tree.node(media)
+            .unwrap()
+            .descriptor
+            .view()
+            .style
+            .get_position(),
         Some(Position::Absolute)
     );
     let content = find(&app, "sapid-background-image-content");
     assert_eq!(
-        tree.node(content).unwrap().descriptor.view().style.position,
+        tree.node(content)
+            .unwrap()
+            .descriptor
+            .view()
+            .style
+            .get_position(),
         Some(Position::Relative)
     );
     let button = tree.node(content).unwrap().children[0];

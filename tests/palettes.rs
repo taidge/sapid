@@ -100,9 +100,12 @@ fn every_base_color_is_customizable_and_construction_has_no_light_or_dark_replac
         .unwrap();
         let tree = app.tree();
         let root = tree.node(tree.roots()[0]).unwrap();
-        assert_eq!(root.descriptor.view().style.background, Some(base.canvas));
+        assert_eq!(
+            root.descriptor.view().style.get_background(),
+            Some(base.canvas)
+        );
         let button = tree.node(root.children[0]).unwrap().descriptor.view();
-        assert_eq!(button.style.background, Some(base.accent));
+        assert_eq!(button.style.get_background(), Some(base.accent));
         assert!(
             button
                 .classes
@@ -318,13 +321,13 @@ fn formerly_embedded_status_shadow_and_checker_colors_follow_custom_roles() {
         let d = n.descriptor.view();
         pending.extend(n.children.iter().copied());
         if d.classes.iter().any(|c| c == "sapid-alert") {
-            assert_eq!(d.style.background, Some(custom));
-            assert_eq!(d.style.color, Some(custom));
+            assert_eq!(d.style.get_background(), Some(custom));
+            assert_eq!(d.style.get_color(), Some(custom));
             alerts += 1;
         }
         if d.classes.iter().any(|c| c == "sapid-paper") {
             assert!(
-                matches!(d.style.box_shadow,Some(BoxShadow::Outset(Shadow{color,..})) if color==custom)
+                matches!(d.style.get_box_shadow(),Some(BoxShadow::Outset(Shadow{color,..})) if color==custom)
             );
             papers += 1;
         }
@@ -406,15 +409,18 @@ fn structural_stylesheet_only_references_defined_theme_or_local_custom_propertie
 }
 
 #[test]
-fn builtin_presets_keep_borrowed_static_names_across_clones() {
-    for preset in [
-        Theme::default(),
-        Theme::blue_light(),
-        Theme::blue_dark(),
-        Theme::green_light(),
-        Theme::green_dark(),
+fn optimized_presets_match_validated_palettes_and_accept_borrowed_names() {
+    for (theme, definition, scheme) in [
+        (Theme::blue_light(), &sapid::BLUE, ColorScheme::Light),
+        (Theme::blue_dark(), &sapid::BLUE, ColorScheme::Dark),
+        (Theme::green_light(), &sapid::GREEN, ColorScheme::Light),
+        (Theme::green_dark(), &sapid::GREEN, ColorScheme::Dark),
     ] {
-        assert!(matches!(preset.name, std::borrow::Cow::Borrowed(_)));
-        assert!(matches!(preset.clone().name, std::borrow::Cow::Borrowed(_)));
+        assert_eq!(theme, Theme::new(definition, scheme).unwrap());
     }
+    let name = String::from("custom-palette");
+    let palette = sapid::BLUE.resolve(ColorScheme::Light).unwrap();
+    let theme = Theme::from_palette(name.as_str(), ColorScheme::Light, palette).unwrap();
+    let owned_name: String = theme.name;
+    assert_eq!(owned_name, name);
 }

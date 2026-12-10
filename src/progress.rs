@@ -4,6 +4,7 @@ use glory::render::{
     GraphicAnimation, GraphicFit, GraphicPoint as Point, GraphicProps, GraphicStroke, NodeId,
     PathCommand as Path, ProgressValue, Role, Semantics, StrokeCap,
 };
+use glory::style::StylePatch;
 use glory::style::{Align, Color, Display, Justify, Length, Overflow, Position, Style};
 use glory::ui::{Result, Widget};
 use glory::{Cage, Scope, Vary};
@@ -653,10 +654,10 @@ impl Widget for Progress {
         };
         let mut base = self.common.theme.label(self.common.size).font_weight(400.);
         if self.view == View::Line {
-            base.background = Some(self.common.theme.border);
-            base.radius = Some(self.thickness / 2.);
-            base.overflow_x = Some(Overflow::Hidden);
-            base.overflow_y = Some(Overflow::Hidden);
+            base.apply_patch(StylePatch::Background(Some(self.common.theme.border)));
+            base.apply_patch(StylePatch::Radius(Some(self.thickness / 2.)));
+            base.apply_patch(StylePatch::OverflowX(Some(Overflow::Hidden)));
+            base.apply_patch(StylePatch::OverflowY(Some(Overflow::Hidden)));
         }
         let hover = self
             .section_hover
@@ -727,24 +728,23 @@ impl Widget for Progress {
                             let fraction = value.fraction().expect("accepted progress is finite");
                             let mut style = Style::new().position(Position::Absolute);
                             if vertical {
-                                style.bottom = Some(Length::Percent(if fraction.is_some() {
-                                    0.
-                                } else {
-                                    35.
-                                }));
-                                style.left = Some(Length::Px(0.));
-                                style.width = Some(Length::Percent(100.));
-                                style.height =
-                                    Some(Length::Percent(fraction.unwrap_or(0.3) * 100.));
+                                style.apply_patch(StylePatch::Bottom(Some(Length::Percent(
+                                    if fraction.is_some() { 0. } else { 35. },
+                                ))));
+                                style.apply_patch(StylePatch::Left(Some(Length::Px(0.))));
+                                style.apply_patch(StylePatch::Width(Some(Length::Percent(100.))));
+                                style.apply_patch(StylePatch::Height(Some(Length::Percent(
+                                    fraction.unwrap_or(0.3) * 100.,
+                                ))));
                             } else {
-                                style.top = Some(Length::Px(0.));
-                                style.left = Some(Length::Percent(if fraction.is_some() {
-                                    0.
-                                } else {
-                                    35.
-                                }));
-                                style.width = Some(Length::Percent(fraction.unwrap_or(0.3) * 100.));
-                                style.height = Some(Length::Percent(100.));
+                                style.apply_patch(StylePatch::Top(Some(Length::Px(0.))));
+                                style.apply_patch(StylePatch::Left(Some(Length::Percent(
+                                    if fraction.is_some() { 0. } else { 35. },
+                                ))));
+                                style.apply_patch(StylePatch::Width(Some(Length::Percent(
+                                    fraction.unwrap_or(0.3) * 100.,
+                                ))));
+                                style.apply_patch(StylePatch::Height(Some(Length::Percent(100.))));
                             }
                             style
                         }))
@@ -850,17 +850,18 @@ impl Widget for Progress {
                         .left(Length::Px(0.))
                         .width(Length::Percent(100.))
                         .display(Display::Flex);
-                    label_style.align = Some(Align::Center);
-                    label_style.justify = Some(Justify::Center);
+                    label_style.apply_patch(StylePatch::Align(Some(Align::Center)));
+                    label_style.apply_patch(StylePatch::Justify(Some(Justify::Center)));
                     if center {
-                        label_style.top = Some(Length::Px(0.));
-                        label_style.height = Some(Length::Percent(100.));
+                        label_style.apply_patch(StylePatch::Top(Some(Length::Px(0.))));
+                        label_style.apply_patch(StylePatch::Height(Some(Length::Percent(100.))));
                     } else {
-                        label_style.height = Some(Length::Px(thickness * 2.));
+                        label_style
+                            .apply_patch(StylePatch::Height(Some(Length::Px(thickness * 2.))));
                         if down {
-                            label_style.top = Some(Length::Px(0.));
+                            label_style.apply_patch(StylePatch::Top(Some(Length::Px(0.))));
                         } else {
-                            label_style.bottom = Some(Length::Px(0.));
+                            label_style.apply_patch(StylePatch::Bottom(Some(Length::Px(0.))));
                         }
                     }
                     root = root.fill(
@@ -881,22 +882,22 @@ impl Widget for Progress {
                 let mut segment = glory::ui::view().class("sapid-progress-section").style({
                     let mut style = Style::new().position(Position::Absolute);
                     if vertical {
-                        style.bottom = Some(Length::Percent(start));
-                        style.left = Some(Length::Px(0.));
-                        style.width = Some(Length::Percent(100.));
-                        style.height = Some(Length::Percent(extent));
+                        style.apply_patch(StylePatch::Bottom(Some(Length::Percent(start))));
+                        style.apply_patch(StylePatch::Left(Some(Length::Px(0.))));
+                        style.apply_patch(StylePatch::Width(Some(Length::Percent(100.))));
+                        style.apply_patch(StylePatch::Height(Some(Length::Percent(extent))));
                     } else {
-                        style.top = Some(Length::Px(0.));
-                        style.left = Some(Length::Percent(start));
-                        style.width = Some(Length::Percent(extent));
-                        style.height = Some(Length::Percent(100.));
+                        style.apply_patch(StylePatch::Top(Some(Length::Px(0.))));
+                        style.apply_patch(StylePatch::Left(Some(Length::Percent(start))));
+                        style.apply_patch(StylePatch::Width(Some(Length::Percent(extent))));
+                        style.apply_patch(StylePatch::Height(Some(Length::Percent(100.))));
                     }
-                    style.background = Some(section.color);
-                    style.display = Some(Display::Flex);
-                    style.align = Some(Align::Center);
-                    style.justify = Some(Justify::Center);
-                    style.overflow_x = Some(Overflow::Hidden);
-                    style.overflow_y = Some(Overflow::Hidden);
+                    style.apply_patch(StylePatch::Background(Some(section.color)));
+                    style.apply_patch(StylePatch::Display(Some(Display::Flex)));
+                    style.apply_patch(StylePatch::Align(Some(Align::Center)));
+                    style.apply_patch(StylePatch::Justify(Some(Justify::Center)));
+                    style.apply_patch(StylePatch::OverflowX(Some(Overflow::Hidden)));
+                    style.apply_patch(StylePatch::OverflowY(Some(Overflow::Hidden)));
                     style
                 });
                 if let Some((_, label)) =
@@ -906,20 +907,19 @@ impl Widget for Progress {
                         glory::ui::text()
                             .class("sapid-progress-section-label")
                             .content(label.clone())
-                            .style(Style {
-                                color: Some(self.common.theme.contrasting_foreground(
-                                    section.color,
-                                    self.common.theme.on_accent,
-                                )),
-                                ..self
-                                    .common
+                            .style(
+                                self.common
                                     .theme
                                     .label(self.common.size)
                                     .font_weight(600.)
                                     .min_width(Length::Px(0.))
                                     .max_width(glory::style::Limit::Percent(100.))
                                     .white_space(glory::style::WhiteSpace::NoWrap)
-                            }),
+                                    .color(self.common.theme.contrasting_foreground(
+                                        section.color,
+                                        self.common.theme.on_accent,
+                                    )),
+                            ),
                     );
                 }
                 if let Some(callback) = &hover {
@@ -994,8 +994,8 @@ impl Widget for Progress {
                     .width(Length::Percent(100.))
                     .height(Length::Percent(100.))
                     .display(Display::Flex);
-                label_style.align = Some(Align::Center);
-                label_style.justify = Some(Justify::Center);
+                label_style.apply_patch(StylePatch::Align(Some(Align::Center)));
+                label_style.apply_patch(StylePatch::Justify(Some(Justify::Center)));
                 root = root.fill(
                     glory::ui::view()
                         .class("sapid-progress-label")

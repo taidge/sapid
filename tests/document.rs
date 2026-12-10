@@ -94,8 +94,8 @@ fn code_kbd_and_mark_theme_tokens_unstyled_and_overrides_remain_independent() {
                     .descriptor
                     .view()
                     .style
-                    .font_family,
-                Some(vec![Family::Mono])
+                    .get_font_family(),
+                Some(&[Family::Mono][..])
             );
         }
         assert_eq!(
@@ -105,7 +105,7 @@ fn code_kbd_and_mark_theme_tokens_unstyled_and_overrides_remain_independent() {
                 .descriptor
                 .view()
                 .style
-                .background,
+                .get_background(),
             Some(theme.accent_soft)
         );
     }
@@ -180,7 +180,7 @@ fn description_list_pairs_use_dt_dd_and_share_parent_theme_and_unstyled() {
             .descriptor
             .view()
             .style
-            .color,
+            .get_color(),
         Some(Theme::green_dark().foreground)
     );
     let app = App::memory();
@@ -204,8 +204,12 @@ fn description_list_pairs_use_dt_dd_and_share_parent_theme_and_unstyled() {
             .descriptor
             .view()
             .style;
-        assert!(style.color.is_none() && style.background.is_none() && style.font_family.is_none());
-        assert!(style.border_width.is_none());
+        assert!(
+            style.get_color().is_none()
+                && style.get_background().is_none()
+                && style.get_font_family().is_none()
+        );
+        assert!(style.get_border_width().is_none());
     }
     assert_eq!(
         app.tree()
@@ -214,7 +218,7 @@ fn description_list_pairs_use_dt_dd_and_share_parent_theme_and_unstyled() {
             .descriptor
             .view()
             .style
-            .display,
+            .get_display(),
         Some(glory::style::Display::Grid)
     );
     assert_eq!(
@@ -224,7 +228,7 @@ fn description_list_pairs_use_dt_dd_and_share_parent_theme_and_unstyled() {
             .descriptor
             .view()
             .style
-            .margin,
+            .get_margin(),
         Some(glory::style::Edges::all(0.))
     );
 }
