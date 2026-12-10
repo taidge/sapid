@@ -407,3 +407,20 @@ fn structural_stylesheet_only_references_defined_theme_or_local_custom_propertie
         ".sapid-switch:where(:not(.sapid-unstyled)) input{appearance:none;width:var(--sp-switch-width,46px);height:var(--sp-switch-height,24px);"
     ));
 }
+
+#[test]
+fn optimized_presets_match_validated_palettes_and_accept_borrowed_names() {
+    for (theme, definition, scheme) in [
+        (Theme::blue_light(), &sapid::BLUE, ColorScheme::Light),
+        (Theme::blue_dark(), &sapid::BLUE, ColorScheme::Dark),
+        (Theme::green_light(), &sapid::GREEN, ColorScheme::Light),
+        (Theme::green_dark(), &sapid::GREEN, ColorScheme::Dark),
+    ] {
+        assert_eq!(theme, Theme::new(definition, scheme).unwrap());
+    }
+    let name = String::from("custom-palette");
+    let palette = sapid::BLUE.resolve(ColorScheme::Light).unwrap();
+    let theme = Theme::from_palette(name.as_str(), ColorScheme::Light, palette).unwrap();
+    let owned_name: String = theme.name;
+    assert_eq!(owned_name, name);
+}
