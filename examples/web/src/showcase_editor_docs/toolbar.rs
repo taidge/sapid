@@ -1,6 +1,6 @@
 use glory::prelude::*;
 use sapid::*;
-use std::rc::Rc;
+use std::sync::Arc;
 pub fn demo(theme: Theme) -> impl Widget {
     rich_text_editor()
         .theme(theme)
@@ -16,7 +16,7 @@ pub fn demo(theme: Theme) -> impl Widget {
             EditorToolbarAction::Undo,
             EditorToolbarAction::Redo,
         ])
-        .default_document(Rc::new(
+        .default_document(Arc::new(
             RichDocument::new(vec![RichBlock {
                 kind: RichBlockKind::Paragraph,
                 runs: vec![RichRun {

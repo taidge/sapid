@@ -120,7 +120,7 @@ values; host Layer/input behavior begins when WASM owns the application.
 
 Evidence:
 
-- `src/combobox.rs` and `src/combobox_advanced_tests.rs`: 25 focused tests, including
+- `src/combobox/mod.rs` and `src/combobox/tests/advanced.rs`: 25 focused tests, including
   free values, insertion identity, composition, same-tick controlled rejection,
   required/proxy separation, disabled/readonly, bounded receivers, huge sources,
   max live tags, stable listbox naming and callback destruction outside graph

@@ -22,18 +22,18 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .illustration(
                         glory::ui::graphic()
                             .drawing(sapid::Icon::Info.drawing(ink))
-                            .style(Style {
-                                background: Some(if filled {
-                                    accent
-                                } else {
-                                    Color(accent.0, accent.1, accent.2, 32)
-                                }),
-                                ..Style::new()
+                            .style(
+                                Style::new()
                                     .width(Length::Px(48.))
                                     .height(Length::Px(48.))
                                     .padding(Edges::all(12.))
                                     .radius(24.)
-                            }),
+                                    .background(if filled {
+                                        accent
+                                    } else {
+                                        Color(accent.0, accent.1, accent.2, 32)
+                                    }),
+                            ),
                     )
             });
         view()
@@ -76,16 +76,16 @@ mod controls {
                 .fill((
                     col()
                         .class("site-playground-preview")
-                        .style(Style {
-                            grow: Some(1.0),
-                            align: Some(Align::Center),
-                            justify: Some(Justify::Center),
-                            ..Style::new()
+                        .style(
+                            Style::new()
                                 .display(Display::Flex)
                                 .flex_direction(FlexDirection::Column)
                                 .gap(16.0)
                                 .min_width(Length::Px(180.0))
-                        })
+                                .grow(1.0)
+                                .align(Align::Center)
+                                .justify(Justify::Center),
+                        )
                         .fill(preview),
                     col()
                         .class("site-playground-controls")
@@ -213,10 +213,7 @@ mod controls {
                                 format!("{label}: use {name}")
                             })
                             .label("")
-                            .style(Style {
-                                background: Some(*color),
-                                ..Style::new()
-                            })
+                            .style(Style::new().background(*color))
                             .on_press(move || set((*name).to_owned())),
                     ) as Box<dyn Widget>
                 })

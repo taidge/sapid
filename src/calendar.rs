@@ -8,6 +8,7 @@ use glory::render::{
     Current, Direction, Event, EventKind, FocusMode, GridCommand, NodeId, Role, SemanticId,
     Semantics, TableMetadata,
 };
+use glory::style::StylePatch;
 use glory::style::{
     Align, BorderStyle, Display, Edges, FlexDirection, Justify, Length, Position, Style,
 };
@@ -590,7 +591,7 @@ impl Widget for Calendar {
                 s.retire();
             }
         })?;
-        let size = match self.common.theme.control(self.common.size).min_height {
+        let size = match self.common.theme.control(self.common.size).get_min_height() {
             Some(Length::Px(n)) => n,
             _ => 36.,
         };
@@ -620,24 +621,26 @@ impl Widget for Calendar {
         let (classes, appearance) = self.common.appearance(
             scope,
             "sapid-calendar",
-            Style {
-                color: Some(theme.foreground),
-                background: Some(theme.surface),
-                ..Style::new()
-            }
-            .display(Display::Flex)
-            .flex_direction(FlexDirection::Column)
-            .gap(8.),
+            Style::new()
+                .color(theme.foreground)
+                .background(theme.surface)
+                .display(Display::Flex)
+                .flex_direction(FlexDirection::Column)
+                .gap(8.),
         );
         let outer = scope.cage(None);
         glory::ui::view()
             .class(classes)
             .style(scope.bond(move || {
                 let mut style = appearance.get();
-                style.width.get_or_insert(display_width);
-                style.display.get_or_insert(Display::Flex);
-                style.flex_direction.get_or_insert(FlexDirection::Column);
-                style.gap.get_or_insert(8.);
+                style.apply_patch(StylePatch::Width(style.get_width().or(Some(display_width))));
+                style.apply_patch(StylePatch::Display(
+                    style.get_display().or(Some(Display::Flex)),
+                ));
+                style.apply_patch(StylePatch::FlexDirection(
+                    style.get_flex_direction().or(Some(FlexDirection::Column)),
+                ));
+                style.apply_patch(StylePatch::Gap(style.get_gap().or(Some(8.))));
                 style
             }))
             .node_ref(outer)
@@ -647,14 +650,12 @@ impl Widget for Calendar {
         glory::ui::view()
             .class("sapid-calendar-header")
             .style(
-                Style {
-                    justify: Some(Justify::Between),
-                    align: Some(Align::Center),
-                    ..Style::new()
-                }
-                .display(Display::Flex)
-                .width(display_width)
-                .height(Length::Px(size)),
+                Style::new()
+                    .justify(Justify::Between)
+                    .align(Align::Center)
+                    .display(Display::Flex)
+                    .width(display_width)
+                    .height(Length::Px(size)),
             )
             .node_ref(header)
             .show_in(&content)?;
@@ -684,17 +685,17 @@ impl Widget for Calendar {
                         .class("sapid-calendar-month sapid-calendar-level-control")
                         .label(label)
                         .name("Choose month or year")
-                        .style(Style {
-                            font_size: Some(14.),
-                            background: Some(theme.surface),
-                            color: Some(theme.foreground),
-                            ..Style::new()
+                        .style(
+                            Style::new()
                                 .min_height(Length::Px(size))
                                 .min_width(Length::Px(0.))
                                 .padding(Edges::all(4.))
                                 .border_width(Edges::all(0.))
                                 .radius(theme.radius)
-                        })
+                                .font_size(14.)
+                                .background(theme.surface)
+                                .color(theme.foreground),
+                        )
                         .on(EventKind::Activate, move |_| {
                             level.level_control.emit(level.owner, ())
                         })
@@ -703,10 +704,7 @@ impl Widget for Calendar {
                     glory::ui::text()
                         .class("sapid-calendar-month")
                         .content(label)
-                        .style(Style {
-                            font_size: Some(14.),
-                            ..Style::new()
-                        })
+                        .style(Style::new().font_size(14.))
                         .show_in(&header_scope)?;
                 }
             }
@@ -732,8 +730,8 @@ impl Widget for Calendar {
                 .height(Length::Px(size))
                 .padding(Edges::all(0.));
             if themed {
-                style.color = Some(foreground);
-                style.background = Some(theme.surface);
+                style.apply_patch(StylePatch::Color(Some(foreground)));
+                style.apply_patch(StylePatch::Background(Some(theme.surface)));
                 style = style
                     .border_width(Edges::all(1.))
                     .border_style(BorderStyle::Solid)
@@ -918,17 +916,17 @@ impl Widget for Calendar {
                         }),
                         ..Default::default()
                     })))
-                    .style(Style {
-                        display: Some(Display::Flex),
-                        align: Some(Align::Center),
-                        justify: Some(Justify::Center),
-                        ..Style::new()
+                    .style(
+                        Style::new()
                             .position(Position::Absolute)
                             .left(left)
                             .top(Length::Px(0.))
                             .width(column_width)
                             .height(Length::Px(height))
-                    })
+                            .display(Display::Flex)
+                            .align(Align::Center)
+                            .justify(Justify::Center),
+                    )
                     .fill(glory::ui::text().content(scope.bond(move || {
                         accepted.with(|s| {
                             s.grid.cells()[index]
@@ -976,12 +974,12 @@ impl Widget for Calendar {
                 if row == 0 {
                     glory::ui::view()
                         .role(Role::ColumnHeader)
-                        .style(Style {
-                            display: Some(Display::Flex),
-                            align: Some(Align::Center),
-                            justify: Some(Justify::Center),
-                            ..cell_style
-                        })
+                        .style(
+                            cell_style
+                                .display(Display::Flex)
+                                .align(Align::Center)
+                                .justify(Justify::Center),
+                        )
                         .name(scope.bond(move || {
                             let s = accepted.get();
                             let day = Weekday::ALL
@@ -1008,10 +1006,7 @@ impl Widget for Calendar {
                                         % 7];
                                     s.provider.locale_value().weekday_short(day).to_owned()
                                 }))
-                                .style(Style {
-                                    font_size: Some(12.),
-                                    ..Style::new()
-                                }),
+                                .style(Style::new().font_size(12.)),
                         )
                         .show_in(&row_scope)?;
                 } else {
@@ -1204,15 +1199,19 @@ impl Widget for DayButton {
                 .padding(Edges::all(0.))
                 .min_width(Length::Px(0.));
             if themed {
-                style.font_size = Some(if size < 30. { 11. } else { 14. });
-                style.background = Some(if interior {
+                style.apply_patch(StylePatch::FontSize(Some(if size < 30. {
+                    11.
+                } else {
+                    14.
+                })));
+                style.apply_patch(StylePatch::Background(Some(if interior {
                     theme.accent_soft
                 } else if chosen {
                     theme.accent
                 } else {
                     theme.surface
-                });
-                style.color = Some(if !enabled {
+                })));
+                style.apply_patch(StylePatch::Color(Some(if !enabled {
                     theme.disabled_text
                 } else if interior {
                     theme.accent
@@ -1222,7 +1221,7 @@ impl Widget for DayButton {
                     theme.muted
                 } else {
                     theme.foreground
-                });
+                })));
                 style = style
                     .radius(theme.radius)
                     .border_width(Edges::all(1.))

@@ -3,15 +3,15 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
     widget(move |scope| {
         let media = option_env!("SAPID_SHOWCASE_MEDIA").unwrap_or("/assets");
         let photos = [
-            ("lake", "alpine-lake-photo.png", "Alpine lake"),
-            ("portrait", "team-member-photo.png", "Studio portrait"),
+            ("lake", "alpine-lake-photo.webp", "Alpine lake"),
+            ("portrait", "team-member-photo.webp", "Studio portrait"),
             ("mountain", "mountain-evening.svg", "Mountain evening"),
             (
                 "village",
-                "alpine-lake-photo.png#village",
+                "alpine-lake-photo.webp#village",
                 "Village waterfront",
             ),
-            ("ridge", "alpine-lake-photo.png#ridge", "Mountain ridge"),
+            ("ridge", "alpine-lake-photo.webp#ridge", "Mountain ridge"),
         ];
         let open = scope.cage(false);
         let view = scope.cage(sapid::LightboxView::default());

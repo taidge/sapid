@@ -4,11 +4,7 @@ use sapid::Theme;
 fn tile(theme: &Theme, label: &str) -> sapid::Box {
     sapid::box_()
         .theme(theme.clone())
-        .style(Style {
-            background: Some(theme.accent_soft),
-            color: Some(theme.accent_text),
-            ..Style::new().padding(Edges::all(16.0)).radius(theme.radius)
-        })
+        .style(Style::new().padding(Edges::all(16.0)).radius(theme.radius).background(theme.accent_soft).color(theme.accent_text))
         .fill(text().content(label.to_owned()))
 }
 

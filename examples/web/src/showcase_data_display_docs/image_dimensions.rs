@@ -1,12 +1,12 @@
 use glory::prelude::*;
 pub fn demo(theme: sapid::Theme) -> impl Widget {
     sapid::stack().theme(theme.clone()).gap(16.).fill((
-        sapid::image(media("alpine-lake-photo.png"))
+        sapid::image(media("alpine-lake-photo.webp"))
             .theme(theme.clone())
             .alt("Full alpine lake panorama")
             .width(Length::Percent(100.))
             .style(Style::new().radius(12.)),
-        sapid::image(media("team-member-photo.png"))
+        sapid::image(media("team-member-photo.webp"))
             .theme(theme.clone())
             .alt("Portrait of fictional designer Ava Patel")
             .width(Length::Px(120.))

@@ -25,7 +25,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .toolbar(false)
                     .name("Star editor")
                     .controller_ref(control)
-                    .default_document(std::rc::Rc::new(
+                    .default_document(std::sync::Arc::new(
                         sapid::RichDocument::new(vec![sapid::RichBlock {
                             kind: sapid::RichBlockKind::Paragraph,
                             runs: vec![sapid::RichRun {

@@ -112,7 +112,7 @@ fn native_four_theme_tree_has_real_indent_focus_selection_pixels_and_stable_cust
                     }) {
                         continue;
                     }
-                    view.style.bottom == Some(glory::style::Length::Percent(50.))
+                    view.style.get_bottom() == Some(glory::style::Length::Percent(50.))
                 };
                 let guide = bounds(app, child);
                 assert!((guide.y - row_bounds.y).abs() < 0.1);

@@ -4,7 +4,7 @@ Enable `editor` and use `markdown_editor()` for Markdown input with a compact
 formatting toolbar, insertion menu, undo/redo and Source / Live preview / Preview
 views. Source remains mounted across mode changes.
 
-The editor uses the Markdown support in Glory 0.10.0.
+The editor uses the Markdown support in Glory.
 
 ```rust
 use glory::ui::{Widget, widget};

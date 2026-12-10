@@ -158,14 +158,12 @@ impl Widget for Spinner {
         });
         let thickness = self.thickness;
         let kind = self.kind;
-        let required = Style {
-            align: Some(Align::Center),
-            justify: Some(Justify::Between),
-            ..Style::new()
-                .display(Display::InlineFlex)
-                .width(Length::Px(diameter))
-                .height(Length::Px(diameter))
-        };
+        let required = Style::new()
+            .display(Display::InlineFlex)
+            .width(Length::Px(diameter))
+            .height(Length::Px(diameter))
+            .align(Align::Center)
+            .justify(Justify::Between);
         let custom = self.common.style.clone();
         self.common.style = if custom.is_reactive() {
             scope
@@ -251,9 +249,8 @@ impl Widget for Spinner {
                 glory::ui::graphic()
                     .class("sapid-spinner-graphic")
                     .drawing(drawing)
-                    .style(Style {
-                        shrink: Some(0.),
-                        ..Style::new()
+                    .style(
+                        Style::new()
                             .display(Display::Block)
                             .width(if kind == LoaderType::Oval {
                                 Length::Percent(100.)
@@ -265,7 +262,8 @@ impl Widget for Spinner {
                             } else {
                                 Length::Percent(100.)
                             })
-                    }),
+                            .shrink(0.),
+                    ),
             );
         }
         root.show_in(scope)

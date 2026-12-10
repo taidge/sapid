@@ -3,7 +3,7 @@ use glory::prelude::*;
 pub fn demo(theme: sapid::Theme) -> impl Widget {
     let media = option_env!("SAPID_SHOWCASE_MEDIA").unwrap_or("/assets");
     let images = [
-        ("lake", "alpine-lake-photo.png", "Alpine lake"),
+        ("lake", "alpine-lake-photo.webp", "Alpine lake"),
         ("ridge", "mountain-evening.svg", "Mountain evening"),
     ]
     .map(|(key, file, caption)| {

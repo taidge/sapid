@@ -22,10 +22,11 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .on_checked_change(move |next| left.revise(|old| *old = next)),
                 sapid::affix_container("reactive-corner")
                     .theme(theme.clone())
-                    .style(Style {
-                        background: Some(theme.accent_soft),
-                        ..Style::new().height(Length::Px(160.))
-                    })
+                    .style(
+                        Style::new()
+                            .height(Length::Px(160.))
+                            .background(theme.accent_soft),
+                    )
                     .content(move |context| {
                         sapid::affix("corner-action")
                             .within(context)

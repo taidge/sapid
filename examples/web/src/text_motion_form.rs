@@ -71,10 +71,12 @@ pub fn text_motion_form(theme: sapid::Theme) -> impl Widget {
                     .name("Text motion draft")
                     .default_value("Preserve this draft"),
                 glory::ui::view()
-                    .style(Style {
-                        flex_wrap: Some(glory::style::FlexWrap::Wrap),
-                        ..Style::new().display(Display::Flex).gap(8.)
-                    })
+                    .style(
+                        Style::new()
+                            .display(Display::Flex)
+                            .gap(8.)
+                            .flex_wrap(glory::style::FlexWrap::Wrap),
+                    )
                     .fill((
                         sapid::button()
                             .theme(theme.clone())

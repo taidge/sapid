@@ -23,11 +23,11 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                 sapid::avatar(name)
                     .theme(theme.clone())
                     .fallback(initials)
-                    .style(Style {
-                        color: Some(ink),
-                        background: Some(Color(ink.0, ink.1, ink.2, 26)),
-                        ..Style::new()
-                    })
+                    .style(
+                        Style::new()
+                            .color(ink)
+                            .background(Color(ink.0, ink.1, ink.2, 26)),
+                    )
             })
             .into_iter()
             .collect::<Vec<_>>(),

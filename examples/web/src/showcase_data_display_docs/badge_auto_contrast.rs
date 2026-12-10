@@ -9,14 +9,11 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .theme(theme.clone())
                     .variant(sapid::BadgeVariant::Solid)
                     .color(lime)
-                    .style(Style {
-                        color: Some(if auto {
-                            theme.contrasting_foreground(lime, theme.on_accent)
-                        } else {
-                            theme.on_accent
-                        }),
-                        ..Style::new()
-                    })
+                    .style(Style::new().color(if auto {
+                        theme.contrasting_foreground(lime, theme.on_accent)
+                    } else {
+                        theme.on_accent
+                    }))
                     .content(name)
             })
             .into_iter()

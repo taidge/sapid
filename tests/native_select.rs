@@ -100,7 +100,7 @@ fn controlled_rejection_echo_and_generic_order_preserve_true_native_selection() 
     source.revise(|value| *value = Some("b".into()));
     app.flush().unwrap();
     assert_eq!(props(&app, id).selection.keys[0].as_str(), "b");
-    assert!(Rc::ptr_eq(&entries, &props(&app, id).entries));
+    assert!(std::sync::Arc::ptr_eq(&entries, &props(&app, id).entries));
     let before = log.borrow().len();
     app.dispatch(
         id,
@@ -285,7 +285,7 @@ impl glory::render::Render for Host {
     fn apply(
         &mut self,
         commands: &[glory::render::Mutation],
-    ) -> std::result::Result<glory::render::Receipt, glory::render::Error> {
+    ) -> std::result::Result<glory::render::Receipt, glory::render::ApplyError> {
         glory::render::Render::apply(&mut self.memory, commands)
     }
     fn drain(&mut self, output: &mut Vec<glory::render::Input>) {

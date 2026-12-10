@@ -4,6 +4,7 @@ use crate::appearance::Common;
 use crate::composite::{self, Callback};
 use crate::state::Value;
 use glory::render::{Role, Semantics, TextKind};
+use glory::style::StylePatch;
 use glory::style::{Align, BorderStyle, Color, Display, Edges, FlexDirection, Length, Style};
 use glory::ui::{Children, IntoChildren, Result, Widget};
 use glory::{Scope, Vary};
@@ -295,24 +296,26 @@ impl Widget for Alert {
             }))
             .border_style(BorderStyle::Solid)
             .border_color(color);
-        base.align = Some(Align::Start);
-        base.background = Some(match self.variant {
+        base.apply_patch(StylePatch::Align(Some(Align::Start)));
+        base.apply_patch(StylePatch::Background(Some(match self.variant {
             AlertVariant::Light => background,
             AlertVariant::Filled => color,
             AlertVariant::Outline | AlertVariant::Transparent => Color(0, 0, 0, 0),
-        });
+        })));
         if notification {
-            base.align = Some(Align::Center);
-            base.background = Some(theme.surface);
-            base.box_shadow = Some(crate::ShadowSize::Large.value(theme));
-            base.padding = Some(Edges {
+            base.apply_patch(StylePatch::Align(Some(Align::Center)));
+            base.apply_patch(StylePatch::Background(Some(theme.surface)));
+            base.apply_patch(StylePatch::BoxShadow(Some(
+                crate::ShadowSize::Large.value(theme),
+            )));
+            base.apply_patch(StylePatch::Padding(Some(Edges {
                 top: 10.,
                 right: 10.,
                 bottom: 10.,
                 left: 22.,
-            });
+            })));
         }
-        base.color = Some(foreground);
+        base.apply_patch(StylePatch::Color(Some(foreground)));
         let (classes, style) = self.common.appearance(scope, "sapid-alert", base);
         root = root.class(classes).style(style);
         if let Some(name) = self.common.name.take() {
@@ -337,18 +340,18 @@ impl Widget for Alert {
             true.into()
         };
         // All child captures belong to the caller's mounting Owner.
-        let wrapper = glory::ui::view().class("sapid-alert-wrapper").style(Style {
-            grow: Some(1.),
-            align: Some(if notification {
-                Align::Center
-            } else {
-                Align::Start
-            }),
-            ..Style::new()
+        let wrapper = glory::ui::view().class("sapid-alert-wrapper").style(
+            Style::new()
                 .display(Display::Flex)
                 .gap(16.)
                 .min_width(Length::Px(0.))
-        });
+                .grow(1.)
+                .align(if notification {
+                    Align::Center
+                } else {
+                    Align::Start
+                }),
+        );
         root.fill(wrapper.fill(glory::ui::widget(move |scope| {
             if let Some(icon) = icon.take() {
                 let icon_visible = icon_visible.clone();
@@ -360,19 +363,19 @@ impl Widget for Alert {
                             ..Default::default()
                         }))
                     }))
-                    .style(Style {
-                        shrink: Some(0.0),
-                        align: Some(Align::Center),
-                        justify: Some(if notification {
-                            glory::style::Justify::Center
-                        } else {
-                            glory::style::Justify::Start
-                        }),
-                        ..Style::new()
+                    .style(
+                        Style::new()
                             .display(Display::Flex)
                             .width(Length::Px(icon_size))
                             .height(Length::Px(icon_size))
-                    })
+                            .shrink(0.0)
+                            .align(Align::Center)
+                            .justify(if notification {
+                                glory::style::Justify::Center
+                            } else {
+                                glory::style::Justify::Start
+                            }),
+                    )
                     .fill(icon)
                     .show_in(scope)?;
             }
@@ -382,11 +385,11 @@ impl Widget for Alert {
             let body_theme = theme.clone();
             glory::ui::view()
                 .class("sapid-alert-body")
-                .style(Style {
-                    grow: Some(1.0),
-                    ..composite::column(if notification { 2. } else { 8. })
+                .style(
+                    composite::column(if notification { 2. } else { 8. })
                         .min_width(Length::Px(0.0))
-                })
+                        .grow(1.0),
+                )
                 .fill(glory::ui::widget(move |scope| {
                     if let Some(title) = title {
                         glory::ui::view()
@@ -399,13 +402,11 @@ impl Widget for Alert {
                                     .style(if unstyled {
                                         Style::new()
                                     } else {
-                                        Style {
-                                            color: Some(title_color),
-                                            ..body_theme
-                                                .label(size)
-                                                .font_weight(if notification { 500. } else { 700. })
-                                                .margin(Edges::all(0.))
-                                        }
+                                        body_theme
+                                            .label(size)
+                                            .font_weight(if notification { 500. } else { 700. })
+                                            .margin(Edges::all(0.))
+                                            .color(title_color)
                                     })
                                     .semantics(Some(Box::new(Semantics {
                                         id: Some(title_id.clone()),
@@ -421,10 +422,10 @@ impl Widget for Alert {
                         .style(if unstyled {
                             Style::new()
                         } else {
-                            Style {
-                                color: Some(message_color),
-                                ..body_theme.label(size).font_weight(400.)
-                            }
+                            body_theme
+                                .label(size)
+                                .font_weight(400.)
+                                .color(message_color)
                         })
                         .semantics(scope.bond(move || {
                             Some(Box::new(Semantics {
@@ -458,16 +459,8 @@ impl Widget for Alert {
                             .drawing(crate::Icon::Close.drawing(foreground))
                             .style(Style::new().width(Length::Px(16.)).height(Length::Px(16.))),
                     )
-                    .style(Style {
-                        color: (!unstyled).then_some(foreground),
-                        shrink: Some(0.0),
-                        font_size: Some(20.0),
-                        line_height: Some(20.0),
-                        border_width: Some(Edges::all(0.0)),
-                        background: Some(Color(0, 0, 0, 0)),
-                        align: Some(Align::Center),
-                        justify: Some(glory::style::Justify::Center),
-                        ..Style::new()
+                    .style(
+                        Style::new()
                             .display(Display::InlineFlex)
                             .width(Length::Px(if notification { 28.0 } else { 20.0 }))
                             .height(Length::Px(if notification { 28.0 } else { 20.0 }))
@@ -475,7 +468,15 @@ impl Widget for Alert {
                             .min_height(Length::Px(if notification { 28.0 } else { 20.0 }))
                             .padding(Edges::all(0.0))
                             .radius(3.0)
-                    })
+                            .with_patch(StylePatch::Color((!unstyled).then_some(foreground)))
+                            .shrink(0.0)
+                            .font_size(20.0)
+                            .line_height(20.0)
+                            .border_width(Edges::all(0.0))
+                            .background(Color(0, 0, 0, 0))
+                            .align(Align::Center)
+                            .justify(glory::style::Justify::Center),
+                    )
                     .on_press(move || {
                         let Some(scope) = weak.upgrade() else { return };
                         if busy.as_ref().is_some_and(Vary::get) || !visible.source.get() {

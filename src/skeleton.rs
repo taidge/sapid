@@ -4,6 +4,7 @@ use crate::composite;
 use glory::render::{
     GraphicAnimation, GraphicFit, GraphicPoint, GraphicProps, NodeId, PathCommand, Semantics,
 };
+use glory::style::StylePatch;
 use glory::style::{Display, Length, Overflow, Position, Style};
 use glory::ui::{Children, IntoChildren, Result, Widget};
 use glory::{Cage, Scope, Vary};
@@ -129,10 +130,10 @@ impl Widget for Skeleton {
                     .width(width.get())
                     .radius(radius);
                 if fixed_height {
-                    base.height = Some(Length::Px(height.get()));
+                    base.apply_patch(StylePatch::Height(Some(Length::Px(height.get()))));
                 }
                 if with_children {
-                    base.position = Some(Position::Relative);
+                    base.apply_patch(StylePatch::Position(Some(Position::Relative)));
                 }
                 crate::appearance::merge(base, own.get())
             })
@@ -194,7 +195,7 @@ impl Widget for Skeleton {
         let graphic_style = scope.bond(move || {
             let mut style = graphic_style.clone();
             if !style_loading.get() {
-                style.display = Some(Display::None);
+                style.apply_patch(StylePatch::Display(Some(Display::None)));
             }
             style
         });

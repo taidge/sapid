@@ -3,6 +3,7 @@ use crate::appearance::{Common, configure};
 use glory::render::{
     GraphicPoint as Point, GraphicProps, GraphicStroke, NodeId, PathCommand as Path, StrokeCap,
 };
+use glory::style::StylePatch;
 use glory::style::{Align, BorderStyle, Color, Display, Edges, Justify, Length, Style};
 use glory::ui::{Result, Widget};
 use glory::{Cage, Scope, Vary};
@@ -36,6 +37,7 @@ pub enum Icon {
 }
 impl Icon {
     /// A passive finite 24×24 drawing for intrinsic button, link and menu slots.
+    #[inline(never)]
     pub fn drawing(self, color: Color) -> GraphicProps {
         GraphicProps {
             width: 24.,
@@ -132,331 +134,453 @@ impl ThemeIcon {
         self
     }
 }
-pub(crate) fn path(icon: Icon) -> Vec<Path> {
-    let p = Point::new;
-    match icon {
-        Icon::Calendar => vec![
-            Path::Move(p(4., 6.)),
-            Path::Line(p(20., 6.)),
-            Path::Line(p(20., 21.)),
-            Path::Line(p(4., 21.)),
-            Path::Close,
-            Path::Move(p(4., 10.)),
-            Path::Line(p(20., 10.)),
-            Path::Move(p(8., 3.)),
-            Path::Line(p(8., 7.)),
-            Path::Move(p(16., 3.)),
-            Path::Line(p(16., 7.)),
-        ],
-        Icon::EyeDropper => vec![
-            Path::Move(p(14., 5.)),
-            Path::Line(p(18., 9.)),
-            Path::Move(p(13., 6.)),
-            Path::Line(p(7., 12.)),
-            Path::Line(p(4., 17.)),
-            Path::Line(p(4., 20.)),
-            Path::Line(p(7., 20.)),
-            Path::Line(p(12., 17.)),
-            Path::Line(p(18., 11.)),
-            Path::Move(p(15., 6.)),
-            Path::Line(p(18., 3.)),
-            Path::Line(p(21., 6.)),
-            Path::Line(p(18., 9.)),
-        ],
-        Icon::Check => vec![
-            Path::Move(p(5., 12.)),
-            Path::Line(p(10., 17.)),
-            Path::Line(p(19., 7.)),
-        ],
-        Icon::Close => vec![
-            Path::Move(p(6., 6.)),
-            Path::Line(p(18., 18.)),
-            Path::Move(p(18., 6.)),
-            Path::Line(p(6., 18.)),
-        ],
-        Icon::ArrowLeft => vec![
-            Path::Move(p(20., 12.)),
-            Path::Line(p(4., 12.)),
-            Path::Move(p(11., 5.)),
-            Path::Line(p(4., 12.)),
-            Path::Line(p(11., 19.)),
-        ],
-        Icon::ArrowRight => vec![
-            Path::Move(p(4., 12.)),
-            Path::Line(p(20., 12.)),
-            Path::Move(p(13., 5.)),
-            Path::Line(p(20., 12.)),
-            Path::Line(p(13., 19.)),
-        ],
-        Icon::ChevronDown => vec![
-            Path::Move(p(6., 9.)),
-            Path::Line(p(12., 15.)),
-            Path::Line(p(18., 9.)),
-        ],
-        Icon::Selector => vec![
-            Path::Move(p(8.4, 9.2)),
-            Path::Line(p(12., 5.6)),
-            Path::Line(p(15.6, 9.2)),
-            Path::Move(p(8.4, 14.8)),
-            Path::Line(p(12., 18.4)),
-            Path::Line(p(15.6, 14.8)),
-        ],
-        Icon::SquaresFour => [(4.5, 4.5), (13.5, 4.5), (4.5, 13.5), (13.5, 13.5)]
-            .into_iter()
-            .flat_map(|(x, y)| {
-                [
-                    Path::Move(p(x, y)),
-                    Path::Line(p(x + 6., y)),
-                    Path::Line(p(x + 6., y + 6.)),
-                    Path::Line(p(x, y + 6.)),
-                    Path::Close,
-                ]
-            })
-            .collect(),
-        Icon::MapPin => vec![
-            Path::Move(p(12., 21.75)),
-            Path::Cubic {
-                first: p(10.5, 20.65),
-                second: p(4.5, 15.45),
-                end: p(4.5, 9.75),
-            },
-            Path::Cubic {
-                first: p(4.5, 5.61),
-                second: p(7.86, 2.25),
-                end: p(12., 2.25),
-            },
-            Path::Cubic {
-                first: p(16.14, 2.25),
-                second: p(19.5, 5.61),
-                end: p(19.5, 9.75),
-            },
-            Path::Cubic {
-                first: p(19.5, 15.45),
-                second: p(13.5, 20.65),
-                end: p(12., 21.75),
-            },
-            Path::Close,
-            Path::Move(p(15., 9.75)),
-            Path::Cubic {
-                first: p(15., 11.41),
-                second: p(13.66, 12.75),
-                end: p(12., 12.75),
-            },
-            Path::Cubic {
-                first: p(10.34, 12.75),
-                second: p(9., 11.41),
-                end: p(9., 9.75),
-            },
-            Path::Cubic {
-                first: p(9., 8.09),
-                second: p(10.34, 6.75),
-                end: p(12., 6.75),
-            },
-            Path::Cubic {
-                first: p(13.66, 6.75),
-                second: p(15., 8.09),
-                end: p(15., 9.75),
-            },
-            Path::Close,
-        ],
-        Icon::ChevronRight => vec![
-            Path::Move(p(9., 6.)),
-            Path::Line(p(15., 12.)),
-            Path::Line(p(9., 18.)),
-        ],
-        Icon::ChevronLeft => vec![
-            Path::Move(p(15., 6.)),
-            Path::Line(p(9., 12.)),
-            Path::Line(p(15., 18.)),
-        ],
-        Icon::ChevronUp => vec![
-            Path::Move(p(6., 15.)),
-            Path::Line(p(12., 9.)),
-            Path::Line(p(18., 15.)),
-        ],
-        Icon::More => vec![
-            Path::Move(p(5., 12.)),
-            Path::Line(p(5.1, 12.)),
-            Path::Move(p(12., 12.)),
-            Path::Line(p(12.1, 12.)),
-            Path::Move(p(19., 12.)),
-            Path::Line(p(19.1, 12.)),
-        ],
-        Icon::Fingerprint => vec![
-            Path::Move(p(3., 12.)),
-            Path::Cubic {
-                first: p(3., 0.),
-                second: p(21., 0.),
-                end: p(21., 12.),
-            },
-            Path::Move(p(5., 17.)),
-            Path::Cubic {
-                first: p(6.5, 14.),
-                second: p(4.5, 8.),
-                end: p(10., 6.5),
-            },
-            Path::Cubic {
-                first: p(15., 5.),
-                second: p(18., 8.4),
-                end: p(18., 13.),
-            },
-            Path::Line(p(19., 17.)),
-            Path::Move(p(8., 20.)),
-            Path::Cubic {
-                first: p(10., 16.),
-                second: p(8., 10.),
-                end: p(11., 9.5),
-            },
-            Path::Cubic {
-                first: p(14., 8.8),
-                second: p(15., 11.),
-                end: p(15., 14.),
-            },
-            Path::Line(p(16., 19.)),
-            Path::Move(p(11., 21.)),
-            Path::Cubic {
-                first: p(12.8, 18.),
-                second: p(12., 15.),
-                end: p(12., 12.5),
-            },
-        ],
-        Icon::User => vec![
-            Path::Move(p(16., 7.)),
-            Path::Cubic {
-                first: p(16., 12.3),
-                second: p(8., 12.3),
-                end: p(8., 7.),
-            },
-            Path::Cubic {
-                first: p(8., 1.7),
-                second: p(16., 1.7),
-                end: p(16., 7.),
-            },
-            Path::Close,
-            Path::Move(p(4., 21.)),
-            Path::Cubic {
-                first: p(4., 12.),
-                second: p(20., 12.),
-                end: p(20., 21.),
-            },
-        ],
-        Icon::Star => vec![
-            Path::Move(p(12., 3.)),
-            Path::Line(p(14.8, 8.6)),
-            Path::Line(p(21., 9.5)),
-            Path::Line(p(16.5, 13.9)),
-            Path::Line(p(17.6, 20.2)),
-            Path::Line(p(12., 17.2)),
-            Path::Line(p(6.4, 20.2)),
-            Path::Line(p(7.5, 13.9)),
-            Path::Line(p(3., 9.5)),
-            Path::Line(p(9.2, 8.6)),
-            Path::Close,
-        ],
-        Icon::ShoppingCart => vec![
-            Path::Move(p(2., 3.)),
-            Path::Line(p(5., 3.)),
-            Path::Line(p(7.4, 15.)),
-            Path::Line(p(18.5, 15.)),
-            Path::Line(p(21., 6.)),
-            Path::Line(p(6., 6.)),
-            Path::Move(p(9., 19.)),
-            Path::Line(p(9.3, 19.)),
-            Path::Move(p(17., 19.)),
-            Path::Line(p(17.3, 19.)),
-        ],
-        Icon::Search => vec![
-            Path::Move(p(17., 10.)),
-            Path::Cubic {
-                first: p(17., 13.87),
-                second: p(13.87, 17.),
-                end: p(10., 17.),
-            },
-            Path::Cubic {
-                first: p(6.13, 17.),
-                second: p(3., 13.87),
-                end: p(3., 10.),
-            },
-            Path::Cubic {
-                first: p(3., 6.13),
-                second: p(6.13, 3.),
-                end: p(10., 3.),
-            },
-            Path::Cubic {
-                first: p(13.87, 3.),
-                second: p(17., 6.13),
-                end: p(17., 10.),
-            },
-            Path::Close,
-            Path::Move(p(15., 15.)),
-            Path::Line(p(21., 21.)),
-        ],
-        Icon::Circle => circle_path(),
-        Icon::Clock => {
-            let mut face = circle_path();
-            face.extend([
-                Path::Move(p(12., 6.75)),
-                Path::Line(p(12., 12.)),
-                Path::Line(p(17.25, 12.)),
-            ]);
-            face
-        }
-        Icon::Info => vec![
-            Path::Move(p(21., 12.)),
-            Path::Cubic {
-                first: p(21., 16.9705627485),
-                second: p(16.9705627485, 21.),
-                end: p(12., 21.),
-            },
-            Path::Cubic {
-                first: p(7.0294372515, 21.),
-                second: p(3., 16.9705627485),
-                end: p(3., 12.),
-            },
-            Path::Cubic {
-                first: p(3., 7.0294372515),
-                second: p(7.0294372515, 3.),
-                end: p(12., 3.),
-            },
-            Path::Cubic {
-                first: p(16.9705627485, 3.),
-                second: p(21., 7.0294372515),
-                end: p(21., 12.),
-            },
-            Path::Close,
-            Path::Move(p(12., 11.)),
-            Path::Line(p(12., 17.)),
-            Path::Move(p(12., 7.)),
-            Path::Line(p(12., 7.1)),
-        ],
-    }
+const fn p(x: f64, y: f64) -> Point {
+    Point::new(x, y)
 }
-pub(crate) fn circle_path() -> Vec<Path> {
-    let p = Point::new;
-    vec![
-        Path::Move(p(21., 12.)),
-        Path::Cubic {
-            first: p(21., 16.9705627485),
-            second: p(16.9705627485, 21.),
-            end: p(12., 21.),
-        },
-        Path::Cubic {
-            first: p(7.0294372515, 21.),
-            second: p(3., 16.9705627485),
-            end: p(3., 12.),
-        },
-        Path::Cubic {
-            first: p(3., 7.0294372515),
-            second: p(7.0294372515, 3.),
-            end: p(12., 3.),
-        },
-        Path::Cubic {
-            first: p(16.9705627485, 3.),
-            second: p(21., 7.0294372515),
-            end: p(21., 12.),
-        },
+
+const CIRCLE_COMMANDS: &[Path] = &[
+    Path::Move(p(21., 12.)),
+    Path::Cubic {
+        first: p(21., 16.9705627485),
+        second: p(16.9705627485, 21.),
+        end: p(12., 21.),
+    },
+    Path::Cubic {
+        first: p(7.0294372515, 21.),
+        second: p(3., 16.9705627485),
+        end: p(3., 12.),
+    },
+    Path::Cubic {
+        first: p(3., 7.0294372515),
+        second: p(7.0294372515, 3.),
+        end: p(12., 3.),
+    },
+    Path::Cubic {
+        first: p(16.9705627485, 3.),
+        second: p(21., 7.0294372515),
+        end: p(21., 12.),
+    },
+    Path::Close,
+];
+
+const CLOCK_COMMANDS: &[Path] = &[
+    Path::Move(p(21., 12.)),
+    Path::Cubic {
+        first: p(21., 16.9705627485),
+        second: p(16.9705627485, 21.),
+        end: p(12., 21.),
+    },
+    Path::Cubic {
+        first: p(7.0294372515, 21.),
+        second: p(3., 16.9705627485),
+        end: p(3., 12.),
+    },
+    Path::Cubic {
+        first: p(3., 7.0294372515),
+        second: p(7.0294372515, 3.),
+        end: p(12., 3.),
+    },
+    Path::Cubic {
+        first: p(16.9705627485, 3.),
+        second: p(21., 7.0294372515),
+        end: p(21., 12.),
+    },
+    Path::Close,
+    Path::Move(p(12., 6.75)),
+    Path::Line(p(12., 12.)),
+    Path::Line(p(17.25, 12.)),
+];
+
+const INFO_COMMANDS: &[Path] = &[
+    Path::Move(p(21., 12.)),
+    Path::Cubic {
+        first: p(21., 16.9705627485),
+        second: p(16.9705627485, 21.),
+        end: p(12., 21.),
+    },
+    Path::Cubic {
+        first: p(7.0294372515, 21.),
+        second: p(3., 16.9705627485),
+        end: p(3., 12.),
+    },
+    Path::Cubic {
+        first: p(3., 7.0294372515),
+        second: p(7.0294372515, 3.),
+        end: p(12., 3.),
+    },
+    Path::Cubic {
+        first: p(16.9705627485, 3.),
+        second: p(21., 7.0294372515),
+        end: p(21., 12.),
+    },
+    Path::Close,
+    Path::Move(p(12., 11.)),
+    Path::Line(p(12., 17.)),
+    Path::Move(p(12., 7.)),
+    Path::Line(p(12., 7.1)),
+];
+
+const fn square_commands(x: f64, y: f64) -> [Path; 5] {
+    [
+        Path::Move(p(x, y)),
+        Path::Line(p(x + 6., y)),
+        Path::Line(p(x + 6., y + 6.)),
+        Path::Line(p(x, y + 6.)),
         Path::Close,
     ]
+}
+
+const SQUARES_FOUR_COMMANDS: &[Path] = &[
+    square_commands(4.5, 4.5)[0],
+    square_commands(4.5, 4.5)[1],
+    square_commands(4.5, 4.5)[2],
+    square_commands(4.5, 4.5)[3],
+    square_commands(4.5, 4.5)[4],
+    square_commands(13.5, 4.5)[0],
+    square_commands(13.5, 4.5)[1],
+    square_commands(13.5, 4.5)[2],
+    square_commands(13.5, 4.5)[3],
+    square_commands(13.5, 4.5)[4],
+    square_commands(4.5, 13.5)[0],
+    square_commands(4.5, 13.5)[1],
+    square_commands(4.5, 13.5)[2],
+    square_commands(4.5, 13.5)[3],
+    square_commands(4.5, 13.5)[4],
+    square_commands(13.5, 13.5)[0],
+    square_commands(13.5, 13.5)[1],
+    square_commands(13.5, 13.5)[2],
+    square_commands(13.5, 13.5)[3],
+    square_commands(13.5, 13.5)[4],
+];
+
+const fn icon_commands(icon: Icon) -> &'static [Path] {
+    match icon {
+        Icon::Calendar => {
+            const {
+                &[
+                    Path::Move(p(4., 6.)),
+                    Path::Line(p(20., 6.)),
+                    Path::Line(p(20., 21.)),
+                    Path::Line(p(4., 21.)),
+                    Path::Close,
+                    Path::Move(p(4., 10.)),
+                    Path::Line(p(20., 10.)),
+                    Path::Move(p(8., 3.)),
+                    Path::Line(p(8., 7.)),
+                    Path::Move(p(16., 3.)),
+                    Path::Line(p(16., 7.)),
+                ]
+            }
+        }
+        Icon::EyeDropper => {
+            const {
+                &[
+                    Path::Move(p(14., 5.)),
+                    Path::Line(p(18., 9.)),
+                    Path::Move(p(13., 6.)),
+                    Path::Line(p(7., 12.)),
+                    Path::Line(p(4., 17.)),
+                    Path::Line(p(4., 20.)),
+                    Path::Line(p(7., 20.)),
+                    Path::Line(p(12., 17.)),
+                    Path::Line(p(18., 11.)),
+                    Path::Move(p(15., 6.)),
+                    Path::Line(p(18., 3.)),
+                    Path::Line(p(21., 6.)),
+                    Path::Line(p(18., 9.)),
+                ]
+            }
+        }
+        Icon::Check => {
+            const {
+                &[
+                    Path::Move(p(5., 12.)),
+                    Path::Line(p(10., 17.)),
+                    Path::Line(p(19., 7.)),
+                ]
+            }
+        }
+        Icon::Close => {
+            const {
+                &[
+                    Path::Move(p(6., 6.)),
+                    Path::Line(p(18., 18.)),
+                    Path::Move(p(18., 6.)),
+                    Path::Line(p(6., 18.)),
+                ]
+            }
+        }
+        Icon::ArrowLeft => {
+            const {
+                &[
+                    Path::Move(p(20., 12.)),
+                    Path::Line(p(4., 12.)),
+                    Path::Move(p(11., 5.)),
+                    Path::Line(p(4., 12.)),
+                    Path::Line(p(11., 19.)),
+                ]
+            }
+        }
+        Icon::ArrowRight => {
+            const {
+                &[
+                    Path::Move(p(4., 12.)),
+                    Path::Line(p(20., 12.)),
+                    Path::Move(p(13., 5.)),
+                    Path::Line(p(20., 12.)),
+                    Path::Line(p(13., 19.)),
+                ]
+            }
+        }
+        Icon::ChevronDown => {
+            const {
+                &[
+                    Path::Move(p(6., 9.)),
+                    Path::Line(p(12., 15.)),
+                    Path::Line(p(18., 9.)),
+                ]
+            }
+        }
+        Icon::Selector => {
+            const {
+                &[
+                    Path::Move(p(8.4, 9.2)),
+                    Path::Line(p(12., 5.6)),
+                    Path::Line(p(15.6, 9.2)),
+                    Path::Move(p(8.4, 14.8)),
+                    Path::Line(p(12., 18.4)),
+                    Path::Line(p(15.6, 14.8)),
+                ]
+            }
+        }
+        Icon::SquaresFour => SQUARES_FOUR_COMMANDS,
+        Icon::MapPin => {
+            const {
+                &[
+                    Path::Move(p(12., 21.75)),
+                    Path::Cubic {
+                        first: p(10.5, 20.65),
+                        second: p(4.5, 15.45),
+                        end: p(4.5, 9.75),
+                    },
+                    Path::Cubic {
+                        first: p(4.5, 5.61),
+                        second: p(7.86, 2.25),
+                        end: p(12., 2.25),
+                    },
+                    Path::Cubic {
+                        first: p(16.14, 2.25),
+                        second: p(19.5, 5.61),
+                        end: p(19.5, 9.75),
+                    },
+                    Path::Cubic {
+                        first: p(19.5, 15.45),
+                        second: p(13.5, 20.65),
+                        end: p(12., 21.75),
+                    },
+                    Path::Close,
+                    Path::Move(p(15., 9.75)),
+                    Path::Cubic {
+                        first: p(15., 11.41),
+                        second: p(13.66, 12.75),
+                        end: p(12., 12.75),
+                    },
+                    Path::Cubic {
+                        first: p(10.34, 12.75),
+                        second: p(9., 11.41),
+                        end: p(9., 9.75),
+                    },
+                    Path::Cubic {
+                        first: p(9., 8.09),
+                        second: p(10.34, 6.75),
+                        end: p(12., 6.75),
+                    },
+                    Path::Cubic {
+                        first: p(13.66, 6.75),
+                        second: p(15., 8.09),
+                        end: p(15., 9.75),
+                    },
+                    Path::Close,
+                ]
+            }
+        }
+        Icon::ChevronRight => {
+            const {
+                &[
+                    Path::Move(p(9., 6.)),
+                    Path::Line(p(15., 12.)),
+                    Path::Line(p(9., 18.)),
+                ]
+            }
+        }
+        Icon::ChevronLeft => {
+            const {
+                &[
+                    Path::Move(p(15., 6.)),
+                    Path::Line(p(9., 12.)),
+                    Path::Line(p(15., 18.)),
+                ]
+            }
+        }
+        Icon::ChevronUp => {
+            const {
+                &[
+                    Path::Move(p(6., 15.)),
+                    Path::Line(p(12., 9.)),
+                    Path::Line(p(18., 15.)),
+                ]
+            }
+        }
+        Icon::More => {
+            const {
+                &[
+                    Path::Move(p(5., 12.)),
+                    Path::Line(p(5.1, 12.)),
+                    Path::Move(p(12., 12.)),
+                    Path::Line(p(12.1, 12.)),
+                    Path::Move(p(19., 12.)),
+                    Path::Line(p(19.1, 12.)),
+                ]
+            }
+        }
+        Icon::Fingerprint => {
+            const {
+                &[
+                    Path::Move(p(3., 12.)),
+                    Path::Cubic {
+                        first: p(3., 0.),
+                        second: p(21., 0.),
+                        end: p(21., 12.),
+                    },
+                    Path::Move(p(5., 17.)),
+                    Path::Cubic {
+                        first: p(6.5, 14.),
+                        second: p(4.5, 8.),
+                        end: p(10., 6.5),
+                    },
+                    Path::Cubic {
+                        first: p(15., 5.),
+                        second: p(18., 8.4),
+                        end: p(18., 13.),
+                    },
+                    Path::Line(p(19., 17.)),
+                    Path::Move(p(8., 20.)),
+                    Path::Cubic {
+                        first: p(10., 16.),
+                        second: p(8., 10.),
+                        end: p(11., 9.5),
+                    },
+                    Path::Cubic {
+                        first: p(14., 8.8),
+                        second: p(15., 11.),
+                        end: p(15., 14.),
+                    },
+                    Path::Line(p(16., 19.)),
+                    Path::Move(p(11., 21.)),
+                    Path::Cubic {
+                        first: p(12.8, 18.),
+                        second: p(12., 15.),
+                        end: p(12., 12.5),
+                    },
+                ]
+            }
+        }
+        Icon::User => {
+            const {
+                &[
+                    Path::Move(p(16., 7.)),
+                    Path::Cubic {
+                        first: p(16., 12.3),
+                        second: p(8., 12.3),
+                        end: p(8., 7.),
+                    },
+                    Path::Cubic {
+                        first: p(8., 1.7),
+                        second: p(16., 1.7),
+                        end: p(16., 7.),
+                    },
+                    Path::Close,
+                    Path::Move(p(4., 21.)),
+                    Path::Cubic {
+                        first: p(4., 12.),
+                        second: p(20., 12.),
+                        end: p(20., 21.),
+                    },
+                ]
+            }
+        }
+        Icon::Star => {
+            const {
+                &[
+                    Path::Move(p(12., 3.)),
+                    Path::Line(p(14.8, 8.6)),
+                    Path::Line(p(21., 9.5)),
+                    Path::Line(p(16.5, 13.9)),
+                    Path::Line(p(17.6, 20.2)),
+                    Path::Line(p(12., 17.2)),
+                    Path::Line(p(6.4, 20.2)),
+                    Path::Line(p(7.5, 13.9)),
+                    Path::Line(p(3., 9.5)),
+                    Path::Line(p(9.2, 8.6)),
+                    Path::Close,
+                ]
+            }
+        }
+        Icon::ShoppingCart => {
+            const {
+                &[
+                    Path::Move(p(2., 3.)),
+                    Path::Line(p(5., 3.)),
+                    Path::Line(p(7.4, 15.)),
+                    Path::Line(p(18.5, 15.)),
+                    Path::Line(p(21., 6.)),
+                    Path::Line(p(6., 6.)),
+                    Path::Move(p(9., 19.)),
+                    Path::Line(p(9.3, 19.)),
+                    Path::Move(p(17., 19.)),
+                    Path::Line(p(17.3, 19.)),
+                ]
+            }
+        }
+        Icon::Search => {
+            const {
+                &[
+                    Path::Move(p(17., 10.)),
+                    Path::Cubic {
+                        first: p(17., 13.87),
+                        second: p(13.87, 17.),
+                        end: p(10., 17.),
+                    },
+                    Path::Cubic {
+                        first: p(6.13, 17.),
+                        second: p(3., 13.87),
+                        end: p(3., 10.),
+                    },
+                    Path::Cubic {
+                        first: p(3., 6.13),
+                        second: p(6.13, 3.),
+                        end: p(10., 3.),
+                    },
+                    Path::Cubic {
+                        first: p(13.87, 3.),
+                        second: p(17., 6.13),
+                        end: p(17., 10.),
+                    },
+                    Path::Close,
+                    Path::Move(p(15., 15.)),
+                    Path::Line(p(21., 21.)),
+                ]
+            }
+        }
+        Icon::Circle => CIRCLE_COMMANDS,
+        Icon::Clock => CLOCK_COMMANDS,
+        Icon::Info => INFO_COMMANDS,
+    }
+}
+
+#[inline(never)]
+pub(crate) fn path(icon: Icon) -> Vec<Path> {
+    icon_commands(icon).to_vec()
 }
 fn validate_name(name: &str) -> Result {
     if name.trim().is_empty() || name.len() > 256 {
@@ -532,19 +656,19 @@ impl Widget for ThemeIcon {
             .width(Length::Px(side))
             .height(Length::Px(side))
             .radius(self.common.theme.radius);
-        base.align = Some(Align::Center);
-        base.justify = Some(Justify::Center);
-        base.shrink = Some(0.0);
+        base.apply_patch(StylePatch::Align(Some(Align::Center)));
+        base.apply_patch(StylePatch::Justify(Some(Justify::Center)));
+        base.apply_patch(StylePatch::Shrink(Some(0.0)));
         let color = if self.common.unstyled {
             self.common.theme.foreground
         } else {
             match self.variant {
                 ThemeIconVariant::Soft => {
-                    base.background = Some(self.common.theme.accent_soft);
+                    base.apply_patch(StylePatch::Background(Some(self.common.theme.accent_soft)));
                     self.common.theme.accent_text
                 }
                 ThemeIconVariant::Solid => {
-                    base.background = Some(self.common.theme.accent);
+                    base.apply_patch(StylePatch::Background(Some(self.common.theme.accent)));
                     if self.auto_contrast {
                         self.common.theme.contrasting_foreground(
                             self.common.theme.accent,
@@ -556,20 +680,22 @@ impl Widget for ThemeIcon {
                 }
                 ThemeIconVariant::Transparent => self.common.theme.accent_text,
                 ThemeIconVariant::White => {
-                    base.background = Some(Color(255, 255, 255, 255));
+                    base.apply_patch(StylePatch::Background(Some(Color(255, 255, 255, 255))));
                     self.common.theme.accent_text
                 }
                 ThemeIconVariant::Gradient => {
-                    base.background_image = Some(glory::style::LinearGradient {
-                        angle: 45.,
-                        stops: vec![self.common.theme.accent, self.common.theme.foreground],
-                    });
+                    base.apply_patch(StylePatch::BackgroundImage(Some(
+                        glory::style::LinearGradient {
+                            angle: 45.,
+                            stops: vec![self.common.theme.accent, self.common.theme.foreground],
+                        },
+                    )));
                     self.common.theme.on_accent
                 }
                 ThemeIconVariant::Outline => {
-                    base.border_width = Some(Edges::all(1.0));
-                    base.border_style = Some(BorderStyle::Solid);
-                    base.border_color = Some(self.common.theme.accent);
+                    base.apply_patch(StylePatch::BorderWidth(Some(Edges::all(1.0))));
+                    base.apply_patch(StylePatch::BorderStyle(Some(BorderStyle::Solid)));
+                    base.apply_patch(StylePatch::BorderColor(Some(self.common.theme.accent)));
                     self.common.theme.accent_text
                 }
             }

@@ -80,7 +80,12 @@ fn loading_content_retains_the_real_editor_and_blocks_interaction_until_availabl
         let body = tree.node(body).unwrap().descriptor.view();
         assert_eq!(body.semantics.as_ref().unwrap().inert, value);
         assert_eq!(
-            tree.node(root).unwrap().descriptor.view().style.height,
+            tree.node(root)
+                .unwrap()
+                .descriptor
+                .view()
+                .style
+                .get_height(),
             None
         );
         assert!(
@@ -157,13 +162,25 @@ fn dimension_validation_precedes_nodes_and_reactive_rejection_recovers() {
     height.revise(|value| *value = f64::NAN);
     assert!(app.flush().is_err());
     assert_eq!(
-        app.tree().node(id).unwrap().descriptor.view().style.height,
+        app.tree()
+            .node(id)
+            .unwrap()
+            .descriptor
+            .view()
+            .style
+            .get_height(),
         Some(Length::Px(20.0))
     );
     height.revise(|value| *value = 32.0);
     app.flush().unwrap();
     assert_eq!(
-        app.tree().node(id).unwrap().descriptor.view().style.height,
+        app.tree()
+            .node(id)
+            .unwrap()
+            .descriptor
+            .view()
+            .style
+            .get_height(),
         Some(Length::Px(32.0))
     );
 }
@@ -175,26 +192,23 @@ fn unstyled_preserves_dimensions_and_explicit_styles_while_ssr_keeps_graphic_dec
             .circle(40.0)
             .unstyled()
             .class("custom")
-            .style(Style {
-                background: Some(Color(1, 2, 3, 255)),
-                ..Style::new()
-            }),
+            .style(Style::new().background(Color(1, 2, 3, 255))),
     )
     .unwrap();
     let tree = app.tree();
     let root = tree.node(tree.roots()[0]).unwrap();
     let d = root.descriptor.view();
-    assert_eq!(d.style.width, Some(Length::Px(40.0)));
-    assert_eq!(d.style.height, Some(Length::Px(40.0)));
-    assert_eq!(d.style.radius, Some(20.0));
-    assert_eq!(d.style.background, Some(Color(1, 2, 3, 255)));
+    assert_eq!(d.style.get_width(), Some(Length::Px(40.0)));
+    assert_eq!(d.style.get_height(), Some(Length::Px(40.0)));
+    assert_eq!(d.style.get_radius(), Some(20.0));
+    assert_eq!(d.style.get_background(), Some(Color(1, 2, 3, 255)));
     assert!(
         tree.node(root.children[0])
             .unwrap()
             .descriptor
             .view()
             .style
-            .background
+            .get_background()
             .is_none()
     );
     let html = glory::ssr::render(skeleton().name("Loading profile")).unwrap();

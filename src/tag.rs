@@ -1,5 +1,6 @@
 //! Shared dimensions for passive pills and accepted editable tags.
 use crate::{Size, Theme};
+use glory::style::StylePatch;
 use glory::style::{Align, Display, Edges, FlexDirection, Length, Limit, Style};
 
 pub(crate) fn remove_side(size: Size) -> f64 {
@@ -14,40 +15,42 @@ pub(crate) fn remove_side(size: Size) -> f64 {
 
 pub(crate) fn style(theme: &Theme, size: Size, rounded: bool) -> Style {
     let mut style = theme.label(size);
-    style.display = Some(Display::InlineFlex);
-    style.flex_direction = Some(FlexDirection::Row);
-    style.align = Some(Align::Center);
-    style.gap = Some(4.0);
-    style.shrink = Some(0.);
-    style.max_width = Some(Limit::Percent(100.0));
-    style.background = Some(theme.accent_soft);
-    style.color = Some(theme.accent_text);
-    style.font_size = Some(
+    style.apply_patch(StylePatch::Display(Some(Display::InlineFlex)));
+    style.apply_patch(StylePatch::FlexDirection(Some(FlexDirection::Row)));
+    style.apply_patch(StylePatch::Align(Some(Align::Center)));
+    style.apply_patch(StylePatch::Gap(Some(4.0)));
+    style.apply_patch(StylePatch::Shrink(Some(0.)));
+    style.apply_patch(StylePatch::MaxWidth(Some(Limit::Percent(100.0))));
+    style.apply_patch(StylePatch::Background(Some(theme.accent_soft)));
+    style.apply_patch(StylePatch::Color(Some(theme.accent_text)));
+    style.apply_patch(StylePatch::FontSize(Some(
         (theme
             .typography(crate::TypographyRole::Control, size)
             .font_size
             - 2.0)
             .max(0.0),
-    );
-    style.line_height = Some(remove_side(size));
-    style.padding = Some(Edges {
+    )));
+    style.apply_patch(StylePatch::LineHeight(Some(remove_side(size))));
+    style.apply_patch(StylePatch::Padding(Some(Edges {
         top: 2.0,
         bottom: 2.0,
         left: 8.0,
         right: 4.0,
-    });
-    style.radius = Some(if rounded { 999.0 } else { theme.radius });
+    })));
+    style.apply_patch(StylePatch::Radius(Some(if rounded {
+        999.0
+    } else {
+        theme.radius
+    })));
     style
 }
 
 pub(crate) fn label_style() -> Style {
-    Style {
-        shrink: Some(1.),
-        ..Style::new()
-            .min_width(Length::Px(0.))
-            .overflow_x(glory::style::Overflow::Hidden)
-            .white_space(glory::style::WhiteSpace::NoWrap)
-    }
+    Style::new()
+        .min_width(Length::Px(0.))
+        .overflow_x(glory::style::Overflow::Hidden)
+        .white_space(glory::style::WhiteSpace::NoWrap)
+        .shrink(1.)
 }
 
 pub(crate) fn remove_style(size: Size) -> Style {
@@ -95,25 +98,29 @@ pub(crate) fn editor_frame(
         } else {
             theme.control(size)
         };
-        style.display = Some(Display::Flex);
-        style.flex_direction = Some(FlexDirection::Row);
-        style.flex_wrap = Some(FlexWrap::Wrap);
-        style.align = Some(Align::Center);
-        style.gap = Some(4.);
-        style.position = Some(Position::Relative);
-        style.width = Some(Length::Percent(100.));
-        style.min_width = Some(Length::Px(0.));
-        style.max_width = Some(Limit::Percent(100.));
-        style.padding = Some(Edges::all(if plain { 0. } else { 4. }));
+        style.apply_patch(StylePatch::Display(Some(Display::Flex)));
+        style.apply_patch(StylePatch::FlexDirection(Some(FlexDirection::Row)));
+        style.apply_patch(StylePatch::FlexWrap(Some(FlexWrap::Wrap)));
+        style.apply_patch(StylePatch::Align(Some(Align::Center)));
+        style.apply_patch(StylePatch::Gap(Some(4.)));
+        style.apply_patch(StylePatch::Position(Some(Position::Relative)));
+        style.apply_patch(StylePatch::Width(Some(Length::Percent(100.))));
+        style.apply_patch(StylePatch::MinWidth(Some(Length::Px(0.))));
+        style.apply_patch(StylePatch::MaxWidth(Some(Limit::Percent(100.))));
+        style.apply_patch(StylePatch::Padding(Some(Edges::all(if plain {
+            0.
+        } else {
+            4.
+        }))));
         if !plain {
             if !frame_enabled.get() {
-                style.background = Some(theme.disabled);
-                style.color = Some(theme.disabled_text);
+                style.apply_patch(StylePatch::Background(Some(theme.disabled)));
+                style.apply_patch(StylePatch::Color(Some(theme.disabled_text)));
             }
             if metadata.with(|v| v.as_ref().is_some_and(|s| s.invalid)) {
-                style.border_color = Some(theme.danger);
+                style.apply_patch(StylePatch::BorderColor(Some(theme.danger)));
             } else if focused.get() {
-                style.border_color = Some(theme.focus_ring);
+                style.apply_patch(StylePatch::BorderColor(Some(theme.focus_ring)));
             }
         }
         crate::appearance::merge(style, own.get())
@@ -127,18 +134,23 @@ pub(crate) fn editor_frame(
         } else {
             theme.control(size)
         };
-        style.width = Some(if actions.wrapped {
+        style.apply_patch(StylePatch::Width(Some(if actions.wrapped {
             Length::Percent(100.)
         } else {
             Length::Px(72.)
-        });
-        style.min_width = Some(Length::Px(0.));
-        let input_height = Length::Px(1.6 * source.font_size.or(style.font_size).unwrap_or(14.));
-        style.height = Some(input_height);
-        style.min_height = Some(input_height);
-        style.grow = (!actions.wrapped).then_some(1.);
-        style.shrink = Some(1.);
-        style.padding = Some(Edges {
+        })));
+        style.apply_patch(StylePatch::MinWidth(Some(Length::Px(0.))));
+        let input_height = Length::Px(
+            1.6 * source
+                .get_font_size()
+                .or(style.get_font_size())
+                .unwrap_or(14.),
+        );
+        style.apply_patch(StylePatch::Height(Some(input_height)));
+        style.apply_patch(StylePatch::MinHeight(Some(input_height)));
+        style.apply_patch(StylePatch::Grow((!actions.wrapped).then_some(1.)));
+        style.apply_patch(StylePatch::Shrink(Some(1.)));
+        style.apply_patch(StylePatch::Padding(Some(Edges {
             left: if actions.leading { 38. } else { 0. },
             right: match actions.trailing {
                 0 => 0.,
@@ -147,19 +159,32 @@ pub(crate) fn editor_frame(
             },
             top: 0.,
             bottom: 0.,
-        });
-        style.border_width = Some(Edges::all(0.));
-        style.background = Some(Color(0, 0, 0, 0));
-        style.radius = Some(0.);
+        })));
+        style.apply_patch(StylePatch::BorderWidth(Some(Edges::all(0.))));
+        style.apply_patch(StylePatch::Background(Some(Color(0, 0, 0, 0))));
+        style.apply_patch(StylePatch::Radius(Some(0.)));
         if !plain && !enabled.get() {
-            style.color = Some(theme.disabled_text);
+            style.apply_patch(StylePatch::Color(Some(theme.disabled_text)));
         }
-        style.color = source.color.or(style.color);
-        style.font_family = source.font_family.or(style.font_family);
-        style.font_size = source.font_size.or(style.font_size);
-        style.font_weight = source.font_weight.or(style.font_weight);
-        style.line_height = source.line_height.or(style.line_height);
-        style.letter_spacing = source.letter_spacing.or(style.letter_spacing);
+        style.apply_patch(StylePatch::Color(source.get_color().or(style.get_color())));
+        style.apply_patch(StylePatch::FontFamily(
+            source
+                .get_font_family()
+                .or(style.get_font_family())
+                .map(<[_]>::to_vec),
+        ));
+        style.apply_patch(StylePatch::FontSize(
+            source.get_font_size().or(style.get_font_size()),
+        ));
+        style.apply_patch(StylePatch::FontWeight(
+            source.get_font_weight().or(style.get_font_weight()),
+        ));
+        style.apply_patch(StylePatch::LineHeight(
+            source.get_line_height().or(style.get_line_height()),
+        ));
+        style.apply_patch(StylePatch::LetterSpacing(
+            source.get_letter_spacing().or(style.get_letter_spacing()),
+        ));
         style
     });
     EditorFrame {

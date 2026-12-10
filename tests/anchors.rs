@@ -133,15 +133,17 @@ fn owner_retirement_drops_navigation_capture_and_reference() {
 #[test]
 fn unstyled_anchor_retains_custom_style_and_navigation_semantics() {
     let app = App::memory();
-    app.mount(anchor().href("/docs").unstyled().style(Style {
-        font_size: Some(18.0),
-        ..Style::new()
-    }))
+    app.mount(
+        anchor()
+            .href("/docs")
+            .unstyled()
+            .style(Style::new().font_size(18.0)),
+    )
     .unwrap();
     let tree = app.tree();
     let d = tree.node(find(&app)).unwrap().descriptor.view();
-    assert_eq!(d.style.font_size, Some(18.0));
-    assert_eq!(d.style.color, None);
+    assert_eq!(d.style.get_font_size(), Some(18.0));
+    assert_eq!(d.style.get_color(), None);
     assert_eq!(
         d.semantics.as_ref().unwrap().link_open,
         Some(LinkOpen::Current)

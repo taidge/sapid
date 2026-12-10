@@ -486,7 +486,7 @@ fn step_headers_use_icon_text_columns_instead_of_mixed_debug_rows() {
             .any(|class| class == "sapid-stepper-text")
         {
             assert_eq!(
-                view.style.flex_direction,
+                view.style.get_flex_direction(),
                 Some(glory::style::FlexDirection::Column)
             );
         }
@@ -495,15 +495,21 @@ fn step_headers_use_icon_text_columns_instead_of_mixed_debug_rows() {
             .iter()
             .any(|class| class == "sapid-stepper-headers")
         {
-            assert_eq!(view.style.width, Some(glory::style::Length::Percent(100.0)));
+            assert_eq!(
+                view.style.get_width(),
+                Some(glory::style::Length::Percent(100.0))
+            );
         }
         if view
             .classes
             .iter()
             .any(|class| class == "sapid-stepper-trigger")
         {
-            assert_eq!(view.style.width, Some(glory::style::Length::Px(36.0)));
-            assert_eq!(view.style.height, Some(glory::style::Length::Px(36.0)));
+            assert_eq!(view.style.get_width(), Some(glory::style::Length::Px(36.0)));
+            assert_eq!(
+                view.style.get_height(),
+                Some(glory::style::Length::Px(36.0))
+            );
         }
     }
 }

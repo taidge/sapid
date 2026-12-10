@@ -1,7 +1,7 @@
 use glory::prelude::*;
 pub fn demo(theme: sapid::Theme) -> impl Widget {
     widget(move |scope| {
-        let source = scope.cage(media("alpine-lake-photo.png"));
+        let source = scope.cage(media("alpine-lake-photo.webp"));
         sapid::stack()
             .theme(theme.clone())
             .gap(12.)
@@ -9,7 +9,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                 sapid::image(source)
                     .theme(theme.clone())
                     .alt("Alpine village beside the lake")
-                    .fallback_src(media("alpine-lake-photo.png"))
+                    .fallback_src(media("alpine-lake-photo.webp"))
                     .width(Length::Percent(100.))
                     .height(Length::Px(180.))
                     .fit(glory::style::ObjectFit::Cover),
@@ -20,7 +20,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                 sapid::button()
                     .theme(theme.clone())
                     .label("Restore original photo")
-                    .on_press(move || source.revise(|s| *s = media("alpine-lake-photo.png"))),
+                    .on_press(move || source.revise(|s| *s = media("alpine-lake-photo.webp"))),
             ))
             .show_in(scope)
     })

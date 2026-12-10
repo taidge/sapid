@@ -11,7 +11,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
             .name("Read only document")
             .readonly(true)
             .toolbar(false)
-            .default_document(std::rc::Rc::new(
+            .default_document(std::sync::Arc::new(
                 sapid::RichDocument::new(vec![sapid::RichBlock {
                     kind: sapid::RichBlockKind::Quote,
                     runs: vec![sapid::RichRun {

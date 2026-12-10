@@ -57,7 +57,7 @@ mod tests {
             .view()
             .style
             .clone();
-        let Some(Length::Px(expected)) = style.height else {
+        let Some(Length::Px(expected)) = style.get_height() else {
             panic!("row height")
         };
         assert!((bounds(app, input).height - expected).abs() < 0.1);

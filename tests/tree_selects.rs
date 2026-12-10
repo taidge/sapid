@@ -236,10 +236,10 @@ fn real_item_activation_proposes_full_paths_and_same_tick_multiple_intents_deriv
         let view = tree.node(id).unwrap().descriptor.view();
         view.classes
             .contains(&"sapid-tree-check-indicator".to_owned())
-            && view.style.width == Some(glory::style::Length::Px(18.))
-            && view.style.height == Some(glory::style::Length::Px(18.))
-            && view.style.background == Some(sapid::Theme::blue_light().accent)
-            && view.style.pointer_events == Some(glory::style::PointerEvents::None)
+            && view.style.get_width() == Some(glory::style::Length::Px(18.))
+            && view.style.get_height() == Some(glory::style::Length::Px(18.))
+            && view.style.get_background() == Some(sapid::Theme::blue_light().accent)
+            && view.style.get_pointer_events() == Some(glory::style::PointerEvents::None)
     }));
     app.dispatch(named(&app, "Beta"), Event::Activate).unwrap();
     app.flush().unwrap();
@@ -372,8 +372,11 @@ fn clear_action_is_only_visible_when_it_can_clear() {
     let style = |display| {
         let tree = app.tree();
         let view = tree.node(clear).unwrap().descriptor.view();
-        assert_eq!(view.style.display, Some(display));
-        assert_eq!(view.style.position, Some(glory::style::Position::Absolute));
+        assert_eq!(view.style.get_display(), Some(display));
+        assert_eq!(
+            view.style.get_position(),
+            Some(glory::style::Position::Absolute)
+        );
     };
     style(glory::style::Display::None);
     app.dispatch(named(&app, "Alpha"), Event::Activate).unwrap();
@@ -429,7 +432,10 @@ fn readonly_disabled_and_clear_are_independent_from_external_controlled_updates(
     assert_eq!(s.expanded, Some(false));
     assert_eq!(s.combobox, Some(ComboboxKind::Select));
     assert_eq!(s.popup, Some(PopupKind::Tree));
-    assert_eq!(t.node(id).unwrap().descriptor.view().style.grow, Some(1.));
+    assert_eq!(
+        t.node(id).unwrap().descriptor.view().style.get_grow(),
+        Some(1.)
+    );
     let clear = named(&app, "Clear tree selection");
     assert!(
         app.tree()
@@ -563,8 +569,8 @@ fn searchable_hide_picked_limit_rendering_and_popup_configuration_are_component_
         .unwrap();
     let current = app.tree();
     let style = &current.node(tree).unwrap().descriptor.view().style;
-    assert_eq!(style.width, Some(glory::style::Length::Px(240.)));
-    assert_eq!(style.height, Some(glory::style::Length::Px(180.)));
+    assert_eq!(style.get_width(), Some(glory::style::Length::Px(240.)));
+    assert_eq!(style.get_height(), Some(glory::style::Length::Px(180.)));
     assert!(all(&app).into_iter().all(|id| {
         !app.tree()
             .node(id)

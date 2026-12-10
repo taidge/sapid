@@ -5,6 +5,7 @@ use crate::state::{Control, Value};
 use glory::render::{
     Action, Change, Event, EventKind, NodeId, Patch, Query, QueryToken, QueryValue, Semantics,
 };
+use glory::style::StylePatch;
 use glory::style::{
     Align, Display, FlexDirection, FlexWrap, Length, Limit, Overflow, PointerEvents, Position,
     Style, WhiteSpace,
@@ -708,11 +709,11 @@ fn row(
         .node_ref(reference)
         .style(owner.bond(move || {
             let mut style = Style::new().display(Display::InlineFlex);
-            style.shrink = Some(0.0);
-            style.grow = Some(0.0);
-            style.white_space = Some(WhiteSpace::NoWrap);
+            style.apply_patch(StylePatch::Shrink(Some(0.0)));
+            style.apply_patch(StylePatch::Grow(Some(0.0)));
+            style.apply_patch(StylePatch::WhiteSpace(Some(WhiteSpace::NoWrap)));
             if let Some(width) = accepted_width {
-                style.width = Some(Length::Px(width.get()));
+                style.apply_patch(StylePatch::Width(Some(Length::Px(width.get()))));
             }
             style
         }))
@@ -934,16 +935,21 @@ impl Widget for OverflowList {
             let mut style = if unstyled {
                 Style::new()
             } else {
-                Style {
-                    color: Some(theme.foreground),
-                    ..Style::new()
-                }
+                Style::new().color(theme.foreground)
             };
             style = merge(style, custom.get());
-            style.position.get_or_insert(Position::Relative);
-            style.overflow_x.get_or_insert(Overflow::Hidden);
-            style.overflow_y.get_or_insert(Overflow::Hidden);
-            style.min_width.get_or_insert(Length::Px(0.));
+            style.apply_patch(StylePatch::Position(
+                style.get_position().or(Some(Position::Relative)),
+            ));
+            style.apply_patch(StylePatch::OverflowX(
+                style.get_overflow_x().or(Some(Overflow::Hidden)),
+            ));
+            style.apply_patch(StylePatch::OverflowY(
+                style.get_overflow_y().or(Some(Overflow::Hidden)),
+            ));
+            style.apply_patch(StylePatch::MinWidth(
+                style.get_min_width().or(Some(Length::Px(0.))),
+            ));
             style
         }))
         .semantics(scope.bond(move || {
@@ -972,18 +978,16 @@ impl Widget for OverflowList {
             .class(line_class)
             .node_ref(line_ref)
             .style(scope.bond(move || {
-                Style {
-                    gap: Some(gap.get()),
-                    flex_wrap: Some(if wraps {
+                Style::new()
+                    .display(Display::Flex)
+                    .width(Length::Percent(100.))
+                    .gap(gap.get())
+                    .flex_wrap(if wraps {
                         FlexWrap::Wrap
                     } else {
                         FlexWrap::NoWrap
-                    }),
-                    align: Some(Align::Start),
-                    ..Style::new()
-                        .display(Display::Flex)
-                        .width(Length::Percent(100.))
-                }
+                    })
+                    .align(Align::Start)
             }))
             .on(EventKind::Resize, move |event| {
                 if let (Some(state), Event::Resize { size, .. }) = (line_state.upgrade(), event)
@@ -1001,15 +1005,16 @@ impl Widget for OverflowList {
         glory::ui::view()
             .class("sapid-overflow-strip")
             .node_ref(strip_ref)
-            .style(scope.bond(move || Style {
-                gap: Some(gap.get()),
-                shrink: Some(0.0),
-                align: Some(Align::Start),
-                ..Style::new().display(if count.get() == 0 {
-                    Display::None
-                } else {
-                    Display::Flex
-                })
+            .style(scope.bond(move || {
+                Style::new()
+                    .display(if count.get() == 0 {
+                        Display::None
+                    } else {
+                        Display::Flex
+                    })
+                    .gap(gap.get())
+                    .shrink(0.0)
+                    .align(Align::Start)
             }))
             .show_in(&line_scope)?;
         state.strip.set(strip_ref.try_get()?);
@@ -1021,20 +1026,20 @@ impl Widget for OverflowList {
                 inert: true,
                 ..Default::default()
             }))
-            .style(Style {
-                display: Some(Display::Flex),
-                flex_wrap: Some(FlexWrap::NoWrap),
-                position: Some(Position::Absolute),
-                width: Some(Length::Percent(100.)),
-                top: Some(Length::Px(0.)),
-                left: Some(Length::Px(0.)),
-                opacity: Some(0.0),
-                overflow_x: Some(Overflow::Hidden),
-                overflow_y: Some(Overflow::Hidden),
-                pointer_events: Some(PointerEvents::None),
-                align: Some(Align::Start),
-                ..Style::new()
-            })
+            .style(
+                Style::new()
+                    .display(Display::Flex)
+                    .flex_wrap(FlexWrap::NoWrap)
+                    .position(Position::Absolute)
+                    .width(Length::Percent(100.))
+                    .top(Length::Px(0.))
+                    .left(Length::Px(0.))
+                    .opacity(0.0)
+                    .overflow_x(Overflow::Hidden)
+                    .overflow_y(Overflow::Hidden)
+                    .pointer_events(PointerEvents::None)
+                    .align(Align::Start),
+            )
             .show_in(&parent)?;
         state.lane.set(lane_ref.try_get()?);
         if self.popup {
@@ -1049,24 +1054,24 @@ impl Widget for OverflowList {
                         ..Default::default()
                     })
                 }))
-                .style(scope.bond(move || Style {
-                    position: Some(if more.get() {
-                        Position::Relative
-                    } else {
-                        Position::Absolute
-                    }),
-                    opacity: Some(if more.get() { 1.0 } else { 0.0 }),
-                    pointer_events: Some(if more.get() {
-                        PointerEvents::Auto
-                    } else {
-                        PointerEvents::None
-                    }),
-                    min_width: Some(Length::Px(0.)),
-                    max_width: Some(Limit::Percent(100.)),
-                    overflow_x: Some(Overflow::Hidden),
-                    overflow_y: Some(Overflow::Hidden),
-                    shrink: Some(1.0),
-                    ..Style::new()
+                .style(scope.bond(move || {
+                    Style::new()
+                        .position(if more.get() {
+                            Position::Relative
+                        } else {
+                            Position::Absolute
+                        })
+                        .opacity(if more.get() { 1.0 } else { 0.0 })
+                        .pointer_events(if more.get() {
+                            PointerEvents::Auto
+                        } else {
+                            PointerEvents::None
+                        })
+                        .min_width(Length::Px(0.))
+                        .max_width(Limit::Percent(100.))
+                        .overflow_x(Overflow::Hidden)
+                        .overflow_y(Overflow::Hidden)
+                        .shrink(1.0)
                 }))
                 .show_in(&line_scope)?;
             state.more_box.set(more_ref.try_get()?);
@@ -1079,12 +1084,13 @@ impl Widget for OverflowList {
                 glory::ui::view()
                     .class("sapid-overflow-panel")
                     .node_ref(panel_ref)
-                    .style(Style {
-                        align: Some(Align::Start),
-                        flex_direction: Some(FlexDirection::Column),
-                        gap: Some(8.0),
-                        ..Style::new().display(Display::Flex)
-                    })
+                    .style(
+                        Style::new()
+                            .display(Display::Flex)
+                            .align(Align::Start)
+                            .flex_direction(FlexDirection::Column)
+                            .gap(8.0),
+                    )
             };
             let label = scope.bond(move || format_label(total.get().saturating_sub(count.get())));
             let on_open = move |open| {
@@ -1123,11 +1129,7 @@ impl Widget for OverflowList {
                     .on_open_change(on_open)
                     .content(content)
                     .show_close(false)
-                    .trigger_style(Style {
-                        white_space: Some(WhiteSpace::NoWrap),
-                        shrink: Some(0.),
-                        ..Style::new()
-                    });
+                    .trigger_style(Style::new().white_space(WhiteSpace::NoWrap).shrink(0.));
                 if self.common.unstyled {
                     popup.unstyled()
                 } else {

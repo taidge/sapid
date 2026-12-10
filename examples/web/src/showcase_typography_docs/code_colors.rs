@@ -10,11 +10,11 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                 .content("let answer = 42;"),
             sapid::code()
                 .theme(theme.clone())
-                .style(Style {
-                    background: Some(theme.surface),
-                    color: Some(theme.foreground),
-                    ..Style::new()
-                })
+                .style(
+                    Style::new()
+                        .background(theme.surface)
+                        .color(theme.foreground),
+                )
                 .content("<button>Save & close</button>"),
             sapid::anchor()
                 .theme(theme.clone())

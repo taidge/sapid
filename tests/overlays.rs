@@ -54,7 +54,7 @@ fn trigger_style_is_reactive_and_does_not_style_the_panel_or_replace_the_trigger
             .descriptor
             .view()
             .style
-            .width,
+            .get_width(),
         Some(Length::Px(36.))
     );
     assert_eq!(
@@ -64,7 +64,7 @@ fn trigger_style_is_reactive_and_does_not_style_the_panel_or_replace_the_trigger
             .descriptor
             .view()
             .style
-            .width,
+            .get_width(),
         Some(Length::Px(280.))
     );
     style.revise(|old| *old = Style::new().width(Length::Px(44.)));
@@ -77,7 +77,7 @@ fn trigger_style_is_reactive_and_does_not_style_the_panel_or_replace_the_trigger
             .descriptor
             .view()
             .style
-            .width,
+            .get_width(),
         Some(Length::Px(44.))
     );
     assert_eq!(
@@ -87,7 +87,7 @@ fn trigger_style_is_reactive_and_does_not_style_the_panel_or_replace_the_trigger
             .descriptor
             .view()
             .style
-            .width,
+            .get_width(),
         Some(Length::Px(280.))
     );
 }
@@ -138,11 +138,11 @@ fn full_screen_dialog_keeps_modal_protocol_and_fills_the_viewport_contract() {
     let panel = nodes(&app, "sapid-dialog-full-screen")[0];
     let tree = app.tree();
     let view = tree.node(panel).unwrap().descriptor.view();
-    assert_eq!(view.style.width, Some(Length::Percent(100.)));
-    assert_eq!(view.style.height, Some(Length::Percent(100.)));
-    assert_eq!(view.style.max_width, Some(Limit::None));
-    assert_eq!(view.style.max_height, Some(Limit::None));
-    assert_eq!(view.style.radius, Some(0.));
+    assert_eq!(view.style.get_width(), Some(Length::Percent(100.)));
+    assert_eq!(view.style.get_height(), Some(Length::Percent(100.)));
+    assert_eq!(view.style.get_max_width(), Some(Limit::None));
+    assert_eq!(view.style.get_max_height(), Some(Limit::None));
+    assert_eq!(view.style.get_radius(), Some(0.));
     let semantics = view.semantics.as_deref().unwrap();
     assert!(!semantics.hidden);
     assert!(semantics.layer.as_ref().unwrap().modal);
@@ -244,9 +244,9 @@ fn popover_anchor_loss_is_verified_by_the_shared_model_before_request_callbacks(
     app.scope()
         .patch(
             trigger,
-            glory::render::Patch::Style(glory::render::Change::Set(Box::new(
+            glory::render::Patch::Style(glory::render::Change::Set(
                 glory::style::Style::new().display(glory::style::Display::None),
-            ))),
+            )),
         )
         .unwrap();
     app.dispatch(panel, Event::Dismiss(DismissReason::AnchorLost))

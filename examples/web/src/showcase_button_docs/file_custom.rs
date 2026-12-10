@@ -10,13 +10,13 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .theme(theme.clone())
                     .name("Attach a small text file")
                     .label("Attach text file")
-                    .style(Style {
-                        background: Some(theme.accent_soft),
-                        color: Some(theme.accent_text),
-                        ..Style::new()
+                    .style(
+                        Style::new()
                             .radius(20.)
                             .padding(glory::style::Edges::all(12.))
-                    })
+                            .background(theme.accent_soft)
+                            .color(theme.accent_text),
+                    )
                     .on_result(move |outcome| {
                         feedback.revise(|value| {
                             *value = match outcome {

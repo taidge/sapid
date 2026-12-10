@@ -9,15 +9,8 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
         let direction = scope.cage(Some("row".to_owned()));
         let wrap = scope.cage(Some("wrap".to_owned()));
         let palette = theme.clone();
-        let layout = scope.bond(move || Style {
-            justify: Some(controls::layout_justify(
-                justify.get().as_deref().unwrap_or("start"),
-            )),
-            align: Some(controls::layout_align(
-                align.get().as_deref().unwrap_or("start"),
-            )),
-            background: Some(Color(0, 0, 0, 77)),
-            ..Style::new()
+        let layout = scope.bond(move || {
+            Style::new()
                 .min_height(Length::Px(50.))
                 .width(Length::Percent(100.))
                 .flex_direction(
@@ -38,6 +31,13 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     FlexWrap::Wrap
                 })
                 .gap(palette.spacing(controls::size_value(gap.get().as_deref().unwrap_or("md"))))
+                .justify(controls::layout_justify(
+                    justify.get().as_deref().unwrap_or("start"),
+                ))
+                .align(controls::layout_align(
+                    align.get().as_deref().unwrap_or("start"),
+                ))
+                .background(Color(0, 0, 0, 77))
         });
         let classes = scope.bond(move || {
             format!(
@@ -129,16 +129,16 @@ mod controls {
                 .fill((
                     col()
                         .class("site-playground-preview")
-                        .style(Style {
-                            grow: Some(1.0),
-                            align: Some(Align::Center),
-                            justify: Some(Justify::Center),
-                            ..Style::new()
+                        .style(
+                            Style::new()
                                 .display(Display::Flex)
                                 .flex_direction(FlexDirection::Column)
                                 .gap(16.0)
                                 .min_width(Length::Px(180.0))
-                        })
+                                .grow(1.0)
+                                .align(Align::Center)
+                                .justify(Justify::Center),
+                        )
                         .fill(preview),
                     col()
                         .class("site-playground-controls")

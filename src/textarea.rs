@@ -1,4 +1,5 @@
 use glory::Scope;
+use glory::style::StylePatch;
 use glory::style::{FieldSizing, Length, Limit, Overflow, Style};
 use glory::ui::{Result, Widget};
 
@@ -67,7 +68,7 @@ impl Widget for Textarea {
         }
         let common = &mut self.input.common;
         let theme = common.theme.control(common.size);
-        let default_line = theme.line_height.unwrap();
+        let default_line = theme.get_line_height().unwrap();
         let base = if common.unstyled { Style::new() } else { theme };
         let custom = common.style.clone();
         let rows = self.rows;
@@ -75,30 +76,34 @@ impl Widget for Textarea {
         let sizing = move || {
             let overrides = custom.get();
             let mut style = merge(base.clone(), overrides.clone());
-            let line = style.line_height.unwrap_or(default_line);
-            let padding = style.padding.map_or(0.0, |v| v.top + v.bottom);
-            let border = style.border_width.map_or(0.0, |v| v.top + v.bottom);
+            let line = style.get_line_height().unwrap_or(default_line);
+            let padding = style.get_padding().map_or(0.0, |v| v.top + v.bottom);
+            let border = style.get_border_width().map_or(0.0, |v| v.top + v.bottom);
             let height = |rows: u16| Length::Px(f64::from(rows) * line + padding + border);
-            if overrides.width.is_none() {
-                style.width = Some(Length::Percent(100.0));
+            if overrides.get_width().is_none() {
+                style.apply_patch(StylePatch::Width(Some(Length::Percent(100.0))));
             }
-            if overrides.height.is_none() {
-                style.height = Some(if autosize { Length::Auto } else { height(rows) });
+            if overrides.get_height().is_none() {
+                style.apply_patch(StylePatch::Height(Some(if autosize {
+                    Length::Auto
+                } else {
+                    height(rows)
+                })));
             }
-            if overrides.min_height.is_none() {
-                style.min_height = Some(height(min));
+            if overrides.get_min_height().is_none() {
+                style.apply_patch(StylePatch::MinHeight(Some(height(min))));
             }
-            if overrides.max_height.is_none() {
-                style.max_height = max.map(|rows| match height(rows) {
+            if overrides.get_max_height().is_none() {
+                style.apply_patch(StylePatch::MaxHeight(max.map(|rows| match height(rows) {
                     Length::Px(v) => Limit::Px(v),
                     _ => unreachable!(),
-                });
+                })));
             }
-            if overrides.overflow_y.is_none() {
-                style.overflow_y = Some(Overflow::Auto);
+            if overrides.get_overflow_y().is_none() {
+                style.apply_patch(StylePatch::OverflowY(Some(Overflow::Auto)));
             }
-            if autosize && overrides.field_sizing.is_none() {
-                style.field_sizing = Some(FieldSizing::Content);
+            if autosize && overrides.get_field_sizing().is_none() {
+                style.apply_patch(StylePatch::FieldSizing(Some(FieldSizing::Content)));
             }
             style
         };

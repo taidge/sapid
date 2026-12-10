@@ -30,7 +30,7 @@ fn geometry(app: &App, panel: NodeId) -> WindowBounds {
         panic!("not viewport")
     };
     let (Some(glory::style::Length::Px(width)), Some(glory::style::Length::Px(height))) =
-        (d.style.width, d.style.height)
+        (d.style.get_width(), d.style.get_height())
     else {
         panic!("not dimensions")
     };

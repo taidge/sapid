@@ -1,7 +1,7 @@
 use glory::prelude::*;
 pub fn demo(theme: sapid::Theme) -> impl Widget {
     sapid::group().theme(theme.clone()).gap(14.).fill((
-        sapid::image(media("team-member-photo.png"))
+        sapid::image(media("team-member-photo.webp"))
             .theme(theme.clone())
             .decorative()
             .width(Length::Px(64.))

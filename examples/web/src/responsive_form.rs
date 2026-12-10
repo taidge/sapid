@@ -20,26 +20,11 @@ pub fn responsive_form(theme: Theme) -> impl Widget {
                 move |context| {
                     let center = context
                         .styles(five(
-                            Style {
-                                align: Some(Align::Start),
-                                ..Default::default()
-                            },
-                            Style {
-                                align: Some(Align::Start),
-                                ..Default::default()
-                            },
-                            Style {
-                                align: Some(Align::Center),
-                                ..Default::default()
-                            },
-                            Style {
-                                align: Some(Align::Center),
-                                ..Default::default()
-                            },
-                            Style {
-                                align: Some(Align::End),
-                                ..Default::default()
-                            },
+                            Style::new().align(Align::Start),
+                            Style::new().align(Align::Start),
+                            Style::new().align(Align::Center),
+                            Style::new().align(Align::Center),
+                            Style::new().align(Align::End),
                         ))
                         .unwrap();
                     let container = context

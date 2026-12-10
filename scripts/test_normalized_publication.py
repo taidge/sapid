@@ -18,7 +18,7 @@ import registry_package_audit as audit
 class NormalizedPublicationTests(unittest.TestCase):
     def test_registry_updates_cannot_change_the_isolated_publish_temporary_lock(self):
         with tempfile.TemporaryDirectory(prefix='sapid-normalized-publication-') as temporary, \
-             patch.dict(os.environ, {'RUSTUP_TOOLCHAIN': '1.98.0'}):
+             patch.dict(os.environ, {'RUSTUP_TOOLCHAIN': '1.99.0'}):
             base = Path(temporary).resolve()
             root, registry = base / 'source', base / 'registry'
             root.mkdir()
