@@ -95,6 +95,9 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
 
 fn push_escaped(out: &mut String, text: &str) -> std::result::Result<(), String> {
     for ch in text.chars() {
+        if decode_xml_scalar(u32::from(ch)).is_none() {
+            return Err("Document contains a character outside the source syntax".into());
+        }
         match ch {
             '&' => out.push_str("&amp;"),
             '<' => out.push_str("&lt;"),
@@ -314,9 +317,12 @@ impl<'a> Scanner<'a> {
                     "gt" => Ok('>'),
                     "quot" => Ok('"'),
                     "apos" => Ok('\''),
-                    _ if body.starts_with("#x") || body.starts_with("#X") => {
+                    _ if body.starts_with("#x") => {
                         let hex = &body[2..];
-                        if hex.is_empty() || hex.len() > 6 {
+                        if hex.is_empty()
+                            || hex.len() > 6
+                            || !hex.bytes().all(|ch| ch.is_ascii_hexdigit())
+                        {
                             return Err(
                                 self.err(pos, format!("Invalid character reference &{body};"))
                             );
@@ -330,7 +336,10 @@ impl<'a> Scanner<'a> {
                     }
                     _ if body.starts_with('#') => {
                         let dec = &body[1..];
-                        if dec.is_empty() || dec.len() > 7 {
+                        if dec.is_empty()
+                            || dec.len() > 7
+                            || !dec.bytes().all(|ch| ch.is_ascii_digit())
+                        {
                             return Err(
                                 self.err(pos, format!("Invalid character reference &{body};"))
                             );
@@ -457,7 +466,7 @@ fn decode_xml_scalar(code: u32) -> Option<char> {
     let ch = char::from_u32(code)?;
     match code {
         0x09 | 0x0A | 0x0D => Some(ch),
-        0x00..=0x1F => None,
+        0x00..=0x1F | 0xFFFE..=0xFFFF => None,
         _ => Some(ch),
     }
 }
@@ -604,7 +613,11 @@ fn parse(source: &str) -> std::result::Result<sapid::RichDocument, String> {
                         text_buf.push(ch);
                     }
                     _ => {
+                        let pos = scanner.pos();
                         if let Some(ch) = scanner.advance_char() {
+                            if decode_xml_scalar(u32::from(ch)).is_none() {
+                                return Err(scanner.err(pos, "Disallowed text character"));
+                            }
                             total_text_bytes += ch.len_utf8();
                             if total_text_bytes > MAX_TEXT_BYTES {
                                 return Err(scanner
@@ -716,6 +729,9 @@ mod tests {
                 .unwrap_err()
                 .contains("Disallowed character reference")
         );
+        for source in ["<p>&#xFFFF;</p>", "<p>&#+1;</p>", "<p>\u{1}</p>"] {
+            assert!(parse(source).unwrap_err().contains("1:4"));
+        }
         assert!(parse("stray").unwrap_err().contains("1:1"));
         assert!(parse(&format!("<p>{}</p>", "a".repeat(MAX_SOURCE_BYTES))).is_err());
         let deep = format!(
