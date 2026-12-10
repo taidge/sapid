@@ -24,7 +24,7 @@ struct Example {
     link: &'static str,
     title: &'static str,
     note: &'static str,
-    source: fn() -> &'static str,
+    source: fn() -> String,
     build: fn(sapid::Theme) -> Box<dyn glory::ui::Widget>,
 }
 macro_rules! example {
@@ -2539,7 +2539,7 @@ const EXAMPLES: &[Example] = &[
         link: "#notification-props",
         title: "Notification props",
         note: "The notification system uses the same configurable notification widget.",
-        source: || include_str!("../showcase_demos/notification_usage.rs"),
+        source: || crate::showcase_source_archive::get("showcase_demos/notification_usage"),
         build: super::showcase_demos::notification_usage_widget,
     },
     example!(

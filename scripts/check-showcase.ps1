@@ -77,6 +77,9 @@ try {
         $entry = Join-Path $showcaseBuild 'sapid_web_example.js'
         & node $Esbuild $entry --bundle --format=esm --target=es2020 --minify --legal-comments=inline "--outfile=$entry" --allow-overwrite
         if ($LASTEXITCODE -ne 0) { throw 'Showcase JavaScript bundling failed' }
+        $snippetsDir = Join-Path $showcaseBuild 'snippets'
+        if (Test-Path -LiteralPath $snippetsDir) { Remove-Item -LiteralPath $snippetsDir -Recurse -Force }
+        Get-ChildItem -LiteralPath $showcaseBuild -Filter '*.d.ts' -File | Remove-Item -Force
     }
     Copy-Item -LiteralPath examples/web/site.css -Destination "$showcaseBuild/site.css"
     Copy-Item -LiteralPath styles/sapid.css -Destination "$showcaseBuild/sapid.css"
