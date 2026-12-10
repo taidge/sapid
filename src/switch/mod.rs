@@ -3,6 +3,7 @@ mod visual;
 use glory::Scope;
 use glory::core::Vary;
 use glory::render::{Change, Event, EventKind, Patch};
+use glory::style::StylePatch;
 use glory::ui::{Result, Widget};
 
 use crate::appearance::{Common, common_methods, configure, observe};
@@ -150,8 +151,8 @@ impl Widget for Switch {
                     .bottom(glory::style::Length::Px(0.))
                     .display(glory::style::Display::Flex)
                     .opacity(0.);
-                overlay.align = Some(glory::style::Align::Center);
-                overlay.justify = Some(
+                overlay.apply_patch(StylePatch::Align(Some(glory::style::Align::Center)));
+                overlay.apply_patch(StylePatch::Justify(Some(
                     if label_position == SwitchLabelPosition::Before
                         && !visible_label.with(String::is_empty)
                     {
@@ -159,8 +160,8 @@ impl Widget for Switch {
                     } else {
                         glory::style::Justify::Start
                     },
-                );
-                overlay.padding = custom.get().padding;
+                )));
+                overlay.apply_patch(StylePatch::Padding(custom.get().get_padding()));
                 overlay
             })
             .into();

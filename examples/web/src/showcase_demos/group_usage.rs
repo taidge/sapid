@@ -6,20 +6,20 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
         let gap = scope.cage(Some("md".to_owned()));
         let grow = scope.cage(false);
         let palette = theme.clone();
-        let layout = scope.bond(move || Style {
-            justify: Some(controls::layout_justify(
-                justify.get().as_deref().unwrap_or("start"),
-            )),
-            ..Style::new()
+        let layout = scope.bond(move || {
+            Style::new()
                 .width(Length::Percent(100.))
                 .gap(palette.spacing(controls::size_value(gap.get().as_deref().unwrap_or("md"))))
+                .justify(controls::layout_justify(
+                    justify.get().as_deref().unwrap_or("start"),
+                ))
         });
         let child = grow.map(|grow| {
             if *grow {
-                Style {
-                    grow: Some(1.),
-                    ..Style::new().width(Length::Px(0.)).min_width(Length::Px(0.))
-                }
+                Style::new()
+                    .width(Length::Px(0.))
+                    .min_width(Length::Px(0.))
+                    .grow(1.)
             } else {
                 Style::new()
             }
@@ -78,16 +78,16 @@ mod controls {
                 .fill((
                     col()
                         .class("site-playground-preview")
-                        .style(Style {
-                            grow: Some(1.0),
-                            align: Some(Align::Center),
-                            justify: Some(Justify::Center),
-                            ..Style::new()
+                        .style(
+                            Style::new()
                                 .display(Display::Flex)
                                 .flex_direction(FlexDirection::Column)
                                 .gap(16.0)
                                 .min_width(Length::Px(180.0))
-                        })
+                                .grow(1.0)
+                                .align(Align::Center)
+                                .justify(Justify::Center),
+                        )
                         .fill(preview),
                     col()
                         .class("site-playground-controls")

@@ -4,6 +4,7 @@ use crate::composite::{self, Callback, Observers};
 use crate::state::Value;
 use crate::{AnchorRequest, ContentPolicy};
 use glory::render::{Current, Event, EventKind, Role, Semantics};
+use glory::style::StylePatch;
 use glory::style::{
     Align, Display, Edges, FlexDirection, FlexWrap, Justify, Length, Style, WhiteSpace,
 };
@@ -54,13 +55,11 @@ macro_rules! navigation_methods {
     };
 }
 fn row() -> Style {
-    Style {
-        align: Some(Align::Center),
-        ..Style::new()
-            .display(Display::Flex)
-            .flex_direction(FlexDirection::Row)
-            .gap(8.0)
-    }
+    Style::new()
+        .display(Display::Flex)
+        .flex_direction(FlexDirection::Row)
+        .gap(8.0)
+        .align(Align::Center)
 }
 fn invalid(message: &'static str) -> glory::ui::Error {
     glory::render::Error::InvalidProps(message).into()
@@ -447,23 +446,23 @@ impl Widget for Pagination {
                 button = button.style(scope.bond(move || {
                     let mut style = theme.control(size);
                     let side = theme.tokens.control(size).min_height;
-                    style.min_width = Some(Length::Px(side));
-                    style.shrink = Some(0.);
-                    style.padding = Some(Edges {
+                    style.apply_patch(StylePatch::MinWidth(Some(Length::Px(side))));
+                    style.apply_patch(StylePatch::Shrink(Some(0.)));
+                    style.apply_patch(StylePatch::Padding(Some(Edges {
                         left: 8.,
                         right: 8.,
                         top: 0.,
                         bottom: 0.,
-                    });
-                    style.white_space = Some(WhiteSpace::NoWrap);
-                    style.display = Some(Display::InlineFlex);
-                    style.align = Some(Align::Center);
-                    style.justify = Some(Justify::Center);
+                    })));
+                    style.apply_patch(StylePatch::WhiteSpace(Some(WhiteSpace::NoWrap)));
+                    style.apply_patch(StylePatch::Display(Some(Display::InlineFlex)));
+                    style.apply_patch(StylePatch::Align(Some(Align::Center)));
+                    style.apply_patch(StylePatch::Justify(Some(Justify::Center)));
                     if slot.and_then(|slot| window.get().get(slot).copied())
                         == Some(PageItem::Page(accepted.get().page))
                     {
-                        style.background = Some(theme.accent);
-                        style.color = Some(theme.on_accent);
+                        style.apply_patch(StylePatch::Background(Some(theme.accent)));
+                        style.apply_patch(StylePatch::Color(Some(theme.on_accent)));
                     }
                     style
                 }));
@@ -801,10 +800,7 @@ impl Widget for Breadcrumbs {
                     glory::ui::text()
                         .class("sapid-breadcrumb-separator")
                         .content(self.separator.clone())
-                        .style(Style {
-                            color: Some(self.common.theme.muted),
-                            ..Style::new()
-                        }),
+                        .style(Style::new().color(self.common.theme.muted)),
                 );
             }
             shell =
@@ -997,14 +993,14 @@ impl Widget for NavLink {
                     glory::ui::group().fill(self.left.take().unwrap_or_else(|| ().into_children())),
                     glory::ui::view()
                         .class("sapid-nav-labels")
-                        .style(Style {
-                            grow: Some(1.),
-                            min_width: Some(Length::Px(0.)),
-                            ..Style::new()
+                        .style(
+                            Style::new()
                                 .display(Display::Flex)
                                 .flex_direction(FlexDirection::Column)
                                 .gap(2.)
-                        })
+                                .grow(1.)
+                                .min_width(Length::Px(0.)),
+                        )
                         .fill((
                             glory::ui::text().content(self.label.clone()),
                             glory::ui::text()
@@ -1027,26 +1023,26 @@ impl Widget for NavLink {
                 return Style::new();
             }
             let active = highlight.get() || current.get();
-            let mut style = Style {
-                grow: Some(1.),
-                min_width: Some(Length::Px(0.)),
-                color: Some(theme.foreground),
-                ..Style::new()
-                    .display(Display::Block)
-                    .padding(Edges::all(10.))
-                    .radius(theme.radius)
-            };
+            let mut style = Style::new()
+                .display(Display::Block)
+                .padding(Edges::all(10.))
+                .radius(theme.radius)
+                .grow(1.)
+                .min_width(Length::Px(0.))
+                .color(theme.foreground);
             if active {
-                style.color = Some(if variant == NavLinkVariant::Filled {
-                    theme.on_accent
-                } else {
-                    theme.accent_text
-                });
-                style.background = match variant {
+                style.apply_patch(StylePatch::Color(Some(
+                    if variant == NavLinkVariant::Filled {
+                        theme.on_accent
+                    } else {
+                        theme.accent_text
+                    },
+                )));
+                style.apply_patch(StylePatch::Background(match variant {
                     NavLinkVariant::Filled => Some(theme.accent),
                     NavLinkVariant::Light => Some(theme.accent_soft),
                     NavLinkVariant::Subtle => None,
-                };
+                }));
             }
             style
         });
@@ -1103,15 +1099,14 @@ impl Widget for NavLink {
                     .tokens
                     .control(self.common.size)
                     .min_height;
-                button = button.style(Style {
-                    shrink: Some(0.),
-                    ..self
-                        .common
+                button = button.style(
+                    self.common
                         .theme
                         .control(self.common.size)
                         .width(Length::Px(side))
                         .padding(Edges::all(0.))
-                });
+                        .shrink(0.),
+                );
             }
             let weak = scope.downgrade();
             button = button.on(EventKind::Activate, move |event| {

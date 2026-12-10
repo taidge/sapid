@@ -3,6 +3,7 @@ use crate::appearance::{Common, common_methods, configure, observe};
 use crate::composite::{self, Callback};
 use crate::state::Value;
 use glory::render::{Change, Event, EventKind, NodeId, Patch, Semantics};
+use glory::style::StylePatch;
 use glory::style::{Length, Limit, Overflow, Style};
 use glory::ui::{Result, Widget};
 use glory::{Cage, Scope, Vary};
@@ -125,7 +126,7 @@ impl Widget for Spoiler {
         let mut text_style = Style::new();
         if !self.common.unstyled {
             text_style = self.common.theme.label(self.common.size);
-            text_style.font_weight = Some(400.0);
+            text_style.apply_patch(StylePatch::FontWeight(Some(400.0)));
         }
         let trigger_focused = scope.cage(false);
         let text_ref = scope.cage(None);

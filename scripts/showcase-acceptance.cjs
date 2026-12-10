@@ -7,7 +7,7 @@ const { spawn, spawnSync } = require('node:child_process');
 const { buildRoot: artifactRoot } = require('./showcase-browser-env.cjs');
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript',
-  '.wasm': 'application/wasm', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png',
+  '.wasm': 'application/wasm', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp',
   '.json': 'application/json', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
 
 function artifactPath(value) {

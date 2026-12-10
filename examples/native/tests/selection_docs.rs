@@ -187,12 +187,12 @@ fn native_linear_thumbs_use_the_control_contrast_color_in_light_and_dark_themes(
         let host = WindowApp::new();
         host.mount(
             glory::ui::view()
-                .style(Style {
-                    background: Some(theme.surface),
-                    ..Style::new()
+                .style(
+                    Style::new()
                         .width(Length::Px(320.))
                         .padding(Edges::all(16.))
-                })
+                        .background(theme.surface),
+                )
                 .fill(
                     sapid::stack().theme(theme.clone()).gap(24.).fill((
                         sapid::slider("contrast-scalar")

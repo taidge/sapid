@@ -138,8 +138,8 @@ fn alpha_trail_keeps_real_transparency_checker_and_rgb_source_updates() {
             .descriptor
             .view()
             .style
-            .background_image,
-        Some(LinearGradient {
+            .get_background_image(),
+        Some(&LinearGradient {
             angle: 90.,
             stops: vec![Color(0, 0, 0, 0), Color(10, 20, 30, 255)],
         })
@@ -153,8 +153,8 @@ fn alpha_trail_keeps_real_transparency_checker_and_rgb_source_updates() {
             .descriptor
             .view()
             .style
-            .background_image,
-        Some(LinearGradient {
+            .get_background_image(),
+        Some(&LinearGradient {
             angle: 90.,
             stops: vec![Color(0, 0, 0, 0), Color(40, 50, 60, 255)],
         })

@@ -119,7 +119,7 @@ fn native_tree_popup_preflight_and_direct_apply_admit_the_same_shape_and_query_w
             .apply(&[
                 Mutation::Create {
                     id: first,
-                    node: Box::default()
+                    node: std::rc::Rc::default()
                 },
                 Mutation::Place {
                     id: first,
@@ -128,7 +128,7 @@ fn native_tree_popup_preflight_and_direct_apply_admit_the_same_shape_and_query_w
                 },
                 Mutation::Create {
                     id: choice,
-                    node: Box::new(d)
+                    node: std::rc::Rc::new(d)
                 }
             ])
             .map(|_| ()),

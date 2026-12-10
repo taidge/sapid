@@ -5,6 +5,7 @@ use glory::render::{
     Change, Current, EventKind, FocusMode, LinkOpen, NodeId, Patch, SemanticId, Semantics,
 };
 use glory::style::Style;
+use glory::style::StylePatch;
 use glory::ui::{Children, IntoChildren, Result, Widget};
 use glory::{Cage, Scope, Vary};
 
@@ -115,8 +116,8 @@ impl Anchor {
 impl Widget for Anchor {
     fn build(&mut self, scope: &Scope) -> Result {
         let mut style = self.common.theme.label(self.common.size);
-        style.color = Some(self.common.theme.accent_text);
-        style.font_weight = Some(400.0);
+        style.apply_patch(StylePatch::Color(Some(self.common.theme.accent_text)));
+        style.apply_patch(StylePatch::FontWeight(Some(400.0)));
         let initial_open = self.open.try_get()?;
         let initial_current = self.current.try_get()?;
         let semantic_id = self.semantic_id.clone();

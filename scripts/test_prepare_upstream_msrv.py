@@ -25,7 +25,7 @@ class UpstreamMsrvTests(unittest.TestCase):
         self.write("glory/crates/glory/src/lib.rs", "pub fn upstream() {}\n")
         self.manifest = self.product / "Cargo.toml"
         self.write("sapid/Cargo.toml", '[package]\nname="sapid"\nversion="0.7.1"\nedition="2024"\n'
-                   'rust-version="1.95"\n[workspace]\nresolver="3"\n[features]\nextra=[]\n'
+                   'rust-version="1.99"\n[workspace]\nresolver="3"\n[features]\nextra=[]\n'
                    '[dependencies]\nglory = { version = "=0.7.0", path = "../glory/crates/glory", default-features = false }\n'
                    '[dev-dependencies]\nglory = { version = "=0.7.0", path = "../glory/crates/glory" }\n')
         self.write("sapid/src/lib.rs", "pub fn consumer() { glory::upstream(); }\n")
@@ -36,7 +36,7 @@ class UpstreamMsrvTests(unittest.TestCase):
         path.write_text(content, encoding="utf-8")
 
     def cargo(self, *arguments):
-        return subprocess.run(["cargo", "+1.95.0", *arguments], cwd=self.product,
+        return subprocess.run(["cargo", "+1.99.0", *arguments], cwd=self.product,
                               text=True, capture_output=True, timeout=120)
 
     def test_official_pinned_git_source_is_retargeted_without_mixing_git_and_path(self):

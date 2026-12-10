@@ -44,10 +44,7 @@ pub fn code_form(theme: sapid::Theme) -> impl Widget {
                     .name("Code draft")
                     .default_value("Keep code draft"),
                 glory::ui::view()
-                    .style(Style {
-                        flex_wrap: Some(glory::style::FlexWrap::Wrap),
-                        ..Style::new().display(Display::Flex).gap(8.)
-                    })
+                    .style(Style::new().display(Display::Flex).gap(8.).flex_wrap(glory::style::FlexWrap::Wrap))
                     .fill((
                         sapid::button()
                             .theme(theme.clone())
@@ -85,7 +82,7 @@ pub fn code_form(theme: sapid::Theme) -> impl Widget {
                 }),
                 crate::json_tree_example::json_tree_example(theme.clone()),
                 glory::ui::text().class("json-demo-proposals").content(proposals.map(|count|format!("Expansion proposals: {count}"))),
-                glory::ui::view().style(Style { flex_wrap:Some(glory::style::FlexWrap::Wrap),..Style::new().display(Display::Flex).gap(8.) }).fill((
+                glory::ui::view().style(Style::new().display(Display::Flex).gap(8.).flex_wrap(glory::style::FlexWrap::Wrap)).fill((
                     sapid::button().theme(theme.clone()).label("Reject or accept JSON expansion").on_press(move||accepted.revise(|value|*value = !*value)),
                     sapid::button().theme(theme.clone()).label("Reorder JSON properties").on_press(move||document.revise(|value|*value="{\"version\":2,\"branch\":{\"needle\":\"😀 <script>\",\"list\":[1,2]}}".into())),
                 )),

@@ -1,5 +1,6 @@
 //! Passive display widgets and a separately named removable Pill action.
 use glory::render::{EventKind, NodeId, Semantics, TextKind};
+use glory::style::StylePatch;
 use glory::style::{
     Align, BorderStyle, BoxShadow, Display, Edges, FlexDirection, Length, Shadow, Style,
 };
@@ -74,20 +75,20 @@ impl ShadowSize {
     }
 }
 fn surface(common: &Common, bordered: bool, shadow: Option<ShadowSize>) -> Style {
-    let mut style = Style {
-        background: Some(common.theme.surface),
-        color: Some(common.theme.foreground),
-        ..column(12.0)
-            .padding(Edges::all(16.0))
-            .radius(common.theme.radius)
-    };
+    let mut style = column(12.0)
+        .padding(Edges::all(16.0))
+        .radius(common.theme.radius)
+        .background(common.theme.surface)
+        .color(common.theme.foreground);
     if bordered {
         style = style
             .border_width(Edges::all(1.0))
             .border_style(BorderStyle::Solid)
             .border_color(common.theme.border);
     }
-    style.box_shadow = shadow.map(|shadow| shadow.value(&common.theme));
+    style.apply_patch(StylePatch::BoxShadow(
+        shadow.map(|shadow| shadow.value(&common.theme)),
+    ));
     style
 }
 
@@ -175,18 +176,19 @@ fn badge_side(
     color: glory::style::Color,
     custom: Vary<Style>,
 ) -> glory::ui::View {
-    let mut wrapper = glory::ui::view().class(class.to_owned()).style(Style {
-        align: Some(Align::Center),
-        shrink: Some(0.),
-        ..Style::new()
+    let mut wrapper = glory::ui::view().class(class.to_owned()).style(
+        Style::new()
             .display(Display::InlineFlex)
             .min_width(glory::style::Length::Px(0.))
-    });
+            .align(Align::Center)
+            .shrink(0.),
+    );
     match section {
         BadgeSection::Text(text) => wrapper = wrapper.fill(glory::ui::text().content(text)),
         BadgeSection::Icon(icon) => {
             let reactive = custom.is_reactive();
-            let drawing = move || icon.drawing(custom.with(|style| style.color.unwrap_or(color)));
+            let drawing =
+                move || icon.drawing(custom.with(|style| style.get_color().unwrap_or(color)));
             let drawing: Vary<glory::render::GraphicProps> = if reactive {
                 scope.bond(drawing).into()
             } else {
@@ -235,67 +237,77 @@ impl Widget for Badge {
             .white_space(glory::style::WhiteSpace::NoWrap)
             .overflow_x(glory::style::Overflow::Hidden)
             .overflow_y(glory::style::Overflow::Hidden);
-        base.font_size = Some(metrics.font_size);
-        base.line_height = Some(metrics.line_height);
+        base.apply_patch(StylePatch::FontSize(Some(metrics.font_size)));
+        base.apply_patch(StylePatch::LineHeight(Some(metrics.line_height)));
         let accent = self.color.unwrap_or(theme.accent);
         let class = match self.variant {
             BadgeVariant::Soft => {
                 let fill = self.color.map_or(theme.accent_soft, |c| {
                     glory::style::Color(c.0, c.1, c.2, (f64::from(c.3) * 0.12).round() as u8)
                 });
-                base.background = Some(fill);
-                base.color = Some(
+                base.apply_patch(StylePatch::Background(Some(fill)));
+                base.apply_patch(StylePatch::Color(Some(
                     self.color
                         .map_or(theme.accent_text, |c| theme.contrasting_foreground(fill, c)),
-                );
+                )));
                 "sapid-badge sapid-badge-soft"
             }
             BadgeVariant::Solid => {
-                base.background = Some(accent);
-                base.color = Some(theme.contrasting_foreground(accent, theme.on_accent));
+                base.apply_patch(StylePatch::Background(Some(accent)));
+                base.apply_patch(StylePatch::Color(Some(
+                    theme.contrasting_foreground(accent, theme.on_accent),
+                )));
                 "sapid-badge sapid-badge-solid"
             }
             BadgeVariant::Outline => {
-                base.color = Some(self.color.map_or(theme.accent_text, |c| {
-                    theme.contrasting_foreground(theme.surface, c)
-                }));
-                base.border_width = Some(Edges::all(1.));
-                base.border_style = Some(BorderStyle::Solid);
-                base.border_color = Some(accent);
+                base.apply_patch(StylePatch::Color(Some(
+                    self.color.map_or(theme.accent_text, |c| {
+                        theme.contrasting_foreground(theme.surface, c)
+                    }),
+                )));
+                base.apply_patch(StylePatch::BorderWidth(Some(Edges::all(1.))));
+                base.apply_patch(StylePatch::BorderStyle(Some(BorderStyle::Solid)));
+                base.apply_patch(StylePatch::BorderColor(Some(accent)));
                 "sapid-badge sapid-badge-outline"
             }
             BadgeVariant::Transparent => {
-                base.color = Some(theme.contrasting_foreground(theme.surface, accent));
+                base.apply_patch(StylePatch::Color(Some(
+                    theme.contrasting_foreground(theme.surface, accent),
+                )));
                 "sapid-badge sapid-badge-transparent"
             }
             BadgeVariant::Default => {
-                base.color = Some(theme.foreground);
-                base.background = Some(theme.surface);
-                base.border_width = Some(Edges::all(1.));
-                base.border_style = Some(BorderStyle::Solid);
-                base.border_color = Some(theme.border);
+                base.apply_patch(StylePatch::Color(Some(theme.foreground)));
+                base.apply_patch(StylePatch::Background(Some(theme.surface)));
+                base.apply_patch(StylePatch::BorderWidth(Some(Edges::all(1.))));
+                base.apply_patch(StylePatch::BorderStyle(Some(BorderStyle::Solid)));
+                base.apply_patch(StylePatch::BorderColor(Some(theme.border)));
                 "sapid-badge sapid-badge-default"
             }
             BadgeVariant::White => {
                 let background = glory::style::Color(255, 255, 255, 255);
-                base.background = Some(background);
-                base.color = Some(theme.contrasting_foreground(background, accent));
+                base.apply_patch(StylePatch::Background(Some(background)));
+                base.apply_patch(StylePatch::Color(Some(
+                    theme.contrasting_foreground(background, accent),
+                )));
                 "sapid-badge sapid-badge-white"
             }
             BadgeVariant::Gradient => {
-                base.background_image = Some(glory::style::LinearGradient {
-                    angle: 45.,
-                    stops: vec![accent, theme.foreground],
-                });
-                base.color = Some(theme.on_accent);
+                base.apply_patch(StylePatch::BackgroundImage(Some(
+                    glory::style::LinearGradient {
+                        angle: 45.,
+                        stops: vec![accent, theme.foreground],
+                    },
+                )));
+                base.apply_patch(StylePatch::Color(Some(theme.on_accent)));
                 "sapid-badge sapid-badge-gradient"
             }
             BadgeVariant::Dot => {
-                base.color = Some(theme.foreground);
-                base.background = Some(theme.surface);
-                base.border_width = Some(Edges::all(1.));
-                base.border_style = Some(BorderStyle::Solid);
-                base.border_color = Some(theme.border);
+                base.apply_patch(StylePatch::Color(Some(theme.foreground)));
+                base.apply_patch(StylePatch::Background(Some(theme.surface)));
+                base.apply_patch(StylePatch::BorderWidth(Some(Edges::all(1.))));
+                base.apply_patch(StylePatch::BorderStyle(Some(BorderStyle::Solid)));
+                base.apply_patch(StylePatch::BorderColor(Some(theme.border)));
                 "sapid-badge sapid-badge-dot"
             }
         };
@@ -306,9 +318,9 @@ impl Widget for Badge {
                 .content(self.content.clone())
                 .show_in(scope);
         }
-        base.gap = Some(6.);
-        base.align = Some(Align::Center);
-        let ink = base.color.unwrap_or(theme.foreground);
+        base.apply_patch(StylePatch::Gap(Some(6.)));
+        base.apply_patch(StylePatch::Align(Some(Align::Center)));
+        let ink = base.get_color().unwrap_or(theme.foreground);
         let custom = self.common.style.clone();
         let mut root = configure!(self.common, glory::ui::view(), scope, class, base);
         if self.variant == BadgeVariant::Dot {
@@ -319,12 +331,12 @@ impl Widget for Badge {
                 glory::ui::graphic()
                     .class("sapid-badge-dot-marker")
                     .drawing(drawing)
-                    .style(Style {
-                        shrink: Some(0.),
-                        ..Style::new()
+                    .style(
+                        Style::new()
                             .width(glory::style::Length::Px(6.))
                             .height(glory::style::Length::Px(6.))
-                    }),
+                            .shrink(0.),
+                    ),
             );
         }
         if let Some(section) = self.left.take() {
@@ -451,14 +463,14 @@ impl Widget for Pill {
             crate::Size::ExtraLarge => (18., 32.),
         };
         let mut base = crate::tag::style(&self.common.theme, self.common.size, true);
-        base.font_size = Some(font);
-        base.font_weight = Some(400.);
-        base.height = Some(Length::Px(height));
-        base.line_height = Some(height);
-        base.gap = Some(0.);
-        base.background = Some(self.common.theme.disabled);
-        base.color = Some(self.common.theme.foreground);
-        base.padding = Some(Edges {
+        base.apply_patch(StylePatch::FontSize(Some(font)));
+        base.apply_patch(StylePatch::FontWeight(Some(400.)));
+        base.apply_patch(StylePatch::Height(Some(Length::Px(height))));
+        base.apply_patch(StylePatch::LineHeight(Some(height)));
+        base.apply_patch(StylePatch::Gap(Some(0.)));
+        base.apply_patch(StylePatch::Background(Some(self.common.theme.disabled)));
+        base.apply_patch(StylePatch::Color(Some(self.common.theme.foreground)));
+        base.apply_patch(StylePatch::Padding(Some(Edges {
             left: 0.8 * font,
             right: if self.remove_label.is_some() {
                 0.
@@ -466,7 +478,7 @@ impl Widget for Pill {
                 0.8 * font
             },
             ..Edges::all(0.)
-        });
+        })));
         let mut root = configure!(self.common, glory::ui::view(), scope, "sapid-pill", base)
             .semantics(metadata)
             .fill(
@@ -490,20 +502,20 @@ impl Widget for Pill {
             let mut button = crate::close_button()
                 .theme(self.common.theme.clone())
                 .size(self.common.size)
-                .style(Style {
-                    width: Some(Length::Px(2. * font)),
-                    min_width: Some(Length::Px(2. * font)),
-                    height: Some(Length::Px(height)),
-                    min_height: Some(Length::Px(height)),
-                    border_width: Some(Edges::all(0.)),
-                    padding: Some(Edges {
-                        left: 0.1 * font,
-                        right: 0.3 * font,
-                        ..Edges::all(0.)
-                    }),
-                    color: Some(self.common.theme.foreground),
-                    ..Style::new()
-                })
+                .style(
+                    Style::new()
+                        .width(Length::Px(2. * font))
+                        .min_width(Length::Px(2. * font))
+                        .height(Length::Px(height))
+                        .min_height(Length::Px(height))
+                        .border_width(Edges::all(0.))
+                        .padding(Edges {
+                            left: 0.1 * font,
+                            right: 0.3 * font,
+                            ..Edges::all(0.)
+                        })
+                        .color(self.common.theme.foreground),
+                )
                 .class("sapid-pill-remove")
                 .name(label)
                 .enabled(button_enabled)
@@ -761,10 +773,7 @@ impl EmptyState {
 impl Widget for EmptyState {
     fn build(&mut self, scope: &Scope) -> Result {
         validate_level(self.level)?;
-        let base = Style {
-            align: Some(Align::Center),
-            ..column(12.0).padding(Edges::all(24.0))
-        };
+        let base = column(12.0).padding(Edges::all(24.0)).align(Align::Center);
         let mut title = glory::ui::text()
             .class("sapid-empty-title")
             .kind(TextKind::Heading(self.level))
@@ -824,12 +833,12 @@ impl Widget for EmptyState {
                     .style(if self.common.unstyled {
                         Style::new()
                     } else {
-                        Style {
-                            align: Some(Align::Center),
-                            justify: Some(glory::style::Justify::Center),
-                            flex_wrap: Some(glory::style::FlexWrap::Wrap),
-                            ..Style::new().display(Display::Flex).gap(8.)
-                        }
+                        Style::new()
+                            .display(Display::Flex)
+                            .gap(8.)
+                            .align(Align::Center)
+                            .justify(glory::style::Justify::Center)
+                            .flex_wrap(glory::style::FlexWrap::Wrap)
                     })
                     .fill(actions),
             );

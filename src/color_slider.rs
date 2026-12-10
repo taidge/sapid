@@ -238,10 +238,8 @@ impl Widget for Trail {
         if alpha {
             glory::ui::view()
                 .class("sapid-alpha-slider-background")
-                .style(Style {
-                    align: Some(Align::Center),
-                    background: Some(self.checker[1]),
-                    ..Style::new()
+                .style(
+                    Style::new()
                         .display(Display::Flex)
                         .overflow_x(Overflow::Hidden)
                         .overflow_y(Overflow::Hidden)
@@ -251,18 +249,20 @@ impl Widget for Trail {
                         .width(Length::Percent(100.))
                         .height(Length::Percent(100.))
                         .pointer_events(PointerEvents::None)
-                })
+                        .align(Align::Center)
+                        .background(self.checker[1]),
+                )
                 .fill(
                     glory::ui::graphic()
                         .class("sapid-alpha-slider-checker")
                         .drawing(transparency_checker(self.checker[0]))
-                        .style(Style {
-                            shrink: Some(0.),
-                            ..Style::new()
+                        .style(
+                            Style::new()
                                 .width(Length::Percent(100.))
                                 .height(Length::Auto)
                                 .pointer_events(PointerEvents::None)
-                        }),
+                                .shrink(0.),
+                        ),
                 )
                 .show_in(&parent)?;
         }

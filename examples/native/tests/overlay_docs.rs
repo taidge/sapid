@@ -139,7 +139,13 @@ fn selection_actions_wrap_without_squeezing_labels_and_keep_theme_and_identity()
         assert!(next.y > first.y);
         let root = class(app, "sapid-action-bar");
         assert_eq!(
-            app.tree().node(root).unwrap().descriptor.view().style.color,
+            app.tree()
+                .node(root)
+                .unwrap()
+                .descriptor
+                .view()
+                .style
+                .get_color(),
             Some(theme.foreground)
         );
         let physical = host
@@ -309,7 +315,7 @@ fn tour_has_separate_text_rows_and_themed_navigation_in_real_narrow_layout() {
                     .descriptor
                     .view()
                     .style
-                    .font_family
+                    .get_font_family()
                     .is_some()
             );
         }

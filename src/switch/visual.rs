@@ -3,6 +3,7 @@ use crate::{Size, Theme};
 use glory::render::{
     GraphicPoint as Point, GraphicProps, GraphicStroke, PathCommand as Path, Semantics, StrokeCap,
 };
+use glory::style::StylePatch;
 use glory::style::{
     Align, BorderStyle, Display, Edges, FlexDirection, Length, PointerEvents, Position, Style,
 };
@@ -44,22 +45,30 @@ impl Visual {
         let style = scope.bond(move || {
             let own = custom.get();
             let mut style = declared.get();
-            style.display.get_or_insert(Display::InlineFlex);
-            style.position.get_or_insert(Position::Relative);
-            style.flex_direction.get_or_insert(FlexDirection::Row);
-            style.align.get_or_insert(Align::Center);
-            style.gap.get_or_insert(9.);
+            style.apply_patch(StylePatch::Display(
+                style.get_display().or(Some(Display::InlineFlex)),
+            ));
+            style.apply_patch(StylePatch::Position(
+                style.get_position().or(Some(Position::Relative)),
+            ));
+            style.apply_patch(StylePatch::FlexDirection(
+                style.get_flex_direction().or(Some(FlexDirection::Row)),
+            ));
+            style.apply_patch(StylePatch::Align(style.get_align().or(Some(Align::Center))));
+            style.apply_patch(StylePatch::Gap(style.get_gap().or(Some(9.))));
             if label_position == SwitchLabelPosition::Before
                 && !visible_label.with(String::is_empty)
             {
-                style.justify.get_or_insert(glory::style::Justify::Between);
+                style.apply_patch(StylePatch::Justify(
+                    style.get_justify().or(Some(glory::style::Justify::Between)),
+                ));
             }
             if !unstyled && !enabled.get() {
-                if own.color.is_none() {
-                    style.color = Some(disabled);
+                if own.get_color().is_none() {
+                    style.apply_patch(StylePatch::Color(Some(disabled)));
                 }
-                if own.opacity.is_none() {
-                    style.opacity = Some(0.65);
+                if own.get_opacity().is_none() {
+                    style.apply_patch(StylePatch::Opacity(Some(0.65)));
                 }
             }
             style
@@ -102,8 +111,8 @@ impl Visual {
                     .width(Length::Px(width))
                     .height(Length::Px(height))
                     .radius(height / 2.);
-                style.shrink = Some(0.);
-                style.background = Some(if checked.get() {
+                style.apply_patch(StylePatch::Shrink(Some(0.)));
+                style.apply_patch(StylePatch::Background(Some(if checked.get() {
                     if unstyled {
                         theme.foreground
                     } else {
@@ -113,11 +122,11 @@ impl Visual {
                     theme.surface
                 } else {
                     theme.border
-                });
+                })));
                 if unstyled {
-                    style.border_width = Some(Edges::all(1.));
-                    style.border_style = Some(BorderStyle::Solid);
-                    style.border_color = Some(theme.foreground);
+                    style.apply_patch(StylePatch::BorderWidth(Some(Edges::all(1.))));
+                    style.apply_patch(StylePatch::BorderStyle(Some(BorderStyle::Solid)));
+                    style.apply_patch(StylePatch::BorderColor(Some(theme.foreground)));
                 }
                 style
             }));
@@ -138,7 +147,7 @@ impl Visual {
                     .width(Length::Px(diameter))
                     .height(Length::Px(diameter))
                     .radius(diameter / 2.);
-                style.background = Some(if unstyled {
+                style.apply_patch(StylePatch::Background(Some(if unstyled {
                     if checked.get() {
                         theme.surface
                     } else {
@@ -146,7 +155,7 @@ impl Visual {
                     }
                 } else {
                     theme.control_thumb
-                });
+                })));
                 style
             }));
         if self.thumb_indicator {
@@ -158,20 +167,18 @@ impl Visual {
                 glory::ui::view()
                     .class("sapid-switch-thumb-indicator")
                     .style(scope.bond(move || {
-                        Style {
-                            background: Some(if checked.get() {
+                        Style::new()
+                            .position(Position::Absolute)
+                            .left(Length::Px(offset))
+                            .top(Length::Px(offset))
+                            .width(Length::Px(mark))
+                            .height(Length::Px(mark))
+                            .radius(mark / 2.)
+                            .background(if checked.get() {
                                 theme.accent
                             } else {
                                 theme.border
-                            }),
-                            ..Style::new()
-                                .position(Position::Absolute)
-                                .left(Length::Px(offset))
-                                .top(Length::Px(offset))
-                                .width(Length::Px(mark))
-                                .height(Length::Px(mark))
-                                .radius(mark / 2.)
-                        }
+                            })
                     })),
             );
         }

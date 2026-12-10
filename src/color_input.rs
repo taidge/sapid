@@ -7,6 +7,7 @@ use crate::{
 };
 use glory::render::{Direction, Event, EventKind, NodeId, Semantics};
 use glory::style::Style;
+use glory::style::StylePatch;
 use glory::ui::{Children, IntoChildren, Result, Widget};
 use glory::{Cage, Scope, Vary};
 use std::{cell::Cell, future::Future, pin::Pin, rc::Rc};
@@ -457,7 +458,7 @@ impl Widget for ColorInput {
                     .common
                     .theme
                     .control(self.common.size)
-                    .padding
+                    .get_padding()
                     .unwrap_or_else(|| glory::style::Edges::all(0.));
                 if has_left {
                     fallback.left = fallback.left.max(38.);
@@ -468,14 +469,14 @@ impl Widget for ColorInput {
                 scope
                     .bond(move || {
                         let mut style = custom.get();
-                        let mut padding = style.padding.unwrap_or(fallback);
+                        let mut padding = style.get_padding().unwrap_or(fallback);
                         if has_left {
                             padding.left = padding.left.max(38.);
                         }
                         if has_right {
                             padding.right = padding.right.max(38.);
                         }
-                        style.padding = Some(padding);
+                        style.apply_patch(StylePatch::Padding(Some(padding)));
                         if success.get() && !error.get() {
                             style = style.border_color(success_color);
                         }

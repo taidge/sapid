@@ -186,15 +186,15 @@ pub fn form(scope: &Scope, theme: Theme) -> (impl Widget + use<>, State) {
             .content("Standalone control label"),
         glory::ui::input()
             .class("standalone-input")
-            .style(Style {
-                background: Some(theme.input),
-                color: Some(theme.foreground),
-                ..Style::new()
+            .style(
+                Style::new()
                     .padding(Edges::all(8.0))
                     .border_width(Edges::all(1.0))
                     .border_style(BorderStyle::Solid)
                     .border_color(theme.border)
-            })
+                    .background(theme.input)
+                    .color(theme.foreground),
+            )
             .semantics(Some(Box::new(Semantics {
                 id: Some(standalone_control),
                 labelled_by: Some(standalone_label),

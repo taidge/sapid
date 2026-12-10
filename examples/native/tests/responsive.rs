@@ -57,11 +57,23 @@ fn native_responsive_root_updates_center_container_space_and_both_grids_with_sta
     assert!((bounds(app, space).height - 40.).abs() < 0.1);
     assert!((bounds(app, child).y - bounds(app, center).y - 35.).abs() < 0.1);
     assert_eq!(
-        app.tree().node(grid).unwrap().descriptor.view().style.gap,
+        app.tree()
+            .node(grid)
+            .unwrap()
+            .descriptor
+            .view()
+            .style
+            .get_gap(),
         Some(16.)
     );
     assert_eq!(
-        app.tree().node(simple).unwrap().descriptor.view().style.gap,
+        app.tree()
+            .node(simple)
+            .unwrap()
+            .descriptor
+            .view()
+            .style
+            .get_gap(),
         Some(12.)
     );
     assert_eq!(
@@ -71,7 +83,7 @@ fn native_responsive_root_updates_center_container_space_and_both_grids_with_sta
             .descriptor
             .view()
             .style
-            .padding,
+            .get_padding(),
         Some(glory::style::Edges::all(16.))
     );
     for (id, name) in ids.into_iter().zip([

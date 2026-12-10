@@ -1,9 +1,9 @@
 use glory::prelude::*;
 use sapid::prelude::*;
-use std::{boxed::Box, rc::Rc};
+use std::{boxed::Box, sync::Arc};
 
-fn document(value: &str) -> Rc<RichDocument> {
-    Rc::new(
+fn document(value: &str) -> Arc<RichDocument> {
+    Arc::new(
         RichDocument::new(vec![RichBlock {
             kind: RichBlockKind::Paragraph,
             runs: vec![RichRun {

@@ -14,12 +14,9 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                             sapid::paper()
                                 .theme(theme.clone())
                                 .bordered(true)
-                                .style(Style {
-                                    grow: Some(1.),
-                                    ..Style::new()
+                                .style(Style::new()
                                         .min_width(Length::Px(220.))
-                                        .padding(Edges::all(16.))
-                                })
+                                        .padding(Edges::all(16.)).grow(1.))
                                 .fill(
                                     sapid::portal_target(&context, key).fill(
                                         sapid::title(4)

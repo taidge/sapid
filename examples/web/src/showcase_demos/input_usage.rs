@@ -12,20 +12,20 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
             let mut style = Style::new()
                 .radius(controls::step_radius(radius.get()))
                 .min_height(Length::Px([30., 36., 42., 50., 60.][index]));
-            style.font_size = Some([12., 14., 16., 18., 20.][index]);
+            style = style.font_size([12., 14., 16., 18., 20.][index]);
             let transparent = glory::style::Color(0, 0, 0, 0);
             match kind.get().as_str() {
                 "filled" => {
-                    style.background = Some(if palette.disabled == palette.input {
+                    style = style.background(if palette.disabled == palette.input {
                         palette.border
                     } else {
                         palette.disabled
                     });
-                    style.border_color = Some(transparent);
+                    style = style.border_color(transparent);
                 }
                 "unstyled" => {
-                    style.background = Some(transparent);
-                    style.border_color = Some(transparent);
+                    style = style.background(transparent);
+                    style = style.border_color(transparent);
                 }
                 _ => {}
             }
@@ -94,16 +94,16 @@ mod controls {
                 .fill((
                     col()
                         .class("site-playground-preview")
-                        .style(Style {
-                            grow: Some(1.0),
-                            align: Some(Align::Center),
-                            justify: Some(Justify::Center),
-                            ..Style::new()
+                        .style(
+                            Style::new()
                                 .display(Display::Flex)
                                 .flex_direction(FlexDirection::Column)
                                 .gap(16.0)
                                 .min_width(Length::Px(180.0))
-                        })
+                                .grow(1.0)
+                                .align(Align::Center)
+                                .justify(Justify::Center),
+                        )
                         .fill(preview),
                     col()
                         .class("site-playground-controls")

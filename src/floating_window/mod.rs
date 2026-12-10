@@ -7,6 +7,7 @@ use glory::render::{
     LayerPlacement, NodeId, Query, QueryToken, QueryValue, Role, Semantics, TextKind,
     ViewportPlacement,
 };
+use glory::style::StylePatch;
 use glory::style::{
     Align, BorderStyle, Color, Display, Edges, FlexWrap, Justify, Length, Limit, Overflow, Style,
 };
@@ -34,18 +35,18 @@ fn text(value: &str) -> Result {
     Ok(())
 }
 fn decoration(style: &Style) -> Result {
-    if style.position.is_some()
-        || style.top.is_some()
-        || style.left.is_some()
-        || style.bottom.is_some()
-        || style.right.is_some()
-        || style.width.is_some()
-        || style.height.is_some()
-        || style.min_width.is_some()
-        || style.min_height.is_some()
-        || style.max_width.is_some()
-        || style.max_height.is_some()
-        || style.aspect_ratio.is_some()
+    if style.get_position().is_some()
+        || style.get_top().is_some()
+        || style.get_left().is_some()
+        || style.get_bottom().is_some()
+        || style.get_right().is_some()
+        || style.get_width().is_some()
+        || style.get_height().is_some()
+        || style.get_min_width().is_some()
+        || style.get_min_height().is_some()
+        || style.get_max_width().is_some()
+        || style.get_max_height().is_some()
+        || style.get_aspect_ratio().is_some()
     {
         return Err(invalid(
             "window bounds and limits own all positioning and dimensions",
@@ -56,24 +57,22 @@ fn decoration(style: &Style) -> Result {
 
 fn chrome_style(theme: &crate::Theme, size: crate::Size, unstyled: bool) -> Style {
     let side = theme.tokens.control(size).min_height.clamp(24., 32.);
-    let mut style = Style {
-        align: Some(Align::Center),
-        justify: Some(Justify::Center),
-        font_size: (!unstyled).then_some(12.),
-        line_height: (!unstyled).then_some(16.),
-        ..Style::new()
-            .display(Display::InlineFlex)
-            .width(Length::Px(side))
-            .height(Length::Px(side))
-            .min_width(Length::Px(0.))
-            .min_height(Length::Px(0.))
-            .padding(Edges::all(0.))
-    };
+    let mut style = Style::new()
+        .display(Display::InlineFlex)
+        .width(Length::Px(side))
+        .height(Length::Px(side))
+        .min_width(Length::Px(0.))
+        .min_height(Length::Px(0.))
+        .padding(Edges::all(0.))
+        .align(Align::Center)
+        .justify(Justify::Center)
+        .with_patch(StylePatch::FontSize((!unstyled).then_some(12.)))
+        .with_patch(StylePatch::LineHeight((!unstyled).then_some(16.)));
     if !unstyled {
-        style.color = Some(theme.foreground);
-        style.background = Some(Color(0, 0, 0, 0));
-        style.border_width = Some(Edges::all(0.));
-        style.radius = Some(theme.radius);
+        style.apply_patch(StylePatch::Color(Some(theme.foreground)));
+        style.apply_patch(StylePatch::Background(Some(Color(0, 0, 0, 0))));
+        style.apply_patch(StylePatch::BorderWidth(Some(Edges::all(0.))));
+        style.apply_patch(StylePatch::Radius(Some(theme.radius)));
     }
     style
 }
@@ -586,11 +585,11 @@ impl Widget for FloatingWindow {
             .padding(Edges::all(12.))
             .radius(self.common.theme.radius)
             .overflow_y(Overflow::Auto);
-        base.background = Some(self.common.theme.surface);
-        base.color = Some(self.common.theme.foreground);
-        base.border_width = Some(Edges::all(1.));
-        base.border_style = Some(BorderStyle::Solid);
-        base.border_color = Some(self.common.theme.border);
+        base.apply_patch(StylePatch::Background(Some(self.common.theme.surface)));
+        base.apply_patch(StylePatch::Color(Some(self.common.theme.foreground)));
+        base.apply_patch(StylePatch::BorderWidth(Some(Edges::all(1.))));
+        base.apply_patch(StylePatch::BorderStyle(Some(BorderStyle::Solid)));
+        base.apply_patch(StylePatch::BorderColor(Some(self.common.theme.border)));
         let (classes, decorations) =
             self.common
                 .appearance(scope, "sapid-floating-window sapid-layer", base);
@@ -600,14 +599,14 @@ impl Widget for FloatingWindow {
         panel = panel.class(classes).style(scope.bond(move || {
             let bounds = source.get();
             let mut style = decorations.get();
-            style.width = Some(Length::Px(bounds.width));
-            style.height = Some(Length::Px(bounds.height));
-            style.min_width = Some(Length::Px(limits.min_width));
-            style.min_height = Some(Length::Px(limits.min_height));
-            style.max_width = Some(Limit::Px(limits.max_width));
-            style.max_height = Some(Limit::Px(limits.max_height));
-            if styled && !paint_enabled.get() && style.opacity.is_none() {
-                style.opacity = Some(0.6);
+            style.apply_patch(StylePatch::Width(Some(Length::Px(bounds.width))));
+            style.apply_patch(StylePatch::Height(Some(Length::Px(bounds.height))));
+            style.apply_patch(StylePatch::MinWidth(Some(Length::Px(limits.min_width))));
+            style.apply_patch(StylePatch::MinHeight(Some(Length::Px(limits.min_height))));
+            style.apply_patch(StylePatch::MaxWidth(Some(Limit::Px(limits.max_width))));
+            style.apply_patch(StylePatch::MaxHeight(Some(Limit::Px(limits.max_height))));
+            if styled && !paint_enabled.get() && style.get_opacity().is_none() {
+                style.apply_patch(StylePatch::Opacity(Some(0.6)));
             }
             style
         }));
@@ -667,26 +666,26 @@ impl Widget for FloatingWindow {
                     glory::ui::view()
                         .class("sapid-window-header")
                         .node_ref(header)
-                        .style(Style {
-                            align: Some(Align::Center),
-                            ..Style::new()
+                        .style(
+                            Style::new()
                                 .display(Display::Flex)
                                 .gap(4.)
                                 .min_width(Length::Px(0.))
-                        })
+                                .align(Align::Center),
+                        )
                         .show_in(scope)?;
                     let header_scope =
                         scope.child_in(header.get().ok_or(glory::ui::Error::Gone)?)?;
                     glory::ui::view()
                         .class("sapid-window-caption")
-                        .style(Style {
-                            grow: Some(1.),
-                            align: Some(Align::Center),
-                            ..Style::new()
+                        .style(
+                            Style::new()
                                 .display(Display::Flex)
                                 .min_width(Length::Px(0.))
                                 .min_height(Length::Px(side))
-                        })
+                                .grow(1.)
+                                .align(Align::Center),
+                        )
                         .semantics(composite::metadata(Semantics {
                             drag_capture: Some(DragCapture::Press),
                             ..Default::default()
@@ -699,16 +698,22 @@ impl Widget for FloatingWindow {
                                 .kind(TextKind::Heading(2))
                                 .class("sapid-window-title")
                                 .content(title)
-                                .style(Style {
-                                    font_size: (!unstyled).then_some(16.),
-                                    line_height: (!unstyled).then_some(side),
-                                    font_weight: (!unstyled).then_some(600.),
-                                    ..Style::new()
+                                .style(
+                                    Style::new()
                                         .margin(Edges::all(0.))
                                         .min_width(Length::Px(0.))
                                         .white_space(glory::style::WhiteSpace::NoWrap)
                                         .overflow_x(Overflow::Hidden)
-                                })
+                                        .with_patch(StylePatch::FontSize(
+                                            (!unstyled).then_some(16.),
+                                        ))
+                                        .with_patch(StylePatch::LineHeight(
+                                            (!unstyled).then_some(side),
+                                        ))
+                                        .with_patch(StylePatch::FontWeight(
+                                            (!unstyled).then_some(600.),
+                                        )),
+                                )
                                 .semantics(composite::metadata(Semantics {
                                     id: Some(title_id.clone()),
                                     ..Default::default()

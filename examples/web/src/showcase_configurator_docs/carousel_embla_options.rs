@@ -34,11 +34,11 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .render_slide(move |index| {
                         view()
                             .class("site-carousel-number")
-                            .style(Style {
-                                background: Some(blue),
-                                color: Some(glory::style::Color(255, 255, 255, 255)),
-                                ..Style::new()
-                            })
+                            .style(
+                                Style::new()
+                                    .background(blue)
+                                    .color(glory::style::Color(255, 255, 255, 255)),
+                            )
                             .fill(text().content((index + 1).to_string()))
                     })
             });
@@ -81,16 +81,16 @@ mod controls {
                 .fill((
                     col()
                         .class("site-playground-preview")
-                        .style(Style {
-                            grow: Some(1.0),
-                            align: Some(Align::Center),
-                            justify: Some(Justify::Center),
-                            ..Style::new()
+                        .style(
+                            Style::new()
                                 .display(Display::Flex)
                                 .flex_direction(FlexDirection::Column)
                                 .gap(16.0)
                                 .min_width(Length::Px(180.0))
-                        })
+                                .grow(1.0)
+                                .align(Align::Center)
+                                .justify(Justify::Center),
+                        )
                         .fill(preview),
                     col()
                         .class("site-playground-controls")

@@ -277,10 +277,7 @@ fn flex_growth_reserves_one_control_footprint_beside_other_content() {
                 sapid::select("growing")
                     .node_ref(reference)
                     .option(select_option("rust", "Rust"))
-                    .style(Style {
-                        grow: Some(1.),
-                        ..Style::new().width(Length::Auto)
-                    }),
+                    .style(Style::new().width(Length::Auto).grow(1.)),
             )),
     )
     .unwrap();

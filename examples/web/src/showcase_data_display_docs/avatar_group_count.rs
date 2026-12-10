@@ -19,7 +19,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .enumerate()
                     .map(|(i, name)| {
                         let photo = if i % 2 == 0 {
-                            "team-member-photo.png"
+                            "team-member-photo.webp"
                         } else {
                             "menu-user-avatar.png"
                         };

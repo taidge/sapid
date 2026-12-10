@@ -227,6 +227,17 @@ pub fn local_data_plan(
     Ok(local_page_plan(&indices, &query.request))
 }
 
+fn contains_case_insensitive(haystack: &str, needle: &str, needle_ascii: bool) -> bool {
+    if needle_ascii && haystack.is_ascii() {
+        return needle.len() <= haystack.len()
+            && haystack
+                .as_bytes()
+                .windows(needle.len())
+                .any(|window| window.eq_ignore_ascii_case(needle.as_bytes()));
+    }
+    haystack.to_lowercase().contains(needle)
+}
+
 // Internal callers have already admitted the columns, records and query.
 pub(super) fn local_match_indices(
     columns: &[DataColumn],
@@ -236,6 +247,7 @@ pub(super) fn local_match_indices(
 ) -> Vec<usize> {
     #[cfg(test)]
     MATCH_PASSES.with(|count| count.set(count.get() + 1));
+    let needle_ascii = needle.is_ascii();
     let mut indices = rows
         .iter()
         .enumerate()
@@ -244,7 +256,7 @@ pub(super) fn local_match_indices(
                 || row
                     .cells
                     .iter()
-                    .any(|cell| cell.to_lowercase().contains(needle)))
+                    .any(|cell| contains_case_insensitive(cell, needle, needle_ascii)))
             .then_some(index)
         })
         .collect::<Vec<_>>();

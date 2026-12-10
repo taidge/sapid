@@ -30,7 +30,7 @@ impl glory::render::Render for Host {
     fn apply(
         &mut self,
         m: &[glory::render::Mutation],
-    ) -> std::result::Result<glory::render::Receipt, glory::render::Error> {
+    ) -> std::result::Result<glory::render::Receipt, glory::render::ApplyError> {
         let receipt = self.memory.apply(m)?;
         self.applied = receipt.applied;
         Ok(receipt)
@@ -428,7 +428,12 @@ fn column_and_row_axes_have_real_grid_transpose_and_distinct_resource_lanes() {
             .map(|id| {
                 let t = app.tree();
                 let v = t.node(id).unwrap().descriptor.view();
-                (v.style.left, v.style.top, v.style.width, v.style.height)
+                (
+                    v.style.get_left(),
+                    v.style.get_top(),
+                    v.style.get_width(),
+                    v.style.get_height(),
+                )
             })
             .collect::<Vec<_>>();
         if axis == ResourceAxis::Columns {
@@ -708,8 +713,8 @@ fn row_rtl_and_month_resources_have_distinct_actual_geometry_and_selection_keys(
     let tree = other.tree();
     assert!(matches!(
         (
-            tree.node(a).unwrap().descriptor.view().style.width,
-            tree.node(b).unwrap().descriptor.view().style.width
+            tree.node(a).unwrap().descriptor.view().style.get_width(),
+            tree.node(b).unwrap().descriptor.view().style.get_width()
         ),
         (
             Some(glory::style::Length::Percent(100.)),
@@ -784,10 +789,13 @@ fn non_editable_events_fill_the_card_and_styled_buttons_receive_the_actual_theme
         let planning = button(&app, "Planning");
         let tree = app.tree();
         let v = tree.node(planning).unwrap().descriptor.view();
-        assert_eq!(v.style.height, Some(glory::style::Length::Percent(100.)));
+        assert_eq!(
+            v.style.get_height(),
+            Some(glory::style::Length::Percent(100.))
+        );
         if !unstyled {
-            assert_eq!(v.style.background, Some(theme.accent_soft));
-            assert_eq!(v.style.color, Some(theme.accent_text));
+            assert_eq!(v.style.get_background(), Some(theme.accent_soft));
+            assert_eq!(v.style.get_color(), Some(theme.accent_text));
         }
         assert!(classes(&app, "sapid-resources-drag-handles").is_empty());
     }

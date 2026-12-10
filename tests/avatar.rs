@@ -40,9 +40,9 @@ fn explicit_text_avatar_has_name_content_and_no_forged_image_role() {
     let descriptor = tree.node(root).unwrap().descriptor.view();
     assert_eq!(descriptor.name.as_deref(), Some("Ada Lovelace"));
     assert_eq!(descriptor.effective_role(), Some(Role::Group));
-    assert_eq!(descriptor.style.display, Some(Display::InlineFlex));
-    assert_eq!(descriptor.style.width, Some(Length::Px(36.0)));
-    assert_eq!(descriptor.style.radius, Some(18.0));
+    assert_eq!(descriptor.style.get_display(), Some(Display::InlineFlex));
+    assert_eq!(descriptor.style.get_width(), Some(Length::Px(36.0)));
+    assert_eq!(descriptor.style.get_radius(), Some(18.0));
     drop(tree);
     assert_eq!(fallback(&app, root), "AL");
     assert_eq!(app.stats().handlers, 0);
@@ -91,7 +91,7 @@ fn vector_fallback_tracks_current_photo_completion_without_replacing_the_drawing
                 .descriptor
                 .view()
                 .style
-                .display,
+                .get_display(),
             Some(Display::None)
         );
         source.revise(|v| *v = "second.png".to_owned());
@@ -112,7 +112,7 @@ fn vector_fallback_tracks_current_photo_completion_without_replacing_the_drawing
                 .descriptor
                 .view()
                 .style
-                .display,
+                .get_display(),
             Some(Display::Block)
         );
         app.dispatch(
@@ -207,10 +207,10 @@ fn all_themes_shapes_sizes_and_custom_overrides_are_effective() {
         .unwrap();
         let tree = app.tree();
         let style = &tree.node(tree.roots()[0]).unwrap().descriptor.view().style;
-        assert_eq!(style.background, Some(theme.accent_soft));
-        assert_eq!(style.color, Some(theme.accent_text));
-        assert_eq!(style.radius, Some(theme.radius));
-        assert_eq!(style.width, Some(Length::Px(42.0)));
+        assert_eq!(style.get_background(), Some(theme.accent_soft));
+        assert_eq!(style.get_color(), Some(theme.accent_text));
+        assert_eq!(style.get_radius(), Some(theme.radius));
+        assert_eq!(style.get_width(), Some(Length::Px(42.0)));
     }
     let app = App::memory();
     app.mount(
@@ -254,7 +254,7 @@ fn groups_bound_visible_members_and_name_the_overflow_in_source_order() {
         let child = tree.node(children[index]).unwrap();
         assert_eq!(child.descriptor.view().name.as_deref(), Some(*name));
         assert_eq!(
-            child.descriptor.view().style.margin,
+            child.descriptor.view().style.get_margin(),
             Some(Edges {
                 left: if index == 0 { 0.0 } else { -10.0 },
                 ..Edges::all(0.0)
@@ -350,8 +350,8 @@ fn group_inheritance_preserves_explicit_child_tokens_and_unstyled() {
             .descriptor
             .view()
             .style;
-        assert_eq!(style.width, Some(Length::Px(width)));
-        assert_eq!(style.background, Some(color));
+        assert_eq!(style.get_width(), Some(Length::Px(width)));
+        assert_eq!(style.get_background(), Some(color));
     }
     let app = App::memory();
     app.mount(avatar_group("plain").unstyled().avatar("a", avatar("Ada")))
@@ -426,7 +426,7 @@ fn real_avatar_image_load_failure_source_reset_and_invalid_recovery_keep_named_w
             .descriptor
             .view()
             .style
-            .display,
+            .get_display(),
         Some(Display::None)
     );
     assert_eq!(
@@ -436,7 +436,7 @@ fn real_avatar_image_load_failure_source_reset_and_invalid_recovery_keep_named_w
             .descriptor
             .view()
             .style
-            .display,
+            .get_display(),
         Some(Display::Block)
     );
     source.revise(|value| *value = " ".into());
@@ -448,7 +448,7 @@ fn real_avatar_image_load_failure_source_reset_and_invalid_recovery_keep_named_w
             .descriptor
             .view()
             .style
-            .display,
+            .get_display(),
         Some(Display::Block)
     );
     source.revise(|value| *value = "b.png".into());
@@ -460,7 +460,7 @@ fn real_avatar_image_load_failure_source_reset_and_invalid_recovery_keep_named_w
             .descriptor
             .view()
             .style
-            .display,
+            .get_display(),
         Some(Display::Block)
     );
     app.dispatch(
@@ -479,7 +479,7 @@ fn real_avatar_image_load_failure_source_reset_and_invalid_recovery_keep_named_w
             .descriptor
             .view()
             .style
-            .display,
+            .get_display(),
         Some(Display::Block)
     );
     assert_eq!(
