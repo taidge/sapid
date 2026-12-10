@@ -21,12 +21,10 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                             .and_then(|s| s.get_range_at(0).ok())
                             .map(|r| r.get_bounding_client_rect())
                         {
-                            return Style {
-                                position: Some(glory::style::Position::Fixed),
-                                left: Some(Length::Px(rect.left().max(8.))),
-                                top: Some(Length::Px((rect.top() - 36.).max(4.))),
-                                ..Style::new()
-                            };
+                            return Style::new()
+                                .position(glory::style::Position::Fixed)
+                                .left(Length::Px(rect.left().max(8.)))
+                                .top(Length::Px((rect.top() - 36.).max(4.)));
                         }
                     }
                     Style::new()
@@ -58,7 +56,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .name("Selection menu editor")
                     .toolbar(false)
                     .controller_ref(controller)
-                    .default_document(std::rc::Rc::new(
+                    .default_document(std::sync::Arc::new(
                         sapid::RichDocument::new(vec![sapid::RichBlock {
                             kind: sapid::RichBlockKind::Paragraph,
                             runs: vec![sapid::RichRun {

@@ -120,11 +120,11 @@ fn same_tick_controlled_expansion_and_selection_propose_then_reconcile_refusal()
         let tree = app.tree();
         let disclosure_view = tree.node(disclosure).unwrap().descriptor.view();
         assert_eq!(
-            disclosure_view.style.border_width,
+            disclosure_view.style.get_border_width(),
             Some(glory::style::Edges::all(0.))
         );
         assert_eq!(
-            disclosure_view.style.width,
+            disclosure_view.style.get_width(),
             Some(glory::style::Length::Px(16.))
         );
     }
@@ -176,25 +176,28 @@ fn same_tick_controlled_expansion_and_selection_propose_then_reconcile_refusal()
         let tree = app.tree();
         let view = tree.node(id).unwrap().descriptor.view();
         assert!(matches!(view.props, Props::View));
-        assert_eq!(view.style.position, Some(glory::style::Position::Absolute));
-        assert_eq!(view.style.width, Some(glory::style::Length::Px(0.)));
         assert_eq!(
-            view.style.border_width,
+            view.style.get_position(),
+            Some(glory::style::Position::Absolute)
+        );
+        assert_eq!(view.style.get_width(), Some(glory::style::Length::Px(0.)));
+        assert_eq!(
+            view.style.get_border_width(),
             Some(glory::style::Edges {
                 left: 1.,
                 ..glory::style::Edges::all(0.)
             })
         );
         assert_eq!(
-            view.style.pointer_events,
+            view.style.get_pointer_events(),
             Some(glory::style::PointerEvents::None)
         );
-        assert_eq!(view.style.top, Some(glory::style::Length::Px(-1.)));
-        assert_eq!(view.style.height, None);
-        if view.style.bottom == Some(glory::style::Length::Percent(50.)) {
+        assert_eq!(view.style.get_top(), Some(glory::style::Length::Px(-1.)));
+        assert_eq!(view.style.get_height(), None);
+        if view.style.get_bottom() == Some(glory::style::Length::Percent(50.)) {
             last += 1;
         } else {
-            assert_eq!(view.style.bottom, Some(glory::style::Length::Px(-1.)));
+            assert_eq!(view.style.get_bottom(), Some(glory::style::Length::Px(-1.)));
         }
     }
     assert_eq!(last, 1);
@@ -214,11 +217,14 @@ fn same_tick_controlled_expansion_and_selection_propose_then_reconcile_refusal()
     for id in horizontal {
         let tree = app.tree();
         let view = tree.node(id).unwrap().descriptor.view();
-        assert_eq!(view.style.top, Some(glory::style::Length::Percent(50.)));
-        assert_eq!(view.style.width, Some(glory::style::Length::Px(10.)));
-        assert_eq!(view.style.height, Some(glory::style::Length::Px(0.)));
         assert_eq!(
-            view.style.border_width,
+            view.style.get_top(),
+            Some(glory::style::Length::Percent(50.))
+        );
+        assert_eq!(view.style.get_width(), Some(glory::style::Length::Px(10.)));
+        assert_eq!(view.style.get_height(), Some(glory::style::Length::Px(0.)));
+        assert_eq!(
+            view.style.get_border_width(),
             Some(glory::style::Edges {
                 top: 1.,
                 ..glory::style::Edges::all(0.)

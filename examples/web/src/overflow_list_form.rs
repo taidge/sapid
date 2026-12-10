@@ -113,10 +113,12 @@ pub fn overflow_list_form(theme: Theme) -> impl Widget {
             .fill(list)
             .fill(
                 glory::ui::view()
-                    .style(Style {
-                        flex_wrap: Some(glory::style::FlexWrap::Wrap),
-                        ..Style::new().display(Display::Flex).gap(8.)
-                    })
+                    .style(
+                        Style::new()
+                            .display(Display::Flex)
+                            .gap(8.)
+                            .flex_wrap(glory::style::FlexWrap::Wrap),
+                    )
                     .fill(
                         button()
                             .theme(theme.clone())

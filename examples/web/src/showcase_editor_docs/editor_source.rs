@@ -2,7 +2,7 @@ use glory::prelude::*;
 pub fn demo(theme: sapid::Theme) -> impl Widget {
     widget(move |scope| {
         let initial=parse("<p>Source code control example</p><p>New line with <strong>bold text</strong></p><p>New line with <em>italic text</em></p>").expect("sample source");
-        let document = scope.cage(std::rc::Rc::new(initial));
+        let document = scope.cage(std::sync::Arc::new(initial));
         let source_mode = scope.cage(false);
         let source = scope.cage(String::new());
         let error = scope.cage(String::new());
@@ -26,7 +26,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                         if source_mode.get() {
                             match parse(&source.get()) {
                                 Ok(doc) => {
-                                    document.revise(|v| *v = std::rc::Rc::new(doc));
+                                    document.revise(|v| *v = std::sync::Arc::new(doc));
                                     error.revise(|v| v.clear());
                                     source_mode.revise(|v| *v = false)
                                 }

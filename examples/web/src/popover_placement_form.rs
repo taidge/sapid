@@ -199,9 +199,7 @@ mod browser {
                         .patch(
                             id,
                             glory::render::Patch::Style(if value {
-                                glory::render::Change::Set(Box::new(
-                                    Style::new().display(Display::None),
-                                ))
+                                glory::render::Change::Set(Style::new().display(Display::None))
                             } else {
                                 glory::render::Change::Clear
                             }),

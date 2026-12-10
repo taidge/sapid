@@ -6,13 +6,13 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
             .theme(theme.clone())
             .unstyled()
             .label(count.map(|v| format!("Open workspace · {v}")))
-            .style(Style {
-                background: Some(theme.accent_soft),
-                color: Some(theme.accent_text),
-                ..Style::new()
+            .style(
+                Style::new()
                     .padding(glory::style::Edges::all(16.))
                     .radius(8.)
-            })
+                    .background(theme.accent_soft)
+                    .color(theme.accent_text),
+            )
             .on_press(move || count.revise(|v| *v += 1))
             .show_in(scope)
     })

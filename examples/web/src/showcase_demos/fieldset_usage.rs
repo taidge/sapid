@@ -7,11 +7,11 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
         let appearance = scope.bond(move || {
             let mut style = Style::new().radius(controls::step_radius(radius.get()));
             if variant.get() == "filled" {
-                style.background = Some(palette.disabled);
-                style.border_color = Some(palette.disabled);
+                style = style.background(palette.disabled);
+                style = style.border_color(palette.disabled);
             } else if variant.get() == "unstyled" {
-                style.background = Some(glory::style::Color(0, 0, 0, 0));
-                style.border_color = Some(glory::style::Color(0, 0, 0, 0));
+                style = style.background(glory::style::Color(0, 0, 0, 0));
+                style = style.border_color(glory::style::Color(0, 0, 0, 0));
             }
             style
         });
@@ -81,16 +81,16 @@ mod controls {
                 .fill((
                     col()
                         .class("site-playground-preview")
-                        .style(Style {
-                            grow: Some(1.0),
-                            align: Some(Align::Center),
-                            justify: Some(Justify::Center),
-                            ..Style::new()
+                        .style(
+                            Style::new()
                                 .display(Display::Flex)
                                 .flex_direction(FlexDirection::Column)
                                 .gap(16.0)
                                 .min_width(Length::Px(180.0))
-                        })
+                                .grow(1.0)
+                                .align(Align::Center)
+                                .justify(Justify::Center),
+                        )
                         .fill(preview),
                     col()
                         .class("site-playground-controls")

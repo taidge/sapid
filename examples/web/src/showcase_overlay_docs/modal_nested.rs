@@ -19,11 +19,12 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                             id: Some(glory::render::SemanticId::new("review-safe-action").unwrap()),
                             ..Default::default()
                         })))
-                        .style(Style {
-                            color: Some(inner.foreground),
-                            background: Some(inner.surface),
-                            ..Style::new().padding(Edges::all(8.))
-                        })
+                        .style(
+                            Style::new()
+                                .padding(Edges::all(8.))
+                                .color(inner.foreground)
+                                .background(inner.surface),
+                        )
                 })
         })
 }

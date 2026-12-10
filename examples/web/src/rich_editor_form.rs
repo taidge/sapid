@@ -1,7 +1,7 @@
 use glory::prelude::*;
-use std::rc::Rc;
-fn document(text: &str) -> Rc<sapid::RichDocument> {
-    Rc::new(
+use std::sync::Arc;
+fn document(text: &str) -> Arc<sapid::RichDocument> {
+    Arc::new(
         sapid::RichDocument::new(vec![sapid::RichBlock {
             kind: sapid::RichBlockKind::Paragraph,
             runs: vec![sapid::RichRun {

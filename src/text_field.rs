@@ -1,6 +1,7 @@
 use glory::Scope;
 use glory::core::Vary;
 use glory::render::{Event, EventKind, Purpose};
+use glory::style::StylePatch;
 use glory::ui::{Children, IntoChildren};
 use glory::ui::{Result, Widget};
 
@@ -225,7 +226,9 @@ impl Widget for TextField {
         let has_bottom = self.bottom_section.is_some();
         if has_left || has_right || has_bottom {
             let styles = self.common.style.clone();
-            let mut fallback = base.padding.unwrap_or_else(|| glory::style::Edges::all(0.));
+            let mut fallback = base
+                .get_padding()
+                .unwrap_or_else(|| glory::style::Edges::all(0.));
             if has_left {
                 fallback.left = fallback.left.max(self.left_section_width);
             }
@@ -237,7 +240,7 @@ impl Widget for TextField {
             self.common.style = scope
                 .bond(move || {
                     let mut style = styles.get();
-                    let mut padding = style.padding.unwrap_or(fallback);
+                    let mut padding = style.get_padding().unwrap_or(fallback);
                     if has_left {
                         padding.left = padding.left.max(left);
                     }
@@ -247,7 +250,7 @@ impl Widget for TextField {
                     if has_bottom {
                         padding.bottom = padding.bottom.max(28.);
                     }
-                    style.padding = Some(padding);
+                    style.apply_patch(StylePatch::Padding(Some(padding)));
                     style
                 })
                 .into();
@@ -336,17 +339,21 @@ impl Widget for TextField {
                     let mut style = styles.get();
                     if !unstyled {
                         if !active.get() {
-                            style.background.get_or_insert(theme.disabled);
-                            style.color.get_or_insert(theme.disabled_text);
+                            style.apply_patch(StylePatch::Background(
+                                style.get_background().or(Some(theme.disabled)),
+                            ));
+                            style.apply_patch(StylePatch::Color(
+                                style.get_color().or(Some(theme.disabled_text)),
+                            ));
                         }
                         if let Some(state) = state.get() {
-                            if state.invalid && style.border_color.is_none() {
-                                style.border_color = Some(theme.danger);
-                            } else if successful.get() && style.border_color.is_none() {
-                                style.border_color = Some(success_color);
+                            if state.invalid && style.get_border_color().is_none() {
+                                style.apply_patch(StylePatch::BorderColor(Some(theme.danger)));
+                            } else if successful.get() && style.get_border_color().is_none() {
+                                style.apply_patch(StylePatch::BorderColor(Some(success_color)));
                             }
-                            if state.readonly && style.background.is_none() {
-                                style.background = Some(theme.disabled);
+                            if state.readonly && style.get_background().is_none() {
+                                style.apply_patch(StylePatch::Background(Some(theme.disabled)));
                             }
                         }
                     }
@@ -429,13 +436,13 @@ impl Widget for TextField {
                 .class("sapid-text-field-editor")
                 .style(glory::style::Style::new().position(glory::style::Position::Relative))
                 .fill(inner);
-            let section_container = |left, width| glory::style::Style {
-                align: Some(glory::style::Align::Center),
-                justify: Some(glory::style::Justify::Center),
-                ..section_style(left, width)
+            let section_container = |left, width| {
+                section_style(left, width)
                     .top(glory::style::Length::Px(0.))
                     .bottom(glory::style::Length::Px(0.))
                     .display(glory::style::Display::Flex)
+                    .align(glory::style::Align::Center)
+                    .justify(glory::style::Justify::Center)
             };
             if let Some(children) = self.left_section.take() {
                 editor = editor.fill(

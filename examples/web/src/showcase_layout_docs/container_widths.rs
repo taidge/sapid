@@ -3,10 +3,11 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
     let content = |label| {
         sapid::box_()
             .theme(theme.clone())
-            .style(Style {
-                background: Some(theme.accent_soft),
-                ..Style::new().padding(Edges::all(12.))
-            })
+            .style(
+                Style::new()
+                    .padding(Edges::all(12.))
+                    .background(theme.accent_soft),
+            )
             .fill(sapid::text().theme(theme.clone()).content(label))
     };
     sapid::stack().theme(theme.clone()).gap(16.).fill((

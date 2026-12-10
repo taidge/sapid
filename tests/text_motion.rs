@@ -63,7 +63,7 @@ impl Render for Host {
             ..Default::default()
         }
     }
-    fn apply(&mut self, mutations: &[Mutation]) -> Result<Receipt, Error> {
+    fn apply(&mut self, mutations: &[Mutation]) -> Result<Receipt, glory::render::ApplyError> {
         self.memory.apply(mutations)
     }
     fn request(&mut self, query: Query, token: QueryToken) -> Result<(), Error> {

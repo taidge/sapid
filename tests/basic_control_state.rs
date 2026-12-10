@@ -27,8 +27,8 @@ fn text_disabled_colors_are_portable_and_state_changes_do_not_rewrite_values() {
         {
             let tree = app.tree();
             let d = tree.node(id).unwrap().descriptor.view();
-            assert_eq!(d.style.background, Some(theme.disabled));
-            assert_eq!(d.style.color, Some(theme.disabled_text));
+            assert_eq!(d.style.get_background(), Some(theme.disabled));
+            assert_eq!(d.style.get_color(), Some(theme.disabled_text));
             assert!(
                 matches!(d.props,Props::Input(p) if !p.enabled&&p.value=="Retain this draft"&&p.revision==revision)
             );
@@ -42,11 +42,17 @@ fn text_disabled_colors_are_portable_and_state_changes_do_not_rewrite_values() {
                 .descriptor
                 .view()
                 .style
-                .background,
+                .get_background(),
             Some(theme.input)
         );
         assert_eq!(
-            app.tree().node(id).unwrap().descriptor.view().style.color,
+            app.tree()
+                .node(id)
+                .unwrap()
+                .descriptor
+                .view()
+                .style
+                .get_color(),
             Some(theme.foreground)
         );
     }
@@ -65,10 +71,7 @@ fn disabled_required_readonly_invalid_and_explicit_overrides_remain_independent(
             .readonly(readonly)
             .invalid(invalid)
             .required(true)
-            .style(Style {
-                color: Some(Color(1, 2, 3, 255)),
-                ..Style::new()
-            }),
+            .style(Style::new().color(Color(1, 2, 3, 255))),
     )
     .unwrap();
     let id = app.tree().roots()[0];
@@ -79,9 +82,9 @@ fn disabled_required_readonly_invalid_and_explicit_overrides_remain_independent(
     {
         let tree = app.tree();
         let d = tree.node(id).unwrap().descriptor.view();
-        assert_eq!(d.style.color, Some(Color(1, 2, 3, 255)));
-        assert_eq!(d.style.background, Some(theme.disabled));
-        assert_eq!(d.style.border_color, Some(theme.danger));
+        assert_eq!(d.style.get_color(), Some(Color(1, 2, 3, 255)));
+        assert_eq!(d.style.get_background(), Some(theme.disabled));
+        assert_eq!(d.style.get_border_color(), Some(theme.danger));
         let s = d.semantics.as_ref().unwrap();
         assert!(s.required && s.readonly && s.invalid);
     }
@@ -96,7 +99,7 @@ fn disabled_required_readonly_invalid_and_explicit_overrides_remain_independent(
             .descriptor
             .view()
             .style
-            .border_color,
+            .get_border_color(),
         Some(theme.border)
     );
 }
@@ -115,7 +118,13 @@ fn checkbox_disabled_label_colors_and_native_activation_recover_with_the_same_co
     .unwrap();
     let id = app.tree().roots()[0];
     assert_eq!(
-        app.tree().node(id).unwrap().descriptor.view().style.color,
+        app.tree()
+            .node(id)
+            .unwrap()
+            .descriptor
+            .view()
+            .style
+            .get_color(),
         Some(theme.disabled_text)
     );
     assert!(!app.dispatch(id, Event::CheckedChanged(false)).unwrap());
@@ -125,7 +134,13 @@ fn checkbox_disabled_label_colors_and_native_activation_recover_with_the_same_co
     enabled.revise(|value| *value = true);
     app.flush().unwrap();
     assert_eq!(
-        app.tree().node(id).unwrap().descriptor.view().style.color,
+        app.tree()
+            .node(id)
+            .unwrap()
+            .descriptor
+            .view()
+            .style
+            .get_color(),
         Some(theme.foreground)
     );
     assert!(app.dispatch(id, Event::CheckedChanged(false)).unwrap());

@@ -8,6 +8,7 @@ use crate::{
     TimeFormat, TimeGridSpec, TimePickerDraft, TimePickerStatus, YearMonth,
 };
 use glory::render::{Direction, NodeId, Role};
+use glory::style::StylePatch;
 use glory::style::{Display, FlexDirection};
 use glory::ui::{Result, WeakScope, Widget};
 use glory::{Cage, Scope, Vary};
@@ -768,9 +769,11 @@ impl Widget for InlineDateTimePicker {
         );
         let style = scope.bond(move || {
             let mut s = appearance.get();
-            s.display.get_or_insert(Display::Flex);
-            s.flex_direction.get_or_insert(FlexDirection::Column);
-            s.gap.get_or_insert(8.);
+            s.apply_patch(StylePatch::Display(s.get_display().or(Some(Display::Flex))));
+            s.apply_patch(StylePatch::FlexDirection(
+                s.get_flex_direction().or(Some(FlexDirection::Column)),
+            ));
+            s.apply_patch(StylePatch::Gap(s.get_gap().or(Some(8.))));
             s
         });
         let mut widget = glory::ui::view()

@@ -251,11 +251,9 @@ pub(super) fn highlight_style(
                     .get()
                     .is_some_and(|node| highlighted.get() == Some(node))
             {
-                glory::style::Style {
-                    background: Some(theme.accent_soft),
-                    color: Some(theme.accent_text),
-                    ..Default::default()
-                }
+                glory::style::Style::new()
+                    .background(theme.accent_soft)
+                    .color(theme.accent_text)
             } else {
                 glory::style::Style::new()
             };

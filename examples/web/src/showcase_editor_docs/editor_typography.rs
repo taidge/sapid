@@ -5,7 +5,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
         .name("Typography editor")
         .toolbar(false)
         .class("showcase-type-editor")
-        .default_document(std::rc::Rc::new(
+        .default_document(std::sync::Arc::new(
             sapid::RichDocument::new(vec![
                 sapid::RichBlock {
                     kind: sapid::RichBlockKind::Heading(2),

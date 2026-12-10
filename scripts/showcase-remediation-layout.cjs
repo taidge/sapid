@@ -4,6 +4,16 @@ const fs=require('node:fs');
 const {matrix,chromium,base,outputPath,writeReport}=require('./showcase-browser-env.cjs');
 (async()=>{
   const browser=await chromium.launch();const page=await browser.newPage();
+  // Keep the iframe documents deterministic while checking the showcase layout.
+  const embedUrls = [
+    /^https:\/\/www\.youtube\.com\/embed\//,
+    /^https:\/\/www\.google\.com\/maps\/embed\?/,
+  ];
+  for (const url of embedUrls) {
+    await page.route(url, route => route.request().resourceType() === 'document'
+      ? route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Embed fixture</title>' })
+      : route.continue());
+  }
   const report={browser:browser.version(),pages:[],errors:[]};
   page.on('pageerror',e=>report.errors.push({page:page.url(),message:e.message}));
   page.on('console',m=>{if(m.type()==='error')report.errors.push({page:page.url(),message:m.text()});});
@@ -41,6 +51,11 @@ const {matrix,chromium,base,outputPath,writeReport}=require('./showcase-browser-
         assert(await image.evaluate(e=>e.complete&&e.naturalWidth>0&&getComputedStyle(e).objectFit==='cover'));
         const fit=detail('Image fitting and cropping');assert.equal(await fit.getByRole('img',{name:'Complete mountains and cabin'}).evaluate(e=>getComputedStyle(e).objectFit),'contain');
         near((await box(detail('Flex constraints and frame dimensions').locator('.sapid-aspect-ratio'))).width,96);
+        for (const [title, url] of [['YouTube video player', embedUrls[0]], ['Google map', embedUrls[1]]]) {
+          const frame = page.getByTitle(title, { exact: true });
+          await frame.waitFor({ state: 'attached' });
+          assert.match(await frame.getAttribute('src'), url);
+        }
       }else if(slug==='center'){
         const axes=detail('Axes, inline content and height');const both=axes.locator('.docs-center-both');const text=both.getByText('Horizontal and vertical',{exact:true});
         const outer=await box(both),inner=await box(text);near(inner.x+inner.width/2,outer.x+outer.width/2);near(inner.y+inner.height/2,outer.y+outer.height/2);

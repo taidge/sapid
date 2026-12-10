@@ -40,10 +40,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                             date.weekday(),
                             sapid::Weekday::Saturday | sapid::Weekday::Sunday
                         ) {
-                            Style {
-                                border_color: Some(danger),
-                                ..Style::new()
-                            }
+                            Style::new().border_color(danger)
                         } else {
                             Style::new()
                         }

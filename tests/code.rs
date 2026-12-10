@@ -175,8 +175,11 @@ fn themes_overrides_and_unstyled_keep_structural_selection_and_whitespace() {
             .view()
             .style
             .clone();
-        assert_eq!(root.background, Some(theme.input));
-        assert_eq!(root.font_family, Some(vec![glory::style::Family::Mono]));
+        assert_eq!(root.get_background(), Some(theme.input));
+        assert_eq!(
+            root.get_font_family(),
+            Some(&[glory::style::Family::Mono][..])
+        );
         let tree = app.tree();
         let gutter = tree.node(ids(&app, "sapid-code-gutter")[0]).unwrap();
         assert!(gutter.descriptor.view().semantics.as_ref().unwrap().inert);
@@ -205,7 +208,7 @@ fn themes_overrides_and_unstyled_keep_structural_selection_and_whitespace() {
             .descriptor
             .view()
             .style
-            .white_space,
+            .get_white_space(),
         Some(glory::style::WhiteSpace::Pre)
     );
 }

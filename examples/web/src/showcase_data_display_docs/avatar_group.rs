@@ -10,7 +10,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                 "ava".to_owned(),
                 sapid::avatar("Ava Patel")
                     .fallback("AP")
-                    .source(media("team-member-photo.png")),
+                    .source(media("team-member-photo.webp")),
             ),
             (
                 "jamie".to_owned(),

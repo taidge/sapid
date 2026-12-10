@@ -264,10 +264,10 @@ fn invalid_inputs_reject_before_factories_and_unstyled_preserves_geometry_policy
     let id = nodes(&app, "sapid-carousel")[0];
     let tree = app.tree();
     let view = tree.node(id).unwrap().descriptor.view();
-    assert!(view.style.background.is_none());
-    assert_eq!(view.style.width, Some(glory::style::Length::Px(270.)));
+    assert!(view.style.get_background().is_none());
+    assert_eq!(view.style.get_width(), Some(glory::style::Length::Px(270.)));
     assert_eq!(
-        view.style.max_width,
+        view.style.get_max_width(),
         Some(glory::style::Limit::Percent(100.))
     );
 }

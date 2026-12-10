@@ -10,12 +10,13 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
             .fill((
                 sapid::copy_button()
                     .theme(theme.clone())
-                    .style(Style {
-                        background: Some(theme.accent),
-                        color: Some(theme.on_accent),
-                        border_color: Some(theme.accent),
-                        ..Style::new().radius(4.)
-                    })
+                    .style(
+                        Style::new()
+                            .radius(4.)
+                            .background(theme.accent)
+                            .color(theme.on_accent)
+                            .border_color(theme.accent),
+                    )
                     .source("https://example.com/invite/team")
                     .label("Copy url")
                     .copied_label("Copied")

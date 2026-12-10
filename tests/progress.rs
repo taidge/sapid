@@ -181,7 +181,13 @@ fn linear_progress_has_finite_semantics_actual_fraction_and_no_range_actions() {
     drop(tree);
     let fill = find(&app, "sapid-progress-fill");
     assert_eq!(
-        app.tree().node(fill).unwrap().descriptor.view().style.width,
+        app.tree()
+            .node(fill)
+            .unwrap()
+            .descriptor
+            .view()
+            .style
+            .get_width(),
         Some(Length::Percent(50.))
     );
     assert_eq!(app.stats().handlers, 0);
@@ -300,8 +306,8 @@ fn semicircle_orientation_fill_direction_colors_and_labels_are_real_geometry() {
             .unwrap()
             .descriptor
             .view();
-        assert_eq!(label.style.top, Some(Length::Px(0.)));
-        assert_eq!(label.style.height, Some(Length::Percent(100.)));
+        assert_eq!(label.style.get_top(), Some(Length::Px(0.)));
+        assert_eq!(label.style.get_height(), Some(Length::Percent(100.)));
     }
     let html = glory::ssr::render(
         semi_circle_progress(50.)
@@ -413,7 +419,7 @@ fn ring_start_angle_gap_caps_root_color_and_center_label_are_finite() {
         .unwrap()
         .descriptor
         .view();
-    assert_eq!(label.style.height, Some(Length::Percent(100.)));
+    assert_eq!(label.style.get_height(), Some(Length::Percent(100.)));
 }
 
 #[test]
@@ -439,8 +445,8 @@ fn vertical_line_grows_from_bottom_and_compound_sections_preserve_order() {
             .iter()
             .any(|class| class == "sapid-progress-vertical")
     );
-    assert_eq!(root_view.style.width, Some(Length::Px(12.)));
-    assert_eq!(root_view.style.height, Some(Length::Px(240.)));
+    assert_eq!(root_view.style.get_width(), Some(Length::Px(12.)));
+    assert_eq!(root_view.style.get_height(), Some(Length::Px(240.)));
     let sections = app.tree().node(root).unwrap().children.clone();
     assert_eq!(sections.len(), 3);
     let tree = app.tree();
@@ -451,9 +457,9 @@ fn vertical_line_grows_from_bottom_and_compound_sections_preserve_order() {
         .map(|((id, bottom), height)| (id, bottom, height))
     {
         let style = &tree.node(id).unwrap().descriptor.view().style;
-        assert_eq!(style.bottom, Some(Length::Percent(bottom)));
-        assert_eq!(style.height, Some(Length::Percent(height)));
-        assert_eq!(style.width, Some(Length::Percent(100.)));
+        assert_eq!(style.get_bottom(), Some(Length::Percent(bottom)));
+        assert_eq!(style.get_height(), Some(Length::Percent(height)));
+        assert_eq!(style.get_width(), Some(Length::Percent(100.)));
     }
 }
 
@@ -474,9 +480,9 @@ fn vertical_indeterminate_uses_the_main_axis_and_circular_views_reject_it() {
         .descriptor
         .view()
         .to_owned();
-    assert_eq!(fill.style.bottom, Some(Length::Percent(35.)));
-    assert_eq!(fill.style.height, Some(Length::Percent(30.)));
-    assert_eq!(fill.style.width, Some(Length::Percent(100.)));
+    assert_eq!(fill.style.get_bottom(), Some(Length::Percent(35.)));
+    assert_eq!(fill.style.get_height(), Some(Length::Percent(30.)));
+    assert_eq!(fill.style.get_width(), Some(Length::Percent(100.)));
 
     for widget in [
         ring_progress(40.).vertical(true),
@@ -502,7 +508,13 @@ fn controlled_value_indeterminate_and_text_reject_invalid_input_and_recover() {
     assert!(app.flush().is_err());
     assert_eq!(value.get(), 101.);
     assert_eq!(
-        app.tree().node(fill).unwrap().descriptor.view().style.width,
+        app.tree()
+            .node(fill)
+            .unwrap()
+            .descriptor
+            .view()
+            .style
+            .get_width(),
         Some(Length::Percent(25.))
     );
     value.revise(|value| *value = 50.);
@@ -525,14 +537,26 @@ fn controlled_value_indeterminate_and_text_reject_invalid_input_and_recover() {
             .is_none()
     );
     assert_eq!(
-        app.tree().node(fill).unwrap().descriptor.view().style.width,
+        app.tree()
+            .node(fill)
+            .unwrap()
+            .descriptor
+            .view()
+            .style
+            .get_width(),
         Some(Length::Percent(30.))
     );
     assert_eq!(find(&app, "sapid-progress-fill"), fill);
     unknown.revise(|value| *value = false);
     app.flush().unwrap();
     assert_eq!(
-        app.tree().node(fill).unwrap().descriptor.view().style.width,
+        app.tree()
+            .node(fill)
+            .unwrap()
+            .descriptor
+            .view()
+            .style
+            .get_width(),
         Some(Length::Percent(50.))
     );
     assert_eq!(app.stats().handlers, 0);
@@ -587,7 +611,7 @@ fn unstyled_keeps_progress_content_and_explicit_overrides() {
             .descriptor
             .view()
             .style
-            .height,
+            .get_height(),
         Some(Length::Px(10.))
     );
     assert!(
@@ -597,7 +621,7 @@ fn unstyled_keeps_progress_content_and_explicit_overrides() {
             .descriptor
             .view()
             .style
-            .background
+            .get_background()
             .is_none()
     );
     let fill = find(&app, "sapid-progress-activity");

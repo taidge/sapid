@@ -8,9 +8,10 @@ use std::boxed::Box;
 use std::{
     cell::{Cell, RefCell},
     rc::Rc,
+    sync::Arc,
 };
-fn doc(text: &str) -> Rc<RichDocument> {
-    Rc::new(
+fn doc(text: &str) -> Arc<RichDocument> {
+    Arc::new(
         RichDocument::new(vec![RichBlock {
             kind: RichBlockKind::Paragraph,
             runs: vec![RichRun {
@@ -36,7 +37,7 @@ fn node(app: &App) -> NodeId {
 fn revision(app: &App, id: NodeId) -> u64 {
     app.scope().rich_editor_value(id).unwrap().1
 }
-fn snapshot(document: Rc<RichDocument>, revision: u64, composing: bool) -> Event {
+fn snapshot(document: Arc<RichDocument>, revision: u64, composing: bool) -> Event {
     let selection = RichSelection::collapsed(RichPoint {
         block: 0,
         offset: document.blocks[0].utf16_len(),
@@ -324,8 +325,11 @@ fn four_themes_ssr_finite_document_unstyled_and_owner_cleanup() {
     let id = node(&app);
     let tree = app.tree();
     let node = tree.node(id).unwrap().descriptor.view();
-    assert!(node.style.background.is_none() && node.style.border_color.is_none());
-    assert_eq!(node.style.min_height, Some(glory::style::Length::Px(120.)));
+    assert!(node.style.get_background().is_none() && node.style.get_border_color().is_none());
+    assert_eq!(
+        node.style.get_min_height(),
+        Some(glory::style::Length::Px(120.))
+    );
     drop(tree);
     let controller = output.get().unwrap();
     drop(app);

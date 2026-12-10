@@ -15,10 +15,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .value(value)
                     .duration_millis(500u16)
                     .animated(animated)
-                    .style(Style {
-                        font_size: Some(38.),
-                        ..Style::new()
-                    }),
+                    .style(Style::new().font_size(38.)),
                 sapid::group().theme(theme.clone()).gap(10.).fill((
                     sapid::button()
                         .theme(theme.clone())

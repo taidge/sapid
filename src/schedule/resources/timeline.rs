@@ -2,6 +2,7 @@ use super::ResourceController as Controller;
 use super::*;
 use crate::{ScheduleDayPlacement, ScheduleTimeWindow};
 use glory::render::{Action, Direction, EventKind, FocusMode, GridCommand, TableMetadata};
+use glory::style::StylePatch;
 use glory::style::{Overflow, Position};
 
 #[derive(Clone)]
@@ -481,10 +482,7 @@ pub(super) fn build(scope: &Scope, root: Rc<Controller>, config: Config) -> Resu
                 });
                 glory::ui::text()
                     .content(label)
-                    .style(Style {
-                        font_size: Some(11.),
-                        ..Style::new()
-                    })
+                    .style(Style::new().font_size(11.))
                     .show_in(&cell_scope)?;
             } else {
                 let reference = state.refs[at];
@@ -504,7 +502,7 @@ pub(super) fn build(scope: &Scope, root: Rc<Controller>, config: Config) -> Resu
                     .style(scope.bond(move||{
                         let mut style=Style::new().width(Length::Percent(100.)).height(Length::Px(if axis==ResourceAxis::Columns {32.} else {prepared.with(|p|p.column_width)})).padding(Edges::all(0.)).overflow_x(Overflow::Hidden).overflow_y(Overflow::Hidden);
                         if !unstyled{let chosen=selected.with(|v|matches!(v,Some(ScheduleSelection::Slot{interval,resource:Some(key)})if styles.interval(at).ok()==Some(*interval)&&accepted.with(|m|m.visible_resources()[at%days/date_days].key()==key)));
-                            style.background=Some(if chosen{button_theme.accent_soft}else{button_theme.surface});style.color=Some(if chosen{button_theme.accent_text}else{button_theme.foreground});style.font_size=Some(10.);style=style.border_width(Edges::all(1.)).border_style(BorderStyle::Solid).border_color(if reference.get().is_some_and(|id|physical.get()==Some(id)){button_theme.accent}else{button_theme.border});}
+                            style.apply_patch(StylePatch::Background(Some(if chosen{button_theme.accent_soft}else{button_theme.surface})));style.apply_patch(StylePatch::Color(Some(if chosen{button_theme.accent_text}else{button_theme.foreground})));style.apply_patch(StylePatch::FontSize(Some(10.)));style=style.border_width(Edges::all(1.)).border_style(BorderStyle::Solid).border_color(if reference.get().is_some_and(|id|physical.get()==Some(id)){button_theme.accent}else{button_theme.border});}
                         style
                     }))
                     .on(EventKind::Activate,move|event|{s.report(s.select(at));s.root.activated.emit(s.root.owner,event);})
@@ -612,9 +610,9 @@ impl Widget for TimelineEventWidget {
                 let mut style=Style::new().position(Position::Absolute).left(Length::Px(left)).top(Length::Px(top))
                     .width(Length::Px(w)).height(Length::Px(h)).padding(Edges::all(1.)).overflow_x(Overflow::Hidden).overflow_y(Overflow::Hidden);
                 if !unstyled{let chosen=selected.with(|v|matches!(v,Some(ScheduleSelection::Event{key,candidate,interval})if *key==e.row.key&&*candidate==e.row.candidate&&*interval==e.row.interval));let (surface,ink,accent)=e.row.paint(&theme,chosen);
-                    style.background=Some(surface);style.color=Some(ink);
+                    style.apply_patch(StylePatch::Background(Some(surface)));style.apply_patch(StylePatch::Color(Some(ink)));
                     style=style.border_width(Edges{left:3.,..Edges::all(0.)}).border_style(BorderStyle::Solid).border_color(accent);
-                    style.font_size=Some(12.);}
+                    style.apply_patch(StylePatch::FontSize(Some(12.)));}
                 style
             })
         });
@@ -655,9 +653,9 @@ impl Widget for TimelineEventWidget {
                 if !unstyled {
                     let chosen=button_selected.with(|v|matches!(v,Some(ScheduleSelection::Event{key,candidate,interval})if event.with(|e|e.row.key==*key&&e.row.candidate==*candidate&&e.row.interval==*interval)));
                     let color=event.with(|e| e.row.color);
-                    style.background=Some(if chosen {color.unwrap_or(button_theme.accent)}else{color.map_or(button_theme.accent_soft, |c|glory::style::Color(c.0,c.1,c.2,52))});
-                    style.color=Some(if chosen {button_theme.on_accent}else{button_theme.accent_text});
-                    style.font_size=Some(11.);style.border_width=Some(Edges::all(0.));
+                    style.apply_patch(StylePatch::Background(Some(if chosen {color.unwrap_or(button_theme.accent)}else{color.map_or(button_theme.accent_soft, |c|glory::style::Color(c.0,c.1,c.2,52))})));
+                    style.apply_patch(StylePatch::Color(Some(if chosen {button_theme.on_accent}else{button_theme.accent_text})));
+                    style.apply_patch(StylePatch::FontSize(Some(11.)));style.apply_patch(StylePatch::BorderWidth(Some(Edges::all(0.))));
                 }
                 style
             }))
@@ -711,12 +709,12 @@ impl Widget for TimelineEventWidget {
                             ..Default::default()
                         }))
                     }))
-                    .style(Style {
-                        background: (!unstyled).then_some(color),
-                        ..Style::new()
+                    .style(
+                        Style::new()
                             .width(Length::Percent(33.333333))
                             .height(Length::Percent(100.))
-                    })
+                            .with_patch(StylePatch::Background((!unstyled).then_some(color))),
+                    )
                     .on(EventKind::Drag, move |e| {
                         let target = event.with(|v| EditTarget {
                             event: v.row.key.clone(),
@@ -735,11 +733,9 @@ impl Widget for TimelineEventWidget {
                         crate::ScheduleEditKind::ResizeStart => "Start",
                         crate::ScheduleEditKind::ResizeEnd => "End",
                     })
-                    .style(Style {
-                        font_size: Some(9.),
-                        color: (!unstyled).then_some(self.theme.on_accent),
-                        ..Style::new()
-                    })
+                    .style(Style::new().font_size(9.).with_patch(StylePatch::Color(
+                        (!unstyled).then_some(self.theme.on_accent),
+                    )))
                     .show_in(&label_scope)?;
                 scope.retain(label_scope)?;
             }

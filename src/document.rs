@@ -1,5 +1,6 @@
 //! Intrinsic document text and structure; no HTML/backend escape hatches.
 use glory::render::{Descriptor, DocumentPart, NodeId, Props, TextKind};
+use glory::style::StylePatch;
 use glory::style::{BorderStyle, Display, Edges, Family, FlexDirection, Style};
 use glory::ui::{Children, IntoChildren, Result, Widget};
 use glory::{Cage, Scope, Vary};
@@ -57,42 +58,42 @@ fn column(gap: f64) -> Style {
 }
 fn inline_style(common: &Common, kind: TextKind) -> Style {
     let mut style = common.theme.label(common.size);
-    style.font_weight = Some(400.0);
+    style.apply_patch(StylePatch::FontWeight(Some(400.0)));
     match kind {
         TextKind::Code => {
-            style.font_family = Some(vec![Family::Mono]);
-            style.background = Some(common.theme.accent_soft);
-            style.color = Some(common.theme.accent_text);
-            style.padding = Some(Edges {
+            style.apply_patch(StylePatch::FontFamily(Some(vec![Family::Mono])));
+            style.apply_patch(StylePatch::Background(Some(common.theme.accent_soft)));
+            style.apply_patch(StylePatch::Color(Some(common.theme.accent_text)));
+            style.apply_patch(StylePatch::Padding(Some(Edges {
                 top: 1.0,
                 bottom: 1.0,
                 left: 4.0,
                 right: 4.0,
-            });
-            style.radius = Some(common.theme.radius);
+            })));
+            style.apply_patch(StylePatch::Radius(Some(common.theme.radius)));
         }
         TextKind::Kbd => {
-            style.font_family = Some(vec![Family::Mono]);
-            style.background = Some(common.theme.surface);
-            style.padding = Some(Edges {
+            style.apply_patch(StylePatch::FontFamily(Some(vec![Family::Mono])));
+            style.apply_patch(StylePatch::Background(Some(common.theme.surface)));
+            style.apply_patch(StylePatch::Padding(Some(Edges {
                 top: 1.0,
                 bottom: 1.0,
                 left: 5.0,
                 right: 5.0,
-            });
-            style.border_width = Some(Edges {
+            })));
+            style.apply_patch(StylePatch::BorderWidth(Some(Edges {
                 top: 1.0,
                 bottom: 2.0,
                 left: 1.0,
                 right: 1.0,
-            });
-            style.border_style = Some(BorderStyle::Solid);
-            style.border_color = Some(common.theme.border);
-            style.radius = Some(common.theme.radius);
+            })));
+            style.apply_patch(StylePatch::BorderStyle(Some(BorderStyle::Solid)));
+            style.apply_patch(StylePatch::BorderColor(Some(common.theme.border)));
+            style.apply_patch(StylePatch::Radius(Some(common.theme.radius)));
         }
         TextKind::Mark => {
-            style.background = Some(common.theme.accent_soft);
-            style.color = Some(common.theme.accent_text);
+            style.apply_patch(StylePatch::Background(Some(common.theme.accent_soft)));
+            style.apply_patch(StylePatch::Color(Some(common.theme.accent_text)));
         }
         _ => {}
     }
@@ -272,14 +273,14 @@ impl Widget for TextList {
             );
         }
         let mut style = self.common.theme.label(self.common.size);
-        style.font_weight = Some(400.0);
-        style.padding = Some(Edges {
+        style.apply_patch(StylePatch::FontWeight(Some(400.0)));
+        style.apply_patch(StylePatch::Padding(Some(Edges {
             top: 0.0,
             bottom: 0.0,
             left: 24.0,
             right: 0.0,
-        });
-        style.margin = Some(Edges::all(0.0));
+        })));
+        style.apply_patch(StylePatch::Margin(Some(Edges::all(0.0))));
         let part = if self.ordered {
             DocumentPart::OrderedList
         } else {
@@ -360,7 +361,7 @@ impl Widget for TextListItem {
     fn build(&mut self, scope: &Scope) -> Result {
         let base = if self.theme_override.is_some() || self.size_override.is_some() {
             let mut style = self.common.theme.label(self.common.size);
-            style.font_weight = Some(400.0);
+            style.apply_patch(StylePatch::FontWeight(Some(400.0)));
             style
         } else {
             Style::new()
@@ -445,10 +446,10 @@ impl Widget for Blockquote {
             })
             .border_style(BorderStyle::Solid)
             .border_color(self.common.theme.accent);
-        base.position = Some(glory::style::Position::Relative);
-        base.color = Some(self.common.theme.foreground);
-        base.background = Some(self.common.theme.accent_soft);
-        base.margin = Some(Edges::all(0.0));
+        base.apply_patch(StylePatch::Position(Some(glory::style::Position::Relative)));
+        base.apply_patch(StylePatch::Color(Some(self.common.theme.foreground)));
+        base.apply_patch(StylePatch::Background(Some(self.common.theme.accent_soft)));
+        base.apply_patch(StylePatch::Margin(Some(Edges::all(0.0))));
         let mut citation = glory::ui::view()
             .class("sapid-blockquote-citation")
             .fill(take(&mut self.citation));
@@ -486,19 +487,17 @@ impl Widget for Blockquote {
                     .class("sapid-blockquote-icon")
                     .icon_size(size.map(|v| v * 0.5))
                     .style(size.map(move |v| {
-                        Style {
-                            background: Some(surface),
-                            align: Some(glory::style::Align::Center),
-                            justify: Some(glory::style::Justify::Center),
-                            ..Style::new()
-                        }
-                        .display(Display::InlineFlex)
-                        .position(glory::style::Position::Absolute)
-                        .left(glory::style::Length::Px(-v / 2.))
-                        .top(glory::style::Length::Px(-v / 2.))
-                        .width(glory::style::Length::Px(*v))
-                        .height(glory::style::Length::Px(*v))
-                        .radius(v / 2.)
+                        Style::new()
+                            .background(surface)
+                            .align(glory::style::Align::Center)
+                            .justify(glory::style::Justify::Center)
+                            .display(Display::InlineFlex)
+                            .position(glory::style::Position::Absolute)
+                            .left(glory::style::Length::Px(-v / 2.))
+                            .top(glory::style::Length::Px(-v / 2.))
+                            .width(glory::style::Length::Px(*v))
+                            .height(glory::style::Length::Px(*v))
+                            .radius(v / 2.)
                     })),
             );
         }
@@ -679,7 +678,7 @@ impl DataListItem {
 fn description_cell_style(scope: &Scope, style: Vary<Style>, definition: bool) -> Vary<Style> {
     let mut structural = Style::new().min_width(glory::style::Length::Px(0.));
     if definition {
-        structural.margin = Some(Edges::all(0.));
+        structural.apply_patch(StylePatch::Margin(Some(Edges::all(0.))));
     }
     if style.is_reactive() {
         scope
@@ -742,9 +741,9 @@ impl Widget for DataListItem {
             .fill(glory::ui::text().content(self.term.clone()))
             .show_in(&content)?;
         let mut base = self.common.theme.label(self.common.size);
-        base.font_weight = Some(400.0);
-        base.margin = Some(Edges::all(0.));
-        base.min_width = Some(glory::style::Length::Px(0.));
+        base.apply_patch(StylePatch::FontWeight(Some(400.0)));
+        base.apply_patch(StylePatch::Margin(Some(Edges::all(0.))));
+        base.apply_patch(StylePatch::MinWidth(Some(glory::style::Length::Px(0.))));
         let (classes, style) = self
             .common
             .appearance(scope, "sapid-data-list-definition", base);
@@ -1075,10 +1074,7 @@ impl Widget for Item {
             .padding(Edges::all(12.0));
         let mut body = glory::ui::view().class("sapid-item-content");
         if !self.common.unstyled {
-            body = body.style(Style {
-                grow: Some(1.0),
-                ..column(4.0)
-            });
+            body = body.style(column(4.0).grow(1.0));
         }
         if let Some(title) = self.title.take() {
             let mut text = glory::ui::text().class("sapid-item-title").content(title);

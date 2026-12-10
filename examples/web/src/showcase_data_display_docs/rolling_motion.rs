@@ -17,10 +17,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                         .theme(theme.clone())
                         .value(value)
                         .duration_millis(duration)
-                        .style(Style {
-                            font_size: Some(28.),
-                            ..Style::new()
-                        }),
+                        .style(Style::new().font_size(28.)),
                 ))
             },
         );

@@ -1,4 +1,5 @@
 //! Pressed buttons and finite single/multiple value groups.
+use glory::style::StylePatch;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
@@ -59,9 +60,9 @@ fn appearance(common: &Common, scope: &Scope, pressed: Vary<bool>) -> Vary<Style
                 theme.control(size)
             };
             if !unstyled && pressed.get() {
-                style.background = Some(theme.accent);
-                style.color = Some(theme.on_accent);
-                style.border_color = Some(theme.accent);
+                style.apply_patch(StylePatch::Background(Some(theme.accent)));
+                style.apply_patch(StylePatch::Color(Some(theme.on_accent)));
+                style.apply_patch(StylePatch::BorderColor(Some(theme.accent)));
             }
             merge(style, overrides.get())
         })

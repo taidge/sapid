@@ -9,6 +9,7 @@ use crate::{
 };
 use glory::render::{Direction, FormControl, NodeId};
 use glory::style::Display;
+use glory::style::StylePatch;
 use glory::ui::{Result, Widget};
 use glory::{Cage, Scope, Vary};
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -582,7 +583,7 @@ impl Widget for DateTimePicker {
                 .style(scope.bond(move || {
                     let mut style = style.clone();
                     if !accepted.with(|value| value.0.is_some()) {
-                        style.display = Some(Display::None);
+                        style.apply_patch(StylePatch::Display(Some(Display::None)));
                     }
                     style
                 }))

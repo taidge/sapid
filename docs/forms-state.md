@@ -57,8 +57,9 @@ readonly 字段仍参加校验及成功控件快照。readonly 的真实输入�
 执行。校验器应保持纯计算；异步 I/O 和错误文案由应用提供。任务不保留 UI Scope 的拥有引用。
 
 `FormLimits` 默认允许 1024 个 live 字段，每字段最多 16 条错误、错误字符串共 4096 字节。
-超过输出预算时清空错误字符串并设置 `validation_overflow = true`，提交仍失败；UI 应同时检查
-`!errors.is_empty() || validation_overflow`，可为 overflow 显示应用自己的固定短文案。
+超过输出预算时保留已装入预算内的前序错误并设置 `validation_overflow = true`，提交仍失败；
+可通过 `FormField::field(scope, key)` / `bind_field` 自动接入 `Field` 的 `invalid` 与 `error`
+（当首条错误即超预算时自动回退显示固定短文案或自定义 overflow 文案）。
 这些是注册/保留结果预算，不声称限制应用回调内部的临时内存。
 
 ## 提交屏障与完成权限

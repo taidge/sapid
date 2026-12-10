@@ -44,13 +44,13 @@ fn explicit_factory_receives_locale_direction_and_theme_tokens_once() {
         {
             assert_eq!(env.direction, Direction::Rtl);
             assert_eq!(env.language.as_str(), "ar");
-            assert_eq!(descriptor.style.background, Some(theme.canvas));
+            assert_eq!(descriptor.style.get_background(), Some(theme.canvas));
             found[0] = true;
         }
         if let Props::Button(button) = descriptor.props {
             assert_eq!(button.label, "إغلاق");
             assert_eq!(
-                descriptor.style.font_size,
+                descriptor.style.get_font_size(),
                 Some(
                     theme
                         .typography(sapid::TypographyRole::Control, Size::Medium)

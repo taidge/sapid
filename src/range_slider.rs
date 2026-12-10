@@ -9,6 +9,7 @@ use glory::render::{Direction, Orientation, RangeCommand, RangeValue, Rect, Slid
 use glory::render::{
     DragPhase, Event, EventKind, FocusMode, NodeId, Query, QueryToken, QueryValue, Role, Semantics,
 };
+use glory::style::StylePatch;
 use glory::style::{Edges, Length, Position, Style};
 use glory::ui::{Result, WeakScope, Widget};
 use glory::{Cage, Scope, Vary};
@@ -1220,11 +1221,13 @@ impl Widget for RangeSlider {
             .node_ref(reference)
             .style(scope.bond(move || {
                 let mut style = styles.get();
-                style.width = style.width.or(Some(default_width));
-                style.height = style.height.or(Some(default_height));
-                style.position = Some(Position::Relative);
-                style.padding = Some(Edges::all(0.));
-                style.border_width = Some(Edges::all(0.));
+                style.apply_patch(StylePatch::Width(style.get_width().or(Some(default_width))));
+                style.apply_patch(StylePatch::Height(
+                    style.get_height().or(Some(default_height)),
+                ));
+                style.apply_patch(StylePatch::Position(Some(Position::Relative)));
+                style.apply_patch(StylePatch::Padding(Some(Edges::all(0.))));
+                style.apply_patch(StylePatch::BorderWidth(Some(Edges::all(0.))));
                 style
             }))
             .semantics(scope.bond(move || {
@@ -1289,24 +1292,27 @@ impl Widget for RangeSlider {
                         };
                         let mut style = Style::new().position(Position::Absolute);
                         if horizontal {
-                            style.top = Some(Length::Px(size / 2. - 2.));
-                            style.height = Some(Length::Px(4.));
-                            style.width = Some(Length::Percent(length));
+                            style.apply_patch(StylePatch::Top(Some(Length::Px(size / 2. - 2.))));
+                            style.apply_patch(StylePatch::Height(Some(Length::Px(4.))));
+                            style.apply_patch(StylePatch::Width(Some(Length::Percent(length))));
                             if direction == Direction::Rtl {
-                                style.right = Some(Length::Percent(start))
+                                style.apply_patch(StylePatch::Right(Some(Length::Percent(start))));
                             } else {
-                                style.left = Some(Length::Percent(start))
+                                style.apply_patch(StylePatch::Left(Some(Length::Percent(start))));
                             }
                         } else {
-                            style.left = Some(Length::Px(size / 2. - 2.));
-                            style.width = Some(Length::Px(4.));
-                            style.height = Some(Length::Percent(length));
-                            style.bottom = Some(Length::Percent(start));
+                            style.apply_patch(StylePatch::Left(Some(Length::Px(size / 2. - 2.))));
+                            style.apply_patch(StylePatch::Width(Some(Length::Px(4.))));
+                            style.apply_patch(StylePatch::Height(Some(Length::Percent(length))));
+                            style.apply_patch(StylePatch::Bottom(Some(Length::Percent(start))));
                         }
                         if !unstyled {
-                            style.background =
-                                Some(if filled ^ inverted { accent } else { border });
-                            style.radius = Some(2.);
+                            style.apply_patch(StylePatch::Background(Some(if filled ^ inverted {
+                                accent
+                            } else {
+                                border
+                            })));
+                            style.apply_patch(StylePatch::Radius(Some(2.)));
                         }
                         style
                     })
@@ -1332,25 +1338,27 @@ impl Widget for RangeSlider {
                         .width(Length::Px(4.))
                         .height(Length::Px(4.));
                     if horizontal {
-                        style.left = Some(Length::Percent(if direction == Direction::Rtl {
-                            100. - fraction
-                        } else {
-                            fraction
-                        }));
-                        style.top = Some(Length::Px(size / 2. - 2.));
-                        style.margin = Some(Edges {
+                        style.apply_patch(StylePatch::Left(Some(Length::Percent(
+                            if direction == Direction::Rtl {
+                                100. - fraction
+                            } else {
+                                fraction
+                            },
+                        ))));
+                        style.apply_patch(StylePatch::Top(Some(Length::Px(size / 2. - 2.))));
+                        style.apply_patch(StylePatch::Margin(Some(Edges {
                             left: -2.,
                             top: 0.,
                             right: 0.,
                             bottom: 0.,
-                        });
+                        })));
                     } else {
-                        style.bottom = Some(Length::Percent(fraction));
-                        style.left = Some(Length::Px(size / 2. - 2.));
+                        style.apply_patch(StylePatch::Bottom(Some(Length::Percent(fraction))));
+                        style.apply_patch(StylePatch::Left(Some(Length::Px(size / 2. - 2.))));
                     }
                     if !unstyled {
-                        style.background = Some(border);
-                        style.radius = Some(2.);
+                        style.apply_patch(StylePatch::Background(Some(border)));
+                        style.apply_patch(StylePatch::Radius(Some(2.)));
                     }
                     style
                 }))
@@ -1368,18 +1376,20 @@ impl Widget for RangeSlider {
                             .clamp(0., 100.);
                         let mut style = Style::new().position(Position::Absolute);
                         if horizontal {
-                            style.left = Some(Length::Percent(if direction == Direction::Rtl {
-                                100. - fraction
-                            } else {
-                                fraction
-                            }));
-                            style.top = Some(Length::Px(size));
+                            style.apply_patch(StylePatch::Left(Some(Length::Percent(
+                                if direction == Direction::Rtl {
+                                    100. - fraction
+                                } else {
+                                    fraction
+                                },
+                            ))));
+                            style.apply_patch(StylePatch::Top(Some(Length::Px(size))));
                         } else {
-                            style.bottom = Some(Length::Percent(fraction));
-                            style.left = Some(Length::Px(size));
+                            style.apply_patch(StylePatch::Bottom(Some(Length::Percent(fraction))));
+                            style.apply_patch(StylePatch::Left(Some(Length::Px(size))));
                         }
-                        style.font_size = Some(11.);
-                        style.color = Some(mark_label_color);
+                        style.apply_patch(StylePatch::FontSize(Some(11.)));
+                        style.apply_patch(StylePatch::Color(Some(mark_label_color)));
                         style
                     }))
                     .show_in(&parent)?;
@@ -1412,35 +1422,36 @@ impl Widget for RangeSlider {
                         }
                         let mut style = Style::new().position(Position::Absolute);
                         if horizontal {
-                            style.left = Some(Length::Percent(fraction));
-                            style.top = Some(Length::Px(-18.));
-                            style.margin = Some(Edges {
+                            style.apply_patch(StylePatch::Left(Some(Length::Percent(fraction))));
+                            style.apply_patch(StylePatch::Top(Some(Length::Px(-18.))));
+                            style.apply_patch(StylePatch::Margin(Some(Edges {
                                 left: -18.,
                                 top: 0.,
                                 right: 0.,
                                 bottom: 0.,
-                            });
+                            })));
                         } else {
-                            style.bottom = Some(Length::Percent(fraction));
-                            style.left = Some(Length::Px(size + 8.));
+                            style.apply_patch(StylePatch::Bottom(Some(Length::Percent(fraction))));
+                            style.apply_patch(StylePatch::Left(Some(Length::Px(size + 8.))));
                         }
-                        style.padding = Some(Edges {
+                        style.apply_patch(StylePatch::Padding(Some(Edges {
                             left: 6.,
                             top: 2.,
                             right: 6.,
                             bottom: 2.,
-                        });
-                        style.font_size = Some(11.);
-                        style.opacity =
-                            Some(if value_labels_always_on || dragging.get() == Some(thumb) {
+                        })));
+                        style.apply_patch(StylePatch::FontSize(Some(11.)));
+                        style.apply_patch(StylePatch::Opacity(Some(
+                            if value_labels_always_on || dragging.get() == Some(thumb) {
                                 1.
                             } else {
                                 0.
-                            });
+                            },
+                        )));
                         if !unstyled {
-                            style.background = Some(surface);
-                            style.color = Some(foreground);
-                            style.radius = Some(4.);
+                            style.apply_patch(StylePatch::Background(Some(surface)));
+                            style.apply_patch(StylePatch::Color(Some(foreground)));
+                            style.apply_patch(StylePatch::Radius(Some(4.)));
                         }
                         style
                     }))
@@ -1497,29 +1508,31 @@ impl Widget for RangeSlider {
                             .width(Length::Px(size))
                             .height(Length::Px(size));
                         if horizontal {
-                            style.left = Some(Length::Percent(fraction));
-                            style.top = Some(Length::Px(0.));
-                            style.margin = Some(Edges {
+                            style.apply_patch(StylePatch::Left(Some(Length::Percent(fraction))));
+                            style.apply_patch(StylePatch::Top(Some(Length::Px(0.))));
+                            style.apply_patch(StylePatch::Margin(Some(Edges {
                                 left: -size / 2.,
                                 top: 0.,
                                 right: 0.,
                                 bottom: 0.,
-                            });
+                            })));
                         } else {
-                            style.bottom = Some(Length::Percent(fraction));
-                            style.left = Some(Length::Px(0.));
-                            style.margin = Some(Edges {
+                            style.apply_patch(StylePatch::Bottom(Some(Length::Percent(fraction))));
+                            style.apply_patch(StylePatch::Left(Some(Length::Px(0.))));
+                            style.apply_patch(StylePatch::Margin(Some(Edges {
                                 bottom: -size / 2.,
                                 top: 0.,
                                 right: 0.,
                                 left: 0.,
-                            });
+                            })));
                         }
                         if focused.get() && !unstyled {
-                            style.border_width = Some(Edges::all(1.));
-                            style.border_style = Some(glory::style::BorderStyle::Solid);
-                            style.border_color = Some(focus_ring);
-                            style.radius = Some(size / 2.);
+                            style.apply_patch(StylePatch::BorderWidth(Some(Edges::all(1.))));
+                            style.apply_patch(StylePatch::BorderStyle(Some(
+                                glory::style::BorderStyle::Solid,
+                            )));
+                            style.apply_patch(StylePatch::BorderColor(Some(focus_ring)));
+                            style.apply_patch(StylePatch::Radius(Some(size / 2.)));
                         }
                         style
                     })
@@ -1554,11 +1567,15 @@ impl Widget for RangeSlider {
                 .left(Length::Px(size / 4.))
                 .top(Length::Px(size / 4.));
             if !unstyled {
-                circle.background = Some(self.common.theme.control_thumb);
-                circle.border_width = Some(Edges::all(2.));
-                circle.border_style = Some(glory::style::BorderStyle::Solid);
-                circle.border_color = Some(accent);
-                circle.radius = Some(size / 4.);
+                circle.apply_patch(StylePatch::Background(Some(
+                    self.common.theme.control_thumb,
+                )));
+                circle.apply_patch(StylePatch::BorderWidth(Some(Edges::all(2.))));
+                circle.apply_patch(StylePatch::BorderStyle(Some(
+                    glory::style::BorderStyle::Solid,
+                )));
+                circle.apply_patch(StylePatch::BorderColor(Some(accent)));
+                circle.apply_patch(StylePatch::Radius(Some(size / 4.)));
             }
             glory::ui::view()
                 .class("sapid-range-slider-thumb")

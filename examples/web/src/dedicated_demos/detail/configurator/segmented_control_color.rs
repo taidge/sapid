@@ -17,11 +17,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                             .label(v)
                             .style(selection.map(move |current| {
                                 if current == v {
-                                    Style {
-                                        background: Some(shade),
-                                        color: Some(glory::style::Color(255, 255, 255, 255)),
-                                        ..Style::new()
-                                    }
+                                    Style::new().background(shade).color(glory::style::Color(255, 255, 255, 255))
                                 } else {
                                     Style::new()
                                 }

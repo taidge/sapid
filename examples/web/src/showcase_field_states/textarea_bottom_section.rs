@@ -16,15 +16,12 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .field(field)
                     .autosize(true)
                     .min_rows(4)
-                    .style(Style {
-                        padding: Some(Edges {
-                            top: 5.5,
-                            bottom: 33.5,
-                            left: 12.,
-                            right: 12.,
-                        }),
-                        ..Style::new()
-                    })
+                    .style(Style::new().padding(Edges {
+                        top: 5.5,
+                        bottom: 33.5,
+                        left: 12.,
+                        right: 12.,
+                    }))
                     .placeholder("Type your message...")
                     .value(message)
                     .on_value_change(move |next| {

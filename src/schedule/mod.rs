@@ -7,6 +7,7 @@ use crate::{
     ScheduleWindow, ScheduleZone,
 };
 use glory::render::{DocumentPart, Event, EventKind, NodeId, Role, Semantics};
+use glory::style::StylePatch;
 use glory::style::{BorderStyle, Display, Edges, FlexDirection, FlexWrap, Length, Style};
 use glory::ui::{Result, WeakScope, Widget};
 use glory::{Cage, Scope, Vary};
@@ -809,17 +810,17 @@ impl Widget for Schedule {
                 ScheduleView::Year => "sapid-schedule sapid-year-view",
                 ScheduleView::MobileMonth => "sapid-schedule sapid-mobile-month-view",
             },
-            Style {
-                color: Some(self.common.theme.foreground),
-                background: Some(self.common.theme.surface),
-                ..composite::column(8.)
-            },
+            composite::column(8.)
+                .color(self.common.theme.foreground)
+                .background(self.common.theme.surface),
         );
         let style = scope.bond(move || {
             let mut s = appearance.get();
-            s.display.get_or_insert(Display::Flex);
-            s.flex_direction.get_or_insert(FlexDirection::Column);
-            s.gap.get_or_insert(8.);
+            s.apply_patch(StylePatch::Display(s.get_display().or(Some(Display::Flex))));
+            s.apply_patch(StylePatch::FlexDirection(
+                s.get_flex_direction().or(Some(FlexDirection::Column)),
+            ));
+            s.apply_patch(StylePatch::Gap(s.get_gap().or(Some(8.))));
             s
         });
         let id = composite::id("schedule", &self.key, "root", "root")?;
@@ -877,10 +878,12 @@ impl Widget for Schedule {
             let header = scope.cage(None);
             glory::ui::view()
                 .class("sapid-schedule-header")
-                .style(Style {
-                    flex_wrap: Some(FlexWrap::Wrap),
-                    ..Style::new().display(Display::Flex).gap(8.)
-                })
+                .style(
+                    Style::new()
+                        .display(Display::Flex)
+                        .gap(8.)
+                        .flex_wrap(FlexWrap::Wrap),
+                )
                 .node_ref(header)
                 .show_in(&content)?;
             let mounted = child(scope, header)?;

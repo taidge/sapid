@@ -236,8 +236,8 @@ fn themes_and_unstyled_preserve_override_and_passive_semantics() {
             .descriptor
             .view()
             .to_owned();
-        assert_eq!(d.style.color, Some(theme.foreground));
-        assert_eq!(d.style.radius, Some(3.0));
+        assert_eq!(d.style.get_color(), Some(theme.foreground));
+        assert_eq!(d.style.get_radius(), Some(3.0));
         assert_eq!(d.name, None);
         assert_eq!(d.role, None);
     }

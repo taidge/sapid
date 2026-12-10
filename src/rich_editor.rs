@@ -5,13 +5,14 @@ use glory::render::{
     self, Action, Event, EventKind, NodeId, Query, QueryToken, QueryValue, RichCommand,
     RichDocument, RichFormat, RichMarks, RichSelection, RichSnapshot, Semantics,
 };
+use glory::style::StylePatch;
 use glory::style::{
     BorderStyle, Display, Edges, FlexDirection, FlexWrap, Length, Overflow, PointerEvents,
     Position, Style, WhiteSpace,
 };
 use glory::ui::{Result, Widget};
 use glory::{Cage, Scope, Vary};
-use std::{cell::RefCell, collections::VecDeque, rc::Rc};
+use std::{cell::RefCell, collections::VecDeque, rc::Rc, sync::Arc};
 
 pub const MAX_EDITOR_HISTORY: usize = 32;
 pub const MAX_EDITOR_HISTORY_BYTES: usize = 2 * 1024 * 1024;
@@ -152,7 +153,7 @@ pub struct EditorHistory {
 }
 #[derive(Clone)]
 struct Entry {
-    document: Rc<RichDocument>,
+    document: Arc<RichDocument>,
     selection: RichSelection,
 }
 #[derive(Default)]
@@ -229,15 +230,15 @@ struct State {
     scope: glory::ui::WeakScope,
     node: Cage<Option<NodeId>>,
     owner: glory::core::InstanceId,
-    source: Option<Vary<Rc<RichDocument>>>,
-    accepted: Cage<Rc<RichDocument>>,
+    source: Option<Vary<Arc<RichDocument>>>,
+    accepted: Cage<Arc<RichDocument>>,
     selection: Cage<RichSelection>,
     accepted_selection: Cage<RichSelection>,
     composing: Cage<bool>,
     history: Cage<EditorHistory>,
     entries: RefCell<History>,
     pending: RefCell<Option<QueryToken>>,
-    changed: Callback<Rc<RichDocument>>,
+    changed: Callback<Arc<RichDocument>>,
 }
 impl State {
     fn current(&self) -> Result<(Scope, NodeId)> {
@@ -259,7 +260,7 @@ impl State {
         }
         Ok(())
     }
-    fn replace_program(&self, document: Rc<RichDocument>) -> Result {
+    fn replace_program(&self, document: Arc<RichDocument>) -> Result {
         document.validate()?;
         self.cancel_query()?;
         let (scope, node) = self.current()?;
@@ -352,7 +353,7 @@ impl State {
 #[derive(Clone)]
 pub struct EditorController(Rc<State>);
 impl EditorController {
-    pub fn document(&self) -> Vary<Rc<RichDocument>> {
+    pub fn document(&self) -> Vary<Arc<RichDocument>> {
         self.0.accepted.into()
     }
     pub fn selection(&self) -> Vary<RichSelection> {
@@ -366,7 +367,7 @@ impl EditorController {
     }
     pub fn format_at(&self, selection: RichSelection, format: RichFormat) -> Result<bool> {
         let document = self.0.accepted.try_get()?;
-        let document = Rc::new(document.format(selection, format)?);
+        let document = Arc::new(document.format(selection, format)?);
         self.0.propose(
             Entry {
                 document,
@@ -385,7 +386,7 @@ impl EditorController {
         let (document, selection) = current.replace(selection, text, marks)?;
         self.0.propose(
             Entry {
-                document: Rc::new(document),
+                document: Arc::new(document),
                 selection,
             },
             ChangeKind::Edit,
@@ -399,7 +400,7 @@ impl EditorController {
     }
     /// Silent program replacement; it clears history and cancels pending commands.
     /// In controlled mode, replace the source instead of bypassing it.
-    pub fn reset(&self, document: Rc<RichDocument>) -> Result {
+    pub fn reset(&self, document: Arc<RichDocument>) -> Result {
         if self.0.source.is_some() {
             return Err(render::Error::Unsupported(
                 "controlled editor reset requires updating its source",
@@ -412,7 +413,7 @@ impl EditorController {
         format.validate()?;
         self.query(move |snapshot| {
             Ok((
-                Rc::new(snapshot.document.format(snapshot.selection, format)?),
+                Arc::new(snapshot.document.format(snapshot.selection, format)?),
                 snapshot.selection,
             ))
         })
@@ -428,12 +429,12 @@ impl EditorController {
                 snapshot
                     .document
                     .replace(snapshot.selection, &text, marks)?;
-            Ok((Rc::new(document), selection))
+            Ok((Arc::new(document), selection))
         })
     }
     fn query(
         &self,
-        operation: impl FnOnce(RichSnapshot) -> Result<(Rc<RichDocument>, RichSelection)> + 'static,
+        operation: impl FnOnce(RichSnapshot) -> Result<(Arc<RichDocument>, RichSelection)> + 'static,
     ) -> Result<QueryToken> {
         self.0.cancel_query()?;
         let (scope, node) = self.0.current()?;
@@ -497,7 +498,7 @@ impl EditorController {
                         _ => RichFormat::Code(value),
                     };
                     Ok((
-                        Rc::new(snapshot.document.format(snapshot.selection, format)?),
+                        Arc::new(snapshot.document.format(snapshot.selection, format)?),
                         snapshot.selection,
                     ))
                 })?;
@@ -508,8 +509,8 @@ impl EditorController {
 }
 pub struct RichTextEditor {
     common: Common,
-    source: Option<Vary<Rc<RichDocument>>>,
-    initial: Rc<RichDocument>,
+    source: Option<Vary<Arc<RichDocument>>>,
+    initial: Arc<RichDocument>,
     readonly: Vary<bool>,
     toolbar: bool,
     toolbar_actions: Vec<EditorToolbarAction>,
@@ -517,7 +518,7 @@ pub struct RichTextEditor {
     subtle: bool,
     placeholder: Vary<String>,
     controller_ref: Option<Cage<Option<EditorController>>>,
-    changed: Option<Box<dyn FnMut(Rc<RichDocument>)>>,
+    changed: Option<Box<dyn FnMut(Arc<RichDocument>)>>,
 }
 pub fn rich_text_editor() -> RichTextEditor {
     RichTextEditor {
@@ -527,7 +528,7 @@ pub fn rich_text_editor() -> RichTextEditor {
             ..Default::default()
         },
         source: None,
-        initial: Rc::new(RichDocument::default()),
+        initial: Arc::new(RichDocument::default()),
         readonly: false.into(),
         toolbar: true,
         toolbar_glyphs: Vec::new(),
@@ -549,11 +550,11 @@ pub fn rich_text_editor() -> RichTextEditor {
 }
 impl RichTextEditor {
     common_methods!();
-    pub fn document(mut self, source: impl Into<Vary<Rc<RichDocument>>>) -> Self {
+    pub fn document(mut self, source: impl Into<Vary<Arc<RichDocument>>>) -> Self {
         self.source = Some(source.into());
         self
     }
-    pub fn default_document(mut self, value: Rc<RichDocument>) -> Self {
+    pub fn default_document(mut self, value: Arc<RichDocument>) -> Self {
         self.initial = value;
         self
     }
@@ -602,7 +603,7 @@ impl RichTextEditor {
         self.controller_ref = Some(value);
         self
     }
-    pub fn on_document_change(mut self, callback: impl FnMut(Rc<RichDocument>) + 'static) -> Self {
+    pub fn on_document_change(mut self, callback: impl FnMut(Arc<RichDocument>) + 'static) -> Self {
         self.changed = Some(Box::new(callback));
         self
     }
@@ -740,20 +741,20 @@ impl Widget for RichTextEditor {
                     .theme(self.common.theme.clone())
                     .variant(crate::ButtonVariant::Subtle)
                     .compact(true)
-                    .style(Style {
-                        shrink: Some(0.),
-                        font_weight: Some(if action == EditorToolbarAction::Bold {
-                            700.
-                        } else {
-                            400.
-                        }),
-                        ..Style::new()
+                    .style(
+                        Style::new()
                             .min_width(Length::Px(control_size))
                             .min_height(Length::Px(control_size))
                             .height(Length::Px(control_size))
                             .white_space(WhiteSpace::NoWrap)
                             .padding(Edges::all(0.))
-                    })
+                            .shrink(0.)
+                            .font_weight(if action == EditorToolbarAction::Bold {
+                                700.
+                            } else {
+                                400.
+                            }),
+                    )
                     .enabled(active)
                     .on_press(move || {
                         let result = if let Some(command) = action.command() {
@@ -801,18 +802,18 @@ impl Widget for RichTextEditor {
             glory::ui::text()
                 .class("sapid-rich-editor-placeholder")
                 .content(placeholder_text)
-                .style(Style {
-                    color: Some(placeholder_color),
-                    ..Style::new()
+                .style(
+                    Style::new()
                         .position(Position::Absolute)
                         .left(Length::Px(12.))
                         .top(Length::Px(10.))
                         .pointer_events(PointerEvents::None)
-                })
+                        .color(placeholder_color),
+                )
         })
         .show_in(&editor_scope)?;
         let mut base = self.common.theme.control(self.common.size);
-        base.height = Some(Length::Auto);
+        base.apply_patch(StylePatch::Height(Some(Length::Auto)));
         let (classes, custom) = self.common.appearance(
             scope,
             if self.subtle {

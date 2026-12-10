@@ -24,17 +24,23 @@ fn semantic_text_remains_accessible_without_an_in_flow_box_or_hidden_flags() {
     assert_eq!(semantics.id.as_ref(), Some(&id));
     assert!(!semantics.hidden);
     assert_eq!(
-        node.descriptor.view().style.position,
+        node.descriptor.view().style.get_position(),
         Some(Position::Absolute)
     );
-    assert_eq!(node.descriptor.view().style.width, Some(Length::Px(0.0)));
-    assert_eq!(node.descriptor.view().style.height, Some(Length::Px(0.0)));
     assert_eq!(
-        node.descriptor.view().style.overflow_x,
+        node.descriptor.view().style.get_width(),
+        Some(Length::Px(0.0))
+    );
+    assert_eq!(
+        node.descriptor.view().style.get_height(),
+        Some(Length::Px(0.0))
+    );
+    assert_eq!(
+        node.descriptor.view().style.get_overflow_x(),
         Some(Overflow::Hidden)
     );
     assert_eq!(
-        node.descriptor.view().style.overflow_y,
+        node.descriptor.view().style.get_overflow_y(),
         Some(Overflow::Hidden)
     );
 }

@@ -9,6 +9,7 @@ use glory::render::{
     SelectionDirection, Semantics, TextSelection,
 };
 use glory::style::Length;
+use glory::style::StylePatch;
 use glory::ui::{Result, WeakScope, Widget};
 use glory::{Cage, Scope, Vary};
 use std::{
@@ -422,8 +423,10 @@ impl Widget for MaskInput {
         // Unstyled removes paint, not the usable default editor dimensions.
         let style = scope.bond(move || {
             let mut s = appearance.get();
-            s.width.get_or_insert(Length::Px(240.));
-            s.min_height.get_or_insert(Length::Px(36.));
+            s.apply_patch(StylePatch::Width(s.get_width().or(Some(Length::Px(240.)))));
+            s.apply_patch(StylePatch::MinHeight(
+                s.get_min_height().or(Some(Length::Px(36.))),
+            ));
             s
         });
         let reference = self.common.node_ref.unwrap_or_else(|| scope.cage(None));

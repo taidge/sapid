@@ -840,7 +840,7 @@ Implementation:
 - `docs/choices-implementation.md`
 - `../glory/crates/render/src/props.rs (CheckMode)`
 - `../glory/crates/html/src/patch.rs`
-- `../glory/crates/web/src/stream.js`
+- `../glory/crates/html/src/stream.js`
 
 Tests:
 
@@ -869,7 +869,7 @@ Implementation:
 - `docs/choices-implementation.md`
 - `../glory/crates/render/src/props.rs (CheckMode)`
 - `../glory/crates/html/src/patch.rs`
-- `../glory/crates/web/src/stream.js`
+- `../glory/crates/html/src/stream.js`
 - `src/switch/visual.rs`
 - `docs/choice-inputs.md`
 - `examples/web/src/showcase_choice_docs/`
@@ -904,7 +904,7 @@ Implementation:
 - `docs/choices-implementation.md`
 - `../glory/crates/render/src/props.rs (CheckMode)`
 - `../glory/crates/html/src/patch.rs`
-- `../glory/crates/web/src/stream.js`
+- `../glory/crates/html/src/stream.js`
 - `docs/choice-inputs.md`
 - `examples/web/src/showcase_choice_docs (four pages, ten complete compiled examples)`
 
@@ -964,7 +964,7 @@ Implementation:
 - `docs/choices-implementation.md`
 - `../glory/crates/render/src/props.rs (CheckMode)`
 - `../glory/crates/html/src/patch.rs`
-- `../glory/crates/web/src/stream.js`
+- `../glory/crates/html/src/stream.js`
 - `examples/web/src/showcase_slider_docs (5 complete compiled examples)`
 - `examples/web/src/showcase_range_slider_docs (8 complete compiled examples)`
 - `examples/web/src/showcase_choice_docs (five SegmentedControl examples, including form submission and motion settings)`
@@ -1239,7 +1239,7 @@ Implementation:
 - `docs/document-widgets.md`
 - `../glory/crates/render/src/document.rs`
 - `../glory/crates/html/src/mapping.rs`
-- `../glory/crates/web/src/stream.js`
+- `../glory/crates/html/src/stream.js`
 - `../glory/crates/apace/src/accessibility.rs`
 
 Tests:
@@ -1266,7 +1266,7 @@ Implementation:
 - `docs/document-widgets.md`
 - `../glory/crates/render/src/document.rs`
 - `../glory/crates/html/src/mapping.rs`
-- `../glory/crates/web/src/stream.js`
+- `../glory/crates/html/src/stream.js`
 - `../glory/crates/apace/src/accessibility.rs`
 
 Tests:
@@ -1294,7 +1294,7 @@ Implementation:
 - `docs/document-widgets.md`
 - `../glory/crates/render/src/document.rs`
 - `../glory/crates/html/src/mapping.rs`
-- `../glory/crates/web/src/stream.js`
+- `../glory/crates/html/src/stream.js`
 - `../glory/crates/apace/src/accessibility.rs`
 
 Tests:
@@ -1496,7 +1496,7 @@ Implementation:
 - `docs/document-widgets.md`
 - `../glory/crates/render/src/document.rs`
 - `../glory/crates/html/src/mapping.rs`
-- `../glory/crates/web/src/stream.js`
+- `../glory/crates/html/src/stream.js`
 - `../glory/crates/apace/src/accessibility.rs`
 
 Tests:
@@ -1549,7 +1549,7 @@ Implementation:
 - `docs/document-widgets.md`
 - `../glory/crates/render/src/document.rs`
 - `../glory/crates/html/src/mapping.rs`
-- `../glory/crates/web/src/stream.js`
+- `../glory/crates/html/src/stream.js`
 - `../glory/crates/apace/src/accessibility.rs`
 
 Tests:
@@ -1777,7 +1777,7 @@ Tests:
 
 Implementation:
 
-- `src/select.rs`
+- `src/select/mod.rs`
 - `docs/select-implementation.md`
 - `../glory/crates/render/src/choice.rs`
 - `src/input_actions.rs`
@@ -1786,7 +1786,7 @@ Implementation:
 
 Tests:
 
-- `src/select.rs (11 tests)`
+- `src/select/tests.rs (11 tests)`
 - `examples/web/select-acceptance.js`
 - `D:/BuildCache/sapid/select-browser-web11.json`
 - `scripts/select-showcase-browser.cjs (6 checks, errors=[])`
@@ -1811,7 +1811,7 @@ Documentation:
 
 Implementation:
 
-- `src/combobox.rs`
+- `src/combobox/mod.rs`
 - `examples/web/src/showcase_combobox_docs/combo_filter.rs`
 - `docs/combobox-implementation.md`
 - `../glory/docs/input-placeholder.md`
@@ -1821,7 +1821,7 @@ Implementation:
 
 Tests:
 
-- `src/combobox.rs::tests (11 passed)`
+- `src/combobox/tests.rs (11 passed)`
 - `examples/web/combobox-acceptance.js`
 - `D:/BuildCache/sapid/combobox-browser-web12.json (12 passed, Chromium 148.0.7778.96)`
 - `D:/BuildCache/sapid/gate-snapshot10.log`
@@ -1839,7 +1839,7 @@ Documentation:
 Implementation:
 
 - `src/autocomplete.rs`
-- `src/combobox.rs`
+- `src/combobox/mod.rs`
 - `docs/autocomplete-multi-select.md`
 - `../glory/docs/input-placeholder.md`
 - `examples/web/src/showcase_combobox_docs`
@@ -1848,7 +1848,7 @@ Implementation:
 
 Tests:
 
-- `src/combobox_advanced_tests.rs (23 passed shared Auto/Multi tests)`
+- `src/combobox/tests/advanced.rs (23 passed shared Auto/Multi tests)`
 - `examples/web/choice-extras-acceptance.js`
 - `D:/BuildCache/sapid/choice-extras-browser-choice-extras-next.json (12 passed, Chromium 148.0.7778.96)`
 - `D:/BuildCache/sapid/browser-web14-results.json (43 suites, 378 reports)`
@@ -1867,7 +1867,7 @@ Implementation:
 
 - `src/multi_select.rs`
 - `docs/showcase-style-review.md`
-- `src/combobox.rs`
+- `src/combobox/mod.rs`
 - `docs/autocomplete-multi-select.md`
 - `src/tag.rs`
 - `docs/mantine-api-comparison.md`
@@ -1877,12 +1877,12 @@ Implementation:
 
 Tests:
 
-- `src/combobox_advanced_tests.rs (25 passed shared Auto/Multi tests)`
+- `src/combobox/tests/advanced.rs (25 passed shared Auto/Multi tests)`
 - `examples/web/choice-extras-acceptance.js`
 - `D:/BuildCache/sapid/choice-extras-browser-web15.json (12 passed, Chromium 148.0.7778.96)`
 - `D:/BuildCache/sapid/browser-web15-results.json (46 suites, 406 reports, errors=0)`
 - `scripts/showcase-style-browser.cjs`
-- `src/combobox_advanced_tests.rs`
+- `src/combobox/tests/advanced.rs`
 - `scripts/mantine-api-browser.cjs`
 - `examples/web/target/remediation/combobox-final.json (72 passed; errors []; assets-78c3911462ca7e3fb88d)`
 - `examples/native/tests/token_editor_layout.rs`
@@ -3151,7 +3151,7 @@ Tests:
 
 Implementation:
 
-- `src/tree.rs`
+- `src/tree/mod.rs`
 - `src/tree_model.rs`
 - `docs/tree.md`
 - `../glory/crates/render/src/tree.rs`
@@ -3185,7 +3185,7 @@ Implementation:
 - `src/tree_choice_model.rs`
 - `src/tree_select.rs`
 - `src/cascader.rs`
-- `src/tree.rs`
+- `src/tree/mod.rs`
 - `../glory/crates/render/src/choice.rs`
 - `../glory/crates/render/src/tree.rs`
 - `docs/tree-choices.md`
@@ -3226,7 +3226,7 @@ Implementation:
 - `src/tree_choice_model.rs`
 - `src/tree_select.rs`
 - `src/cascader.rs`
-- `src/tree.rs`
+- `src/tree/mod.rs`
 - `../glory/crates/render/src/choice.rs`
 - `../glory/crates/render/src/tree.rs`
 - `docs/tree-choices.md`

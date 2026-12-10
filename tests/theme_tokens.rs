@@ -75,9 +75,9 @@ fn control_label_body_and_heading_styles_consume_the_declared_tokens() {
         let style = descriptor.style;
         match descriptor.props {
             Props::Button(button) if button.label == "Token button" => {
-                assert_eq!(style.min_height, Some(glory::style::Length::Px(57.)));
+                assert_eq!(style.get_min_height(), Some(glory::style::Length::Px(57.)));
                 assert_eq!(
-                    style.padding,
+                    style.get_padding(),
                     Some(glory::style::Edges {
                         top: 9.,
                         bottom: 9.,
@@ -85,29 +85,29 @@ fn control_label_body_and_heading_styles_consume_the_declared_tokens() {
                         right: 23.
                     })
                 );
-                assert_eq!(style.radius, Some(8.));
-                assert_eq!(style.font_size, Some(19.));
-                assert_eq!(style.font_weight, Some(450.));
+                assert_eq!(style.get_radius(), Some(8.));
+                assert_eq!(style.get_font_size(), Some(19.));
+                assert_eq!(style.get_font_weight(), Some(450.));
                 seen[0] = true;
             }
             Props::Input(_) => {
-                assert_eq!(style.font_size, Some(19.));
-                assert_eq!(style.radius, Some(8.));
+                assert_eq!(style.get_font_size(), Some(19.));
+                assert_eq!(style.get_radius(), Some(8.));
                 seen[1] = true;
             }
             Props::Check(_) => {
-                assert_eq!(style.font_size, Some(18.));
-                assert_eq!(style.font_weight, Some(550.));
+                assert_eq!(style.get_font_size(), Some(18.));
+                assert_eq!(style.get_font_weight(), Some(550.));
                 seen[2] = true;
             }
             Props::Text(text) if text.content == "Token body" => {
-                assert_eq!(style.font_size, Some(23.));
-                assert_eq!(style.line_height, Some(31.));
+                assert_eq!(style.get_font_size(), Some(23.));
+                assert_eq!(style.get_line_height(), Some(31.));
                 seen[3] = true;
             }
             Props::Text(text) if text.content == "Token heading" => {
-                assert_eq!(style.font_size, Some(38.));
-                assert_eq!(style.line_height, Some(44.));
+                assert_eq!(style.get_font_size(), Some(38.));
+                assert_eq!(style.get_line_height(), Some(44.));
                 seen[4] = true;
             }
             _ => {}

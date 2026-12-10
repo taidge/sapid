@@ -370,7 +370,7 @@ fn custom_selection_day_renderer_full_width_and_static_mode_are_component_featur
             .descriptor
             .view()
             .style
-            .width,
+            .get_width(),
         Some(Length::Percent(100.))
     );
     app.dispatch(day(&app, d("2024-02-29")), Event::Activate)

@@ -38,9 +38,9 @@ fn unstyled_ranges_keep_default_geometry_for_all_five_sizes_and_both_axes() {
             for id in [single.get().unwrap(), pair.get().unwrap()] {
                 let tree = app.tree();
                 let style = tree.node(id).unwrap().descriptor.view().style;
-                assert_eq!(style.width, Some(Length::Px(expected.0)));
-                assert_eq!(style.height, Some(Length::Px(expected.1)));
-                assert!(style.background.is_none());
+                assert_eq!(style.get_width(), Some(Length::Px(expected.0)));
+                assert_eq!(style.get_height(), Some(Length::Px(expected.1)));
+                assert!(style.get_background().is_none());
             }
         }
     }
@@ -70,8 +70,8 @@ fn unstyled_angles_keep_five_default_diameters() {
             .descriptor
             .view()
             .style;
-        assert_eq!(style.width, Some(Length::Px(cross * 3. + 12.)));
-        assert_eq!(style.height, style.width);
+        assert_eq!(style.get_width(), Some(Length::Px(cross * 3. + 12.)));
+        assert_eq!(style.get_height(), style.get_width());
     }
 }
 #[test]
@@ -107,8 +107,8 @@ fn explicit_auto_and_dynamic_dimensions_are_preserved_while_absent_dimensions_re
     ] {
         let tree = app.tree();
         let style = tree.node(id).unwrap().descriptor.view().style;
-        assert_eq!(style.width, Some(Length::Auto));
-        assert_eq!(style.height, Some(Length::Px(77.)));
+        assert_eq!(style.get_width(), Some(Length::Auto));
+        assert_eq!(style.get_height(), Some(Length::Px(77.)));
     }
     dimensions.revise(|v| *v = Style::new());
     app.flush().unwrap();
@@ -119,7 +119,7 @@ fn explicit_auto_and_dynamic_dimensions_are_preserved_while_absent_dimensions_re
     ] {
         let tree = app.tree();
         let style = tree.node(id).unwrap().descriptor.view().style;
-        assert_eq!(style.width, Some(Length::Px(width)));
-        assert_eq!(style.height, Some(Length::Px(height)));
+        assert_eq!(style.get_width(), Some(Length::Px(width)));
+        assert_eq!(style.get_height(), Some(Length::Px(height)));
     }
 }

@@ -434,9 +434,140 @@ fn validation_error_storage_is_bounded() {
         )
         .unwrap();
     field.validate().unwrap();
-    assert!(field.state().get().errors.is_empty());
+    assert_eq!(field.state().get().errors, vec!["one".to_owned()]);
+    assert_eq!(field.state().get().primary_error(), Some("one"));
     assert!(field.state().get().validation_overflow);
     assert_eq!(form.state().get().invalid, 1);
+
+    let oversized = form
+        .register(
+            app.scope(),
+            "oversized",
+            app.scope().cage(0),
+            FieldOptions::default().validate(|_| vec!["this-error-exceeds-ten-bytes".into()]),
+        )
+        .unwrap();
+    oversized.validate().unwrap();
+    assert!(oversized.state().get().errors.is_empty());
+    assert!(oversized.state().get().validation_overflow);
+    assert_eq!(
+        oversized.state().get().primary_error(),
+        Some(sapid::FormFieldState::OVERFLOW_MESSAGE)
+    );
+}
+
+#[test]
+fn form_field_bridge_wires_invalid_and_overflow_fallback_into_ui_field() {
+    let app = App::memory();
+    let form = FormState::with_limits(
+        app.scope(),
+        FormLimits {
+            errors_per_field: 1,
+            error_bytes: 8,
+            ..Default::default()
+        },
+    );
+    let email = app.scope().cage(String::new());
+    let handle = form
+        .register(
+            app.scope(),
+            "email",
+            email,
+            FieldOptions::<String>::default().validate(|v| {
+                if v.is_empty() {
+                    vec!["this-message-overflows-8-bytes".into()]
+                } else {
+                    vec![]
+                }
+            }),
+        )
+        .unwrap();
+    let input_ref = app.scope().cage(None);
+    app.mount(
+        handle
+            .field(app.scope(), "email-field")
+            .label("Email")
+            .control(move |fc| {
+                sapid::text_field()
+                    .field(fc)
+                    .value(email)
+                    .node_ref(input_ref)
+            }),
+    )
+    .unwrap();
+    let id = input_ref.get().unwrap();
+    assert!(
+        !app.tree()
+            .node(id)
+            .unwrap()
+            .descriptor
+            .view()
+            .semantics
+            .as_ref()
+            .unwrap()
+            .invalid
+    );
+
+    handle.validate().unwrap();
+    app.flush().unwrap();
+    assert!(
+        app.tree()
+            .node(id)
+            .unwrap()
+            .descriptor
+            .view()
+            .semantics
+            .as_ref()
+            .unwrap()
+            .invalid
+    );
+    let error_text = {
+        let tree = app.tree();
+        let mut pending = tree.roots().to_vec();
+        let mut found = None;
+        while let Some(nid) = pending.pop() {
+            let node = tree.node(nid).unwrap();
+            if node
+                .descriptor
+                .view()
+                .classes
+                .iter()
+                .any(|c| c == "sapid-field-error")
+            {
+                if let glory::render::Props::Text(text) = &node.descriptor.view().props {
+                    found = Some(text.content.to_string());
+                } else {
+                    for &child in &node.children {
+                        if let glory::render::Props::Text(text) =
+                            &tree.node(child).unwrap().descriptor.view().props
+                        {
+                            found = Some(text.content.to_string());
+                        }
+                    }
+                }
+                break;
+            }
+            pending.extend(node.children.iter().copied());
+        }
+        found.expect("missing .sapid-field-error")
+    };
+    assert_eq!(error_text, sapid::FormFieldState::OVERFLOW_MESSAGE);
+
+    email.revise(|v| *v = "ada@example.com".into());
+    app.flush().unwrap();
+    handle.validate().unwrap();
+    app.flush().unwrap();
+    assert!(
+        !app.tree()
+            .node(id)
+            .unwrap()
+            .descriptor
+            .view()
+            .semantics
+            .as_ref()
+            .unwrap()
+            .invalid
+    );
 }
 
 #[test]
