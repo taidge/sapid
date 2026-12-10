@@ -860,3 +860,234 @@ fn clear_action_preserves_search_and_controlled_refusal_and_retires_during_compo
     assert!(find_clear(&app).is_none());
     assert_eq!(editor(&app), input);
 }
+
+#[test]
+fn cursor_highlight_slots_write_at_most_two_slots_and_clear_on_filter_disable_close_and_remount() {
+    let accent = crate::Theme::default().accent_soft;
+    let highlight = |app: &App, label: &str| {
+        app.tree()
+            .node(option(app, label))
+            .unwrap()
+            .descriptor
+            .view()
+            .style
+            .get_background()
+            == Some(accent)
+    };
+
+    // 1. Large 1024-option list: ArrowDown writes 2 slots and recomputes 2 option styles;
+    //    unchanged cursor writes 0 slots and recomputes 0 styles.
+    let app = App::memory();
+    app.mount(
+        combobox("large-slots").default_open(true).options(
+            (0..1024).map(|i| crate::select_option(format!("k{i}"), format!("Option {i}"))),
+        ),
+    )
+    .unwrap();
+    let input_id = editor(&app);
+    assert!(highlight(&app, "Option 0"));
+    assert!(!highlight(&app, "Option 1"));
+    assert_eq!(
+        app.tree().resolve_active_descendant(input_id).unwrap(),
+        Some(option(&app, "Option 0"))
+    );
+
+    crate::collection::HIGHLIGHT_SLOT_WRITES.with(|c| c.set(0));
+    super::option::STYLE_RECOMPUTATIONS.with(|c| c.set(0));
+    app.dispatch(
+        input_id,
+        Event::Choice {
+            from: input_id,
+            command: ChoiceCommand::Next,
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        crate::collection::HIGHLIGHT_SLOT_WRITES.with(|c| c.get()),
+        2
+    );
+    assert_eq!(super::option::STYLE_RECOMPUTATIONS.with(|c| c.get()), 2);
+    assert!(!highlight(&app, "Option 0"));
+    assert!(highlight(&app, "Option 1"));
+    assert_eq!(
+        app.tree().resolve_active_descendant(input_id).unwrap(),
+        Some(option(&app, "Option 1"))
+    );
+
+    // Repeating Home on Option 0 then Home again: second Home makes zero writes/recomps.
+    app.dispatch(
+        input_id,
+        Event::Choice {
+            from: input_id,
+            command: ChoiceCommand::First,
+        },
+    )
+    .unwrap();
+    crate::collection::HIGHLIGHT_SLOT_WRITES.with(|c| c.set(0));
+    super::option::STYLE_RECOMPUTATIONS.with(|c| c.set(0));
+    app.dispatch(
+        input_id,
+        Event::Choice {
+            from: input_id,
+            command: ChoiceCommand::First,
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        crate::collection::HIGHLIGHT_SLOT_WRITES.with(|c| c.get()),
+        0
+    );
+    assert_eq!(super::option::STYLE_RECOMPUTATIONS.with(|c| c.get()), 0);
+
+    // 2. Filtering out active item, disabling/picking in max_values, closing, and remounting.
+    let app = App::memory();
+    let mounted = app.scope().cage(true);
+    let open = app.scope().cage(true);
+    let search = app.scope().cage(String::new());
+    let values = app.scope().cage(Vec::<String>::new());
+    app.mount(glory::ui::when(mounted, move || {
+        combobox("lifecycle")
+            .multiple()
+            .label("Lifecycle")
+            .max_values(1)
+            .open(open)
+            .on_open_change(move |v| open.revise(|o| *o = v))
+            .search(search)
+            .on_search_change(move |s| search.revise(|o| *o = s))
+            .values(values)
+            .on_values_change(move |v| values.revise(|o| *o = v))
+            .options([
+                crate::select_option("a", "Alpha"),
+                crate::select_option("b", "Bravo"),
+            ])
+    }))
+    .unwrap();
+    assert!(highlight(&app, "Alpha"));
+
+    // Filtering out Alpha clears Alpha's highlight and moves highlight to Bravo.
+    search.revise(|s| *s = "Br".into());
+    app.flush().unwrap();
+    assert!(!highlight(&app, "Alpha"));
+    assert!(highlight(&app, "Bravo"));
+    assert_eq!(
+        app.tree().resolve_active_descendant(editor(&app)).unwrap(),
+        Some(option(&app, "Bravo"))
+    );
+
+    // Filtering out everything clears Bravo's highlight and active_descendant.
+    search.revise(|s| *s = "Zzz".into());
+    app.flush().unwrap();
+    assert!(!highlight(&app, "Bravo"));
+    assert_eq!(
+        app.tree().resolve_active_descendant(editor(&app)).unwrap(),
+        None
+    );
+
+    // Restoring search highlights Alpha; selecting Alpha disables Bravo via max_values(1).
+    search.revise(String::clear);
+    app.flush().unwrap();
+    assert!(highlight(&app, "Alpha"));
+    app.dispatch(option(&app, "Alpha"), Event::Activate)
+        .unwrap();
+    assert!(highlight(&app, "Alpha"));
+    assert!(!highlight(&app, "Bravo"));
+
+    // Closing clears the active highlight slot and active_descendant.
+    open.revise(|v| *v = false);
+    app.flush().unwrap();
+    assert!(!highlight(&app, "Alpha"));
+    assert_eq!(
+        app.tree().resolve_active_descendant(editor(&app)).unwrap(),
+        None
+    );
+
+    // Remounting retires the old Owner and allocates fresh registrations.
+    mounted.revise(|v| *v = false);
+    app.flush().unwrap();
+    open.revise(|v| *v = true);
+    mounted.revise(|v| *v = true);
+    app.flush().unwrap();
+    assert!(highlight(&app, "Alpha"));
+    assert_eq!(
+        app.tree().resolve_active_descendant(editor(&app)).unwrap(),
+        Some(option(&app, "Alpha"))
+    );
+
+    // 3. Virtualized window: moving within window and across window boundaries.
+    let app = App::memory();
+    app.mount(
+        combobox("virtual-slots")
+            .virtualized(true)
+            .default_open(true)
+            .options((0..300).map(|i| crate::select_option(format!("k{i}"), format!("Entry {i}")))),
+    )
+    .unwrap();
+    let v_editor = editor(&app);
+    assert!(highlight(&app, "Entry 0"));
+
+    crate::collection::HIGHLIGHT_SLOT_WRITES.with(|c| c.set(0));
+    super::option::STYLE_RECOMPUTATIONS.with(|c| c.set(0));
+    app.dispatch(
+        v_editor,
+        Event::Choice {
+            from: v_editor,
+            command: ChoiceCommand::Next,
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        crate::collection::HIGHLIGHT_SLOT_WRITES.with(|c| c.get()),
+        2
+    );
+    assert_eq!(super::option::STYLE_RECOMPUTATIONS.with(|c| c.get()), 2);
+    assert!(!highlight(&app, "Entry 0"));
+    assert!(highlight(&app, "Entry 1"));
+
+    // Cross-window jump to Entry 299 and wrap back to Entry 0.
+    crate::collection::HIGHLIGHT_SLOT_WRITES.with(|c| c.set(0));
+    app.dispatch(
+        v_editor,
+        Event::Choice {
+            from: v_editor,
+            command: ChoiceCommand::Last,
+        },
+    )
+    .unwrap();
+    assert!(crate::collection::HIGHLIGHT_SLOT_WRITES.with(|c| c.get()) <= 2);
+    assert!(highlight(&app, "Entry 299"));
+    assert_eq!(
+        app.tree().resolve_active_descendant(v_editor).unwrap(),
+        Some(option(&app, "Entry 299"))
+    );
+
+    crate::collection::HIGHLIGHT_SLOT_WRITES.with(|c| c.set(0));
+    app.dispatch(
+        v_editor,
+        Event::Choice {
+            from: v_editor,
+            command: ChoiceCommand::Next,
+        },
+    )
+    .unwrap();
+    assert!(crate::collection::HIGHLIGHT_SLOT_WRITES.with(|c| c.get()) <= 2);
+    assert!(highlight(&app, "Entry 0"));
+    assert_eq!(
+        app.tree().resolve_active_descendant(v_editor).unwrap(),
+        Some(option(&app, "Entry 0"))
+    );
+
+    // Closing virtualized popup clears the active highlight slot.
+    app.dispatch(
+        v_editor,
+        Event::Choice {
+            from: v_editor,
+            command: ChoiceCommand::Close,
+        },
+    )
+    .unwrap();
+    assert!(!highlight(&app, "Entry 0"));
+    assert_eq!(
+        app.tree().resolve_active_descendant(v_editor).unwrap(),
+        None
+    );
+}

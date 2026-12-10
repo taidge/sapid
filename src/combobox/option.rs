@@ -1,3 +1,8 @@
+#[cfg(test)]
+thread_local! {
+    pub(super) static STYLE_RECOMPUTATIONS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 use super::*;
 
 pub(super) struct OptionPresentation<'a> {
@@ -46,6 +51,36 @@ pub(super) fn mount_option(
         enabled,
         option.label.clone(),
     )?;
+    let is_visible = glory::core::untracked(|| state.visible.try_get()).unwrap_or(false);
+    let initial_active = if !is_visible {
+        false
+    } else if let Some(window) = state.window {
+        glory::core::untracked(|| {
+            window
+                .active
+                .try_with(|active| active.as_deref() == Some(option.key.as_str()))
+        })
+        .unwrap_or(false)
+    } else {
+        state.cursor.current().ok().flatten().as_ref() == Some(&member)
+    };
+    let is_active = state
+        .active_slots
+        .register(scope, &member, initial_active)?;
+    if let Some(members) = &state.window_members {
+        let key = option.key.as_str().to_owned();
+        members.borrow_mut().insert(key.clone(), member.clone());
+        let weak = Rc::downgrade(members);
+        let retired = member.clone();
+        scope.on_cleanup(move || {
+            if let Some(members) = weak.upgrade() {
+                let mut map = members.borrow_mut();
+                if map.get(&key) == Some(&retired) {
+                    map.remove(&key);
+                }
+            }
+        })?;
+    }
     let selected = state.selected;
     let multiple = state
         .multiple
@@ -84,34 +119,38 @@ pub(super) fn mount_option(
         base.apply_patch(StylePatch::Gap(Some(8.)));
     }
     let styled = state.clone();
-    let styled_member = member.clone();
     let accent = common.theme.accent_soft;
     let foreground = common.theme.accent_text;
     let plain = common.unstyled;
     let styled_key = option.key.as_str().to_owned();
-    let style = scope.bond(move || {
-        let mut value = base.clone();
-        let active = if let Some(window) = styled.window {
-            let index = styled
-                .matches
-                .with(|m| m.positions.get(&styled_key).copied().unwrap_or_default());
-            value = value
-                .position(glory::style::Position::Absolute)
-                .left(Length::Px(0.))
-                .right(Length::Px(0.))
-                .top(Length::Px(index as f64 * window.row_height))
-                .height(Length::Px(window.row_height))
-                .overflow_y(Overflow::Hidden);
-            window.active.with(|key| key.as_ref() == Some(&styled_key))
-        } else {
-            styled.cursor.current().ok().flatten().as_ref() == Some(&styled_member)
-        };
-        if !plain && active {
-            value.apply_patch(StylePatch::Background(Some(accent)));
-            value.apply_patch(StylePatch::Color(Some(foreground)));
-        }
-        value
-    });
+    let style: Vary<Style> = if plain && styled.window.is_none() {
+        Style::new().into()
+    } else {
+        scope
+            .bond(move || {
+                #[cfg(test)]
+                STYLE_RECOMPUTATIONS.with(|count| count.set(count.get() + 1));
+                let mut value = base.clone();
+                if let Some(window) = styled.window {
+                    let index = styled
+                        .matches
+                        .with(|m| m.positions.get(&styled_key).copied().unwrap_or_default());
+                    value = value
+                        .position(glory::style::Position::Absolute)
+                        .left(Length::Px(0.))
+                        .right(Length::Px(0.))
+                        .top(Length::Px(index as f64 * window.row_height))
+                        .height(Length::Px(window.row_height))
+                        .overflow_y(Overflow::Hidden);
+                }
+                if !plain && is_active.get() {
+                    value.apply_patch(StylePatch::Background(Some(accent)));
+                    value.apply_patch(StylePatch::Color(Some(foreground)));
+                }
+                value
+            })
+            .into()
+    };
     let controller = state.clone();
     let weak = scope.downgrade();
     let choose_key = option.key.as_str().to_owned();

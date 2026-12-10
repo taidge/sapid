@@ -1,7 +1,7 @@
 //! An editable combobox retaining the host Input editing protocol.
 use glory::style::StylePatch;
 use std::{
-    collections::{BTreeMap, HashSet},
+    collections::{BTreeMap, HashMap, HashSet},
     rc::{Rc, Weak},
 };
 
@@ -17,7 +17,9 @@ use glory::ui::{Result, Widget};
 use glory::{Cage, Scope, Vary};
 
 use crate::appearance::{Common, common_methods, configure};
-use crate::collection::{Collection, CollectionLimits, MountedItem, RovingFocus};
+use crate::collection::{
+    Collection, CollectionLimits, CollectionMember, HighlightSlots, MountedItem, RovingFocus,
+};
 use crate::composite::{self, Callback, Observers};
 use crate::native_select::{NativeOption, NativeOptionGroup};
 use crate::state::{Control, Dirty, Value};
@@ -471,6 +473,8 @@ struct State {
     editable: Vary<bool>,
     collection: Collection,
     cursor: RovingFocus,
+    active_slots: HighlightSlots,
+    window_members: Option<Rc<std::cell::RefCell<HashMap<String, CollectionMember>>>>,
     config: Rc<SelectProps>,
     filter: ComboboxFilter,
     changed: Callback<Option<String>>,
@@ -1146,6 +1150,10 @@ impl Widget for Combobox {
             .into();
         let collection = Collection::new(scope, CollectionLimits::default())?;
         let cursor = RovingFocus::new(scope, collection.clone(), true)?;
+        let active_slots = HighlightSlots::new(&collection);
+        let window_members = self
+            .virtualized
+            .then(|| Rc::new(std::cell::RefCell::new(HashMap::new())));
         let query = scope.cage(query_for(
             &config,
             &accepted_search.get(),
@@ -1209,6 +1217,8 @@ impl Widget for Combobox {
             editable,
             collection,
             cursor,
+            active_slots,
+            window_members,
             config: config.clone(),
             filter: self.filter,
             changed: Callback::new(self.changed.take()),
@@ -2023,6 +2033,27 @@ impl Widget for Combobox {
                 .show_in(&items_scope)?;
         }
         content.retain(items_scope)?;
+        if let Some(window) = window {
+            let slots = state.active_slots.clone();
+            let visible = state.visible.clone();
+            let members = state.window_members.clone();
+            scope.structural(move || {
+                let next = if visible.get() {
+                    window.active.get().and_then(|key| {
+                        members
+                            .as_ref()
+                            .and_then(|map| map.borrow().get(&key).cloned())
+                    })
+                } else {
+                    None
+                };
+                slots.set_active(next);
+            });
+        } else {
+            state
+                .active_slots
+                .bind_cursor(scope, state.cursor.clone(), state.visible.clone());
+        }
         if self.kind != ComboboxKind::Autocomplete
             && (window.is_none() || form_name.is_some() || self.field.is_some())
         {
@@ -2114,6 +2145,9 @@ impl Widget for Combobox {
             let result = (|| -> Result {
                 let search = controller.accepted_search.try_get()?;
                 let selected = controller.selected.try_get()?;
+                if let Some(multiple) = &controller.multiple {
+                    let _ = multiple.selected.try_get()?;
+                }
                 if !controller.composing.try_get()? {
                     let query = query_for(
                         &controller.config,

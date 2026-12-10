@@ -20,7 +20,8 @@ use glory::{Cage, Scope, Vary};
 
 use crate::appearance::{Common, common_methods, configure};
 use crate::collection::{
-    Collection, CollectionLimits, MountedItem, RovingFocus, Typeahead, TypeaheadConfig,
+    Collection, CollectionLimits, HighlightSlots, MountedItem, RovingFocus, Typeahead,
+    TypeaheadConfig,
 };
 use crate::composite::{self, Callback, Observers};
 use crate::native_select::{NativeOption, NativeOptionGroup};
@@ -883,10 +884,15 @@ impl Widget for Select {
                 .background(Color(0, 0, 0, 0))
         };
         let initial_selected = selected.get_untracked();
-        let initial_active = state.cursor.current().ok().flatten();
+        let initial_active = if glory::core::untracked(|| state.visible.try_get()).unwrap_or(false)
+        {
+            state.cursor.current().ok().flatten()
+        } else {
+            None
+        };
         let option_total = config.options().count();
         let mut selected_slots = HashMap::with_capacity(option_total);
-        let mut active_slots = Vec::with_capacity(option_total);
+        let active_slots = HighlightSlots::new(&state.collection);
         for entry in config.entries.iter() {
             match entry {
                 SelectEntry::Option(option) => mount_option(
@@ -907,7 +913,7 @@ impl Widget for Select {
                         initial_active: initial_active.as_ref(),
                     },
                     &mut selected_slots,
-                    &mut active_slots,
+                    &active_slots,
                 )?,
                 entry => {
                     let SelectEntry::Group(group) = entry else {
@@ -946,7 +952,7 @@ impl Widget for Select {
                                 initial_active: initial_active.as_ref(),
                             },
                             &mut selected_slots,
-                            &mut active_slots,
+                            &active_slots,
                         )?;
                     }
                     items_scope.retain(group_scope)?;
@@ -971,25 +977,7 @@ impl Widget for Select {
             }
             prev_selected = next;
         });
-        let cursor_state = state.clone();
-        let mut prev_active = initial_active;
-        scope.structural(move || {
-            let next = cursor_state.cursor.current().ok().flatten();
-            if next == prev_active {
-                return;
-            }
-            if let Some(old) = prev_active.take()
-                && let Some((_, slot)) = active_slots.iter().find(|(m, _)| m == &old)
-            {
-                let _ = slot.try_revise(|v| *v = false);
-            }
-            if let Some(cur) = next.as_ref()
-                && let Some((_, slot)) = active_slots.iter().find(|(m, _)| m == cur)
-            {
-                let _ = slot.try_revise(|v| *v = true);
-            }
-            prev_active = next;
-        });
+        active_slots.bind_cursor(scope, state.cursor.clone(), state.visible.clone());
         content.retain(items_scope)?;
         let form_meta = metadata;
         let proxy_meta = scope.bond(move || {

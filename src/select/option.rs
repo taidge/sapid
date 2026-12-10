@@ -45,7 +45,7 @@ pub(super) fn mount_option(
     group_disabled: bool,
     presentation: OptionPresentation<'_>,
     selected_slots: &mut HashMap<String, Cage<bool>>,
-    active_slots: &mut Vec<(crate::collection::CollectionMember, Cage<bool>)>,
+    active_slots: &crate::collection::HighlightSlots,
 ) -> Result {
     let OptionPresentation {
         key,
@@ -75,8 +75,7 @@ pub(super) fn mount_option(
     let option_key = option.key.as_str();
     let is_selected = scope.cage(initial_selected == Some(option_key));
     selected_slots.insert(option_key.to_owned(), is_selected);
-    let is_active = scope.cage(initial_active == Some(&member));
-    active_slots.push((member.clone(), is_active));
+    let is_active = active_slots.register(scope, &member, initial_active == Some(&member))?;
     let semantic_owner = owner.clone();
     let metadata = scope.bond(move || {
         Some(Box::new(Semantics {

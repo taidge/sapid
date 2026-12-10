@@ -1,6 +1,7 @@
 //! Owner-scoped mounted collection, roving focus and explicit-clock typeahead.
 //! Only mounted registrations are retained. No business source is enumerated.
 use std::cell::RefCell;
+use std::collections::HashMap;
 use std::rc::Rc;
 
 use glory::render::{Navigation, NodeId, SemanticId, validate_typeahead};
@@ -369,6 +370,189 @@ impl RovingFocus {
     }
     pub fn accept(&self, item: &MountedItem) -> Result {
         self.observe(&item.member)
+    }
+}
+
+#[cfg(test)]
+thread_local! {
+    pub(crate) static HIGHLIGHT_SLOT_WRITES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// Registration-identity indexed highlight slots shared by choice listboxes.
+/// Reused business keys receive fresh registrations, and retired owners are
+/// removed before any stale handle can touch a replacement item.
+#[derive(Clone)]
+pub(crate) struct HighlightSlots {
+    identity: Rc<()>,
+    slots: Rc<RefCell<HashMap<u64, Cage<bool>>>>,
+    current: Rc<RefCell<Option<CollectionMember>>>,
+}
+
+impl HighlightSlots {
+    pub fn new(collection: &Collection) -> Self {
+        Self {
+            identity: collection.identity.clone(),
+            slots: Rc::new(RefCell::new(HashMap::new())),
+            current: Rc::new(RefCell::new(None)),
+        }
+    }
+
+    fn write_slot(slot: &Cage<bool>, active: bool) {
+        let changed = slot.try_with(|current| *current != active).unwrap_or(false);
+        if changed && slot.try_revise(|current| *current = active).is_ok() {
+            #[cfg(test)]
+            HIGHLIGHT_SLOT_WRITES.with(|count| count.set(count.get() + 1));
+        }
+    }
+
+    pub fn register(
+        &self,
+        scope: &Scope,
+        member: &CollectionMember,
+        initial: bool,
+    ) -> Result<Cage<bool>> {
+        let slot = scope.cage(initial);
+        if !Rc::ptr_eq(&member.collection, &self.identity) {
+            return Ok(slot);
+        }
+        self.slots.borrow_mut().insert(member.serial, slot);
+        if initial {
+            let mut active = self.current.borrow_mut();
+            if let Some(previous) = active.replace(member.clone())
+                && previous != *member
+                && let Some(old_slot) = self.slots.borrow().get(&previous.serial)
+            {
+                Self::write_slot(old_slot, false);
+            }
+        }
+        let slots = Rc::downgrade(&self.slots);
+        let current = Rc::downgrade(&self.current);
+        let retired = member.clone();
+        scope.on_cleanup(move || {
+            if let Some(slots) = slots.upgrade() {
+                slots.borrow_mut().remove(&retired.serial);
+            }
+            if let Some(current) = current.upgrade() {
+                let mut active = current.borrow_mut();
+                if active.as_ref() == Some(&retired) {
+                    *active = None;
+                }
+            }
+        })?;
+        Ok(slot)
+    }
+
+    pub fn set_active(&self, next: Option<CollectionMember>) {
+        let mut active = self.current.borrow_mut();
+        if *active == next {
+            return;
+        }
+        let slots = self.slots.borrow();
+        if let Some(old) = active.take()
+            && Rc::ptr_eq(&old.collection, &self.identity)
+            && let Some(slot) = slots.get(&old.serial)
+        {
+            Self::write_slot(slot, false);
+        }
+        if let Some(member) = next.as_ref()
+            && Rc::ptr_eq(&member.collection, &self.identity)
+            && let Some(slot) = slots.get(&member.serial)
+        {
+            Self::write_slot(slot, true);
+        }
+        *active = next;
+    }
+
+    pub fn bind_cursor(&self, scope: &Scope, cursor: RovingFocus, visible: Vary<bool>) {
+        let slots = self.clone();
+        scope.structural(move || {
+            let next = if visible.get() {
+                cursor.current().ok().flatten()
+            } else {
+                None
+            };
+            slots.set_active(next);
+        });
+    }
+}
+
+#[cfg(test)]
+mod highlight_slot_tests {
+    use super::*;
+    use glory::ui::{App, Widget};
+
+    #[test]
+    fn registration_identity_targets_only_live_owner_and_ignores_reused_key_after_retirement() {
+        let app = App::memory();
+        let collection = Collection::new(app.scope(), CollectionLimits::default()).unwrap();
+        let slots = HighlightSlots::new(&collection);
+
+        let owner_a1 = app.scope().child().unwrap();
+        let ref_a1 = owner_a1.cage(None);
+        glory::ui::button()
+            .label("Alpha 1")
+            .node_ref(ref_a1)
+            .show_in(&owner_a1)
+            .unwrap();
+        let member_a1 = collection
+            .register(&owner_a1, "a", ref_a1, true, "Alpha 1")
+            .unwrap();
+        let slot_a1 = slots.register(&owner_a1, &member_a1, false).unwrap();
+
+        let owner_b = app.scope().child().unwrap();
+        let ref_b = owner_b.cage(None);
+        glory::ui::button()
+            .label("Bravo")
+            .node_ref(ref_b)
+            .show_in(&owner_b)
+            .unwrap();
+        let member_b = collection
+            .register(&owner_b, "b", ref_b, true, "Bravo")
+            .unwrap();
+        let slot_b = slots.register(&owner_b, &member_b, false).unwrap();
+
+        HIGHLIGHT_SLOT_WRITES.with(|c| c.set(0));
+        slots.set_active(Some(member_a1.clone()));
+        assert_eq!(HIGHLIGHT_SLOT_WRITES.with(|c| c.get()), 1);
+        assert!(slot_a1.get_untracked());
+        assert!(!slot_b.get_untracked());
+
+        // Same active registration performs zero slot writes.
+        slots.set_active(Some(member_a1.clone()));
+        assert_eq!(HIGHLIGHT_SLOT_WRITES.with(|c| c.get()), 1);
+
+        // Switching to Bravo writes at most two slots (old -> false, new -> true).
+        slots.set_active(Some(member_b.clone()));
+        assert_eq!(HIGHLIGHT_SLOT_WRITES.with(|c| c.get()), 3);
+        assert!(!slot_a1.get_untracked());
+        assert!(slot_b.get_untracked());
+
+        // Retire first "a" owner and register the same business key again.
+        owner_a1.dispose();
+        let owner_a2 = app.scope().child().unwrap();
+        let ref_a2 = owner_a2.cage(None);
+        glory::ui::button()
+            .label("Alpha 2")
+            .node_ref(ref_a2)
+            .show_in(&owner_a2)
+            .unwrap();
+        let member_a2 = collection
+            .register(&owner_a2, "a", ref_a2, true, "Alpha 2")
+            .unwrap();
+        let slot_a2 = slots.register(&owner_a2, &member_a2, false).unwrap();
+        assert_ne!(member_a1, member_a2);
+
+        // Stale registration handle for "a" must not activate the replacement slot.
+        HIGHLIGHT_SLOT_WRITES.with(|c| c.set(0));
+        slots.set_active(Some(member_a1));
+        assert_eq!(HIGHLIGHT_SLOT_WRITES.with(|c| c.get()), 1);
+        assert!(!slot_b.get_untracked());
+        assert!(!slot_a2.get_untracked());
+
+        // Fresh registration handle activates only the replacement slot.
+        slots.set_active(Some(member_a2));
+        assert_eq!(HIGHLIGHT_SLOT_WRITES.with(|c| c.get()), 2);
+        assert!(slot_a2.get_untracked());
     }
 }
 
