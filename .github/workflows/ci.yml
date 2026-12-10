@@ -45,9 +45,10 @@ jobs:
         run: |
           cargo +nightly fmt -- --check
           shopt -s nullglob
+          tests=(examples/{markdown,native,web}/tests/*.rs)
+          rustfmt +nightly --edition 2024 --check --config skip_children=true "${tests[@]}"
           rustfmt +nightly --edition 2024 --check benchmarks/wasm-size/src/lib.rs \
-            examples/{markdown,native,web}/src/lib.rs examples/{markdown,native,web}/src/bin/*.rs \
-            examples/{markdown,native,web}/tests/*.rs
+            examples/{markdown,native,web}/src/lib.rs examples/{markdown,native,web}/src/bin/*.rs
   scope:
     uses: ./.github/workflows/change-scope.yml
     with:
