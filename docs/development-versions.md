@@ -6,13 +6,13 @@ The tested engine versions are Apace 0.4.0, Takia 0.16.0 and Wingy 0.31.2.
 Use the five sibling source repositories. Frozen publication checks use the
 Glory revision in deploy/dependencies.json.
 
-All packages require Rust 1.95 and workspaces use resolver 3. Cargo.lock files
+All packages require Rust 1.99 and workspaces use resolver 3. Cargo.lock files
 in library, example and benchmark workspaces are ignored; the separate website
 repository retains its lockfiles. Check scripts generate a missing local lock once
 and then use --locked. To explicitly refresh an existing resolution, run cargo update.
 
 Dependencies were checked against crates.io on 2026-10-30 and updated to the
-latest versions compatible with Rust 1.95 and their shared public types.
+latest versions compatible with Rust 1.99 and their shared public types.
 Stylo uses the registry release 0.23.0 and Selectors 0.42.0.
 Compatibility exceptions: Boa 0.22 requires ICU 2.3;
 anyrender_svg 0.15 requires usvg 0.48.1; Parley/Vello share skrifa 0.44;

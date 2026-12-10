@@ -373,9 +373,7 @@ fn build(config: &mut Config, scope: &Scope) -> Result {
                                 .selectable(true)
                                 .class("sapid-code-token")
                                 .content(
-                                    scope.bond(move || {
-                                        span.with(|(_, value)| value.text.clone())
-                                    }),
+                                    scope.bond(move || span.with(|(_, value)| value.text.clone())),
                                 )
                                 .style(scope.bond(move || {
                                     span.with(|(_, value)| Style {

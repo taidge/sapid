@@ -1,6 +1,6 @@
 # Dependency quality gates
 
-The MSRV workflow checks the declared Rust 1.94.0 with default and all library
+The MSRV workflow checks the declared Rust 1.99.0 with default and all library
 features, including all package targets, against the pinned Glory checkout.
 The dependency job audits all three lockfiles with cargo-audit 0.22.2 against
 one recorded RustSec database revision. It runs on pull requests, main pushes,
