@@ -179,52 +179,23 @@ pub(super) fn mount_option(
             }
         });
     if content.is_some() || check_position != crate::SelectCheckPosition::Hidden {
-        let mut row: Vec<Box<dyn Widget>> = Vec::with_capacity(5);
-        if check_position == crate::SelectCheckPosition::Left {
-            row.push(Box::new(crate::select::option_check(
-                scope,
-                checked,
+        button = crate::choice_option::option_row(
+            scope,
+            button,
+            crate::choice_option::OptionRow {
+                label: &option.label,
+                content,
+                check_position,
                 aligned_labels,
-            )));
-        }
-        if let Some(value) = content.and_then(|c| c.leading.as_ref()) {
-            row.push(Box::new(
-                glory::ui::text()
-                    .class("sapid-combobox-option-leading")
-                    .content(value.clone()),
-            ));
-        }
-        row.push(Box::new(
-            glory::ui::text()
-                .class("sapid-combobox-option-label")
-                .content(option.label.clone()),
-        ));
-        if let Some(value) = content.and_then(|c| c.description.as_ref()) {
-            row.push(Box::new(
-                glory::ui::text()
-                    .class("sapid-combobox-option-description")
-                    .content(value.clone())
-                    .style(Style::new().color(common.theme.muted)),
-            ));
-        }
-        if let Some(value) = content.and_then(|c| c.trailing.as_ref()) {
-            row.push(Box::new(
-                glory::ui::text()
-                    .class("sapid-combobox-option-trailing")
-                    .content(value.clone()),
-            ));
-        }
-        if check_position == crate::SelectCheckPosition::Right {
-            row.push(Box::new(crate::select::option_check(
-                scope,
                 checked,
-                aligned_labels,
-            )));
-        }
-        button = button
-            .label("")
-            .name(option.label.clone())
-            .fill(glory::ui::group().fill(row));
+                check_class: "sapid-select-option-check",
+                leading_class: "sapid-combobox-option-leading",
+                label_class: "sapid-combobox-option-label",
+                description_class: "sapid-combobox-option-description",
+                trailing_class: "sapid-combobox-option-trailing",
+                description_color: Some(common.theme.muted),
+            },
+        );
     }
     button.show_in(scope)?;
     parent.retain(item_scope)?;
