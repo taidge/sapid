@@ -4,6 +4,7 @@ use crate::{
     ResourceScheduleData, ScheduleEdit, ScheduleEditKind, ScheduleResourceWindow,
     ScheduleTimeWindow,
 };
+use glory::style::StylePatch;
 use std::{cell::RefCell, collections::VecDeque};
 mod drag;
 mod snapshot;
@@ -873,17 +874,17 @@ impl Widget for ResourceSchedule {
                 ResourceScheduleView::Week => "sapid-resource-schedule sapid-resources-week-view",
                 ResourceScheduleView::Month => "sapid-resource-schedule sapid-resources-month-view",
             },
-            Style {
-                color: Some(self.common.theme.foreground),
-                background: Some(self.common.theme.surface),
-                ..composite::column(8.)
-            },
+            composite::column(8.)
+                .color(self.common.theme.foreground)
+                .background(self.common.theme.surface),
         );
         let style = scope.bond(move || {
             let mut s = appearance.get();
-            s.display.get_or_insert(Display::Flex);
-            s.flex_direction.get_or_insert(FlexDirection::Column);
-            s.gap.get_or_insert(8.);
+            s.apply_patch(StylePatch::Display(s.get_display().or(Some(Display::Flex))));
+            s.apply_patch(StylePatch::FlexDirection(
+                s.get_flex_direction().or(Some(FlexDirection::Column)),
+            ));
+            s.apply_patch(StylePatch::Gap(s.get_gap().or(Some(8.))));
             s
         });
         let mut widget = glory::ui::view()
@@ -909,10 +910,12 @@ impl Widget for ResourceSchedule {
         let header = scope.cage(None);
         glory::ui::view()
             .class("sapid-resources-header")
-            .style(Style {
-                flex_wrap: Some(FlexWrap::Wrap),
-                ..Style::new().display(Display::Flex).gap(8.)
-            })
+            .style(
+                Style::new()
+                    .display(Display::Flex)
+                    .gap(8.)
+                    .flex_wrap(FlexWrap::Wrap),
+            )
             .node_ref(header)
             .show_in(&content)?;
         let header_scope = child(scope, header)?;

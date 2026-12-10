@@ -9,6 +9,9 @@ extend-ignore-identifiers-re = [
 AttributeIDSupressMenu = "AttributeIDSupressMenu"
 
 [default.extend-words]
+# Chemical symbol for barium in the periodic-table examples.
+ba = "ba"
 
 [files]
-extend-exclude = ["**/*.js", "**/*.css", "**/*.html", "examples/*/static/**/*.*"]
+ignore-hidden = false
+extend-exclude = [".git/**", "**/*.js", "**/*.css", "**/*.html", "examples/*/static/**/*.*"]

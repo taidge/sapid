@@ -1,6 +1,7 @@
 //! Compact single-value selection over the same genuine RadioGroup protocol.
 use crate::radio::{Radio, RadioGroup, radio, radio_group};
 use glory::render::{Event, EventKind, FocusMode, NodeId, Orientation, Rect};
+use glory::style::StylePatch;
 use glory::style::{Length, PointerEvents, Position, Style};
 use glory::ui::{Result, Widget};
 use glory::{Cage, Scope, Vary};
@@ -17,12 +18,12 @@ pub(crate) fn selection_marker(scope: &Scope, bounds: Cage<Option<Rect>>) -> glo
         }))
         .style(scope.bond(move || {
             let mut style = Style::new().pointer_events(PointerEvents::None);
-            style.position = Some(Position::Absolute);
+            style.apply_patch(StylePatch::Position(Some(Position::Absolute)));
             if let Some(rect) = bounds.get() {
-                style.left = Some(Length::Px(rect.x));
-                style.top = Some(Length::Px(rect.y));
-                style.width = Some(Length::Px(rect.width));
-                style.height = Some(Length::Px(rect.height));
+                style.apply_patch(StylePatch::Left(Some(Length::Px(rect.x))));
+                style.apply_patch(StylePatch::Top(Some(Length::Px(rect.y))));
+                style.apply_patch(StylePatch::Width(Some(Length::Px(rect.width))));
+                style.apply_patch(StylePatch::Height(Some(Length::Px(rect.height))));
             }
             style
         }))

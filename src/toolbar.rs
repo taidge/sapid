@@ -2,6 +2,7 @@
 use crate::appearance::{Common, configure, observe};
 use crate::composite;
 use glory::render::{Direction, Event, EventKind, Orientation, Role, Semantics};
+use glory::style::StylePatch;
 use glory::style::{BorderStyle, Display, Edges, FlexDirection, FlexWrap, Length, Style};
 use glory::ui::{Result, Widget};
 use glory::{Scope, Vary};
@@ -251,7 +252,7 @@ impl Widget for Toolbar {
             .border_style(BorderStyle::Solid)
             .border_color(theme.border)
             .radius(theme.radius);
-        base.background = Some(theme.surface);
+        base.apply_patch(StylePatch::Background(Some(theme.surface)));
         let visible = self.visible.clone();
         let orientation = self.orientation;
         let direction = self.direction;
@@ -404,12 +405,14 @@ impl Widget for ActionBar {
         } else {
             self.toolbar.common.theme.label(self.toolbar.common.size)
         };
-        style.display = Some(Display::Flex);
-        style.align = Some(glory::style::Align::Center);
-        style.flex_wrap = Some(FlexWrap::Wrap);
-        style.gap = Some(8.);
-        style.min_width = Some(Length::Px(0.));
-        style.max_width = Some(glory::style::Limit::Percent(100.));
+        style.apply_patch(StylePatch::Display(Some(Display::Flex)));
+        style.apply_patch(StylePatch::Align(Some(glory::style::Align::Center)));
+        style.apply_patch(StylePatch::FlexWrap(Some(FlexWrap::Wrap)));
+        style.apply_patch(StylePatch::Gap(Some(8.)));
+        style.apply_patch(StylePatch::MinWidth(Some(Length::Px(0.))));
+        style.apply_patch(StylePatch::MaxWidth(Some(glory::style::Limit::Percent(
+            100.,
+        ))));
         let bar = self.toolbar.take_for_build();
         glory::ui::view()
             .class("sapid-action-bar")

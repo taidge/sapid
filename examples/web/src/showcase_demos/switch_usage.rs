@@ -22,16 +22,16 @@ mod controls {
                 .fill((
                     col()
                         .class("site-playground-preview")
-                        .style(Style {
-                            grow: Some(1.0),
-                            align: Some(Align::Center),
-                            justify: Some(Justify::Center),
-                            ..Style::new()
+                        .style(
+                            Style::new()
                                 .display(Display::Flex)
                                 .flex_direction(FlexDirection::Column)
                                 .gap(16.0)
                                 .min_width(Length::Px(180.0))
-                        })
+                                .grow(1.0)
+                                .align(Align::Center)
+                                .justify(Justify::Center),
+                        )
                         .fill(preview),
                     col()
                         .class("site-playground-controls")
@@ -142,10 +142,7 @@ mod controls {
                                 format!("{label}: use {name}")
                             })
                             .label("")
-                            .style(Style {
-                                background: Some(*color),
-                                ..Style::new()
-                            })
+                            .style(Style::new().background(*color))
                             .on_press(move || set((*name).to_owned())),
                     ) as Box<dyn Widget>
                 })
@@ -320,11 +317,10 @@ mod controls {
                             let palette = shade.clone();
                             let appearance = scope.bond(move || {
                                 let accent = accent(palette.clone(), &color.get()).accent;
-                                Style {
-                                    border_color: Some(accent),
-                                    color: Some(accent),
-                                    ..Style::new().radius(step_radius(radius.get()))
-                                }
+                                Style::new()
+                                    .radius(step_radius(radius.get()))
+                                    .border_color(accent)
+                                    .color(accent)
                             });
                             let state = scope.bond(move || {
                                 if mixed.get() {

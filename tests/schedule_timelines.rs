@@ -101,7 +101,7 @@ fn timeline_presentation_options_hide_shell_regions_and_scale_exact_slot_geometr
             .descriptor
             .view()
             .style
-            .height,
+            .get_height(),
         Some(glory::style::Length::Px(48.))
     );
     let timeline = class(&app, "sapid-schedule-timeline")[0];
@@ -112,7 +112,7 @@ fn timeline_presentation_options_hide_shell_regions_and_scale_exact_slot_geometr
             .descriptor
             .view()
             .style
-            .height,
+            .get_height(),
         Some(glory::style::Length::Px(992.))
     );
 
@@ -149,7 +149,7 @@ fn week_has_real_grid_slot_metadata_and_separate_exact_overlap_lanes() {
         .map(|id| {
             let tree = app.tree();
             let v = tree.node(id).unwrap().descriptor.view();
-            (v.style.left, v.style.width, v.style.top)
+            (v.style.get_left(), v.style.get_width(), v.style.get_top())
         })
         .collect::<Vec<_>>();
     positions.sort_by_key(|p| match p.0 {
@@ -380,7 +380,12 @@ fn full_day_slot_budget_rtl_geometry_and_owner_refs_are_finite_and_retire() {
     let tree = app.tree();
     let parent = tree.node(first).unwrap().parent.unwrap();
     assert_eq!(
-        tree.node(parent).unwrap().descriptor.view().style.left,
+        tree.node(parent)
+            .unwrap()
+            .descriptor
+            .view()
+            .style
+            .get_left(),
         Some(glory::style::Length::Px(784.))
     );
     drop(tree);
@@ -432,12 +437,12 @@ fn day_geometry_options_are_bounded_and_short_labels_keep_full_accessible_interv
             .descriptor
             .view()
             .style
-            .height,
+            .get_height(),
         Some(Length::Px(200.))
     );
     let cell = tree.node(first).unwrap().parent.unwrap();
     assert_eq!(
-        tree.node(cell).unwrap().descriptor.view().style.width,
+        tree.node(cell).unwrap().descriptor.view().style.get_width(),
         Some(Length::Px(300.))
     );
 }

@@ -36,7 +36,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .style(radius.map(move |r| {
                         let mut style = Style::new().radius(*r);
                         if white {
-                            style.background = Some(glory::style::Color(255, 255, 255, 255));
+                            style = style.background(glory::style::Color(255, 255, 255, 255));
                         }
                         style
                     }))

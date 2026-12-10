@@ -155,10 +155,7 @@ fn bounds_exclusions_weekends_localization_and_finite_edges_are_explicit() {
             .on_value_change(move |v| value.revise(|old| *old = v))
             .exclude_date(d("2024-02-29"))
             .disable_weekday(Weekday::Saturday)
-            .day_style(|_| glory::style::Style {
-                font_weight: Some(600.),
-                ..Default::default()
-            }),
+            .day_style(|_| glory::style::Style::new().font_weight(600.)),
     )
     .unwrap();
     for date in [

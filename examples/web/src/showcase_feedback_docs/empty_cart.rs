@@ -15,13 +15,13 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .illustration(
                         sapid::center()
                             .theme(theme.clone())
-                            .style(Style {
-                                background: Some(Color(241, 243, 245, 255)),
-                                ..Style::new()
+                            .style(
+                                Style::new()
                                     .width(Length::Px(96.))
                                     .height(Length::Px(96.))
                                     .radius(48.)
-                            })
+                                    .background(Color(241, 243, 245, 255)),
+                            )
                             .fill(
                                 glory::ui::graphic()
                                     .drawing(sapid::Icon::ShoppingCart.drawing(theme.muted))

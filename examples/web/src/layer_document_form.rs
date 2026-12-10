@@ -35,11 +35,11 @@ pub fn form(scope: &Scope, key: &'static str, theme: Theme) -> (impl Widget + us
                         open.revise(|old| *old = value)
                     }
                 })
-                .style(Style {
-                    width: Some(Length::Px(360.)),
-                    max_height: Some(Limit::Px(280.)),
-                    ..Default::default()
-                })
+                .style(
+                    Style::new()
+                        .width(Length::Px(360.))
+                        .max_height(Limit::Px(280.)),
+                )
                 .content(move || {
                     view().fill((
                         input().name(format!("First {key}")).value("first draft"),
@@ -50,11 +50,7 @@ pub fn form(scope: &Scope, key: &'static str, theme: Theme) -> (impl Widget + us
                             .content(move || input().name(format!("Nested editor {key}"))),
                         view()
                             .class("document-modal-tall")
-                            .style(Style {
-                                height: Some(Length::Px(900.)),
-                                shrink: Some(0.),
-                                ..Default::default()
-                            })
+                            .style(Style::new().height(Length::Px(900.)).shrink(0.))
                             .fill(text().content("Scrollable modal content")),
                         button().label(format!("Last {key}")),
                     ))

@@ -1,15 +1,13 @@
 use glory::prelude::*;
 pub fn demo(theme: sapid::Theme) -> impl Widget {
-    let style = Style {
-        color: Some(theme.foreground),
-        background: Some(theme.input),
-        border_color: Some(theme.border),
-        ..Style::new()
-            .padding(Edges::all(8.))
-            .border_width(Edges::all(1.))
-            .border_style(BorderStyle::Solid)
-            .radius(theme.radius)
-    };
+    let style = Style::new()
+        .padding(Edges::all(8.))
+        .border_width(Edges::all(1.))
+        .border_style(BorderStyle::Solid)
+        .radius(theme.radius)
+        .color(theme.foreground)
+        .background(theme.input)
+        .border_color(theme.border);
     sapid::stack().theme(theme.clone()).gap(12.).fill((
         sapid::tooltip("project-search-help")
             .theme(theme.clone())

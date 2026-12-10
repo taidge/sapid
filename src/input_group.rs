@@ -1,3 +1,4 @@
+use glory::style::StylePatch;
 use glory::style::{Align, Display, FlexDirection, Length, Style, WhiteSpace};
 use glory::ui::{Children, IntoChildren, Result, Widget};
 use glory::{Scope, Vary};
@@ -79,14 +80,12 @@ impl InputGroup {
     }
 }
 fn row() -> Style {
-    Style {
-        align: Some(Align::Center),
-        ..Style::new()
-            .display(Display::Flex)
-            .flex_direction(FlexDirection::Row)
-            .gap(8.0)
-            .min_width(Length::Px(0.0))
-    }
+    Style::new()
+        .display(Display::Flex)
+        .flex_direction(FlexDirection::Row)
+        .gap(8.0)
+        .min_width(Length::Px(0.0))
+        .align(Align::Center)
 }
 impl Widget for InputGroup {
     fn build(&mut self, scope: &Scope) -> Result {
@@ -108,21 +107,19 @@ impl Widget for InputGroup {
             style
         );
         let inset_slot = |leading| {
-            let mut slot = Style {
-                align: Some(Align::Center),
-                justify: Some(glory::style::Justify::Center),
-                ..Style::new()
-                    .display(Display::Flex)
-                    .position(glory::style::Position::Absolute)
-                    .top(Length::Px(0.))
-                    .height(Length::Percent(100.))
-                    .width(Length::Px(36.))
-                    .pointer_events(glory::style::PointerEvents::None)
-            };
+            let mut slot = Style::new()
+                .display(Display::Flex)
+                .position(glory::style::Position::Absolute)
+                .top(Length::Px(0.))
+                .height(Length::Percent(100.))
+                .width(Length::Px(36.))
+                .pointer_events(glory::style::PointerEvents::None)
+                .align(Align::Center)
+                .justify(glory::style::Justify::Center);
             if leading {
-                slot.left = Some(Length::Px(0.));
+                slot.apply_patch(StylePatch::Left(Some(Length::Px(0.))));
             } else {
-                slot.right = Some(Length::Px(0.));
+                slot.apply_patch(StylePatch::Right(Some(Length::Px(0.))));
             }
             slot
         };
@@ -139,11 +136,12 @@ impl Widget for InputGroup {
         group = group.fill(
             glory::ui::view()
                 .class("sapid-input-group-control")
-                .style(Style {
-                    grow: Some(1.0),
-                    shrink: Some(1.0),
-                    ..Style::new().min_width(Length::Px(0.0))
-                })
+                .style(
+                    Style::new()
+                        .min_width(Length::Px(0.0))
+                        .grow(1.0)
+                        .shrink(1.0),
+                )
                 .fill(input),
         );
         if self.trailing_inset {
@@ -185,11 +183,11 @@ impl Widget for InputAddon {
             glory::ui::text(),
             scope,
             "sapid-input-addon",
-            Style {
-                shrink: Some(0.0),
-                white_space: Some(WhiteSpace::NoWrap),
-                ..self.common.theme.description(self.common.size)
-            }
+            self.common
+                .theme
+                .description(self.common.size)
+                .shrink(0.0)
+                .white_space(WhiteSpace::NoWrap)
         )
         .content(self.content.clone())
         .show_in(scope)
@@ -223,10 +221,7 @@ impl Widget for InputSection {
             glory::ui::view(),
             scope,
             "sapid-input-section",
-            Style {
-                shrink: Some(0.0),
-                ..row()
-            }
+            row().shrink(0.0)
         );
         root.fill(children).show_in(scope)
     }

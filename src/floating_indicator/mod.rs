@@ -645,12 +645,12 @@ impl Widget for FloatingIndicator {
         let animated = self.animated.clone();
         let graphic = glory::ui::graphic()
             .class("sapid-floating-indicator-shape")
-            .style(Style {
-                width: Some(Length::Percent(100.)),
-                height: Some(Length::Percent(100.)),
-                pointer_events: Some(PointerEvents::None),
-                ..Style::new()
-            })
+            .style(
+                Style::new()
+                    .width(Length::Percent(100.))
+                    .height(Length::Percent(100.))
+                    .pointer_events(PointerEvents::None),
+            )
             .drawing(scope.bond(move || {
                 let current = snapshot.get();
                 let geometry = current.geometry;
@@ -686,10 +686,7 @@ impl Widget for FloatingIndicator {
         let origin = glory::ui::view()
             .class("sapid-floating-area")
             .node_ref(container)
-            .style(Style {
-                position: Some(Position::Relative),
-                ..Style::new()
-            });
+            .style(Style::new().position(Position::Relative));
         let custom = self.common.style.clone();
         let unstyled = self.common.unstyled;
         let theme = self.common.theme.clone();
@@ -714,10 +711,7 @@ impl Widget for FloatingIndicator {
                 if unstyled {
                     Style::new()
                 } else {
-                    Style {
-                        color: Some(theme.foreground),
-                        ..Style::new()
-                    }
+                    Style::new().color(theme.foreground)
                 },
                 custom.get(),
             )
@@ -742,15 +736,15 @@ impl Widget for FloatingIndicator {
         }
         glory::ui::view()
             .class("sapid-floating-indicator-marker")
-            .style(Style {
-                position: Some(Position::Absolute),
-                top: Some(Length::Px(0.)),
-                left: Some(Length::Px(0.)),
-                width: Some(Length::Percent(100.)),
-                height: Some(Length::Percent(100.)),
-                pointer_events: Some(PointerEvents::None),
-                ..Style::new()
-            })
+            .style(
+                Style::new()
+                    .position(Position::Absolute)
+                    .top(Length::Px(0.))
+                    .left(Length::Px(0.))
+                    .width(Length::Percent(100.))
+                    .height(Length::Percent(100.))
+                    .pointer_events(PointerEvents::None),
+            )
             .semantics(scope.bond(move || {
                 composite::metadata(Semantics {
                     hidden: snapshot.get().geometry.is_none(),

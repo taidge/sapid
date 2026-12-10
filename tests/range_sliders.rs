@@ -233,7 +233,7 @@ fn value_labels_follow_dragging_support_always_on_formatting_and_can_be_disabled
                 .iter()
                 .any(|class| class == "sapid-range-slider-value-label")
             {
-                values.push(node.descriptor.view().style.opacity);
+                values.push(node.descriptor.view().style.get_opacity());
             }
             pending.extend(node.children.iter().copied());
         }
@@ -665,8 +665,8 @@ fn focused_thumb_uses_a_theme_ring_instead_of_the_default_outline() {
     app.dispatch(id, Event::FocusChanged(true)).unwrap();
     let tree = app.tree();
     let style = &tree.node(id).unwrap().descriptor.view().style;
-    assert_eq!(style.border_width, Some(glory::style::Edges::all(1.)));
-    assert_eq!(style.border_color, Some(ring));
+    assert_eq!(style.get_border_width(), Some(glory::style::Edges::all(1.)));
+    assert_eq!(style.get_border_color(), Some(ring));
     drop(tree);
     app.dispatch(id, Event::FocusChanged(false)).unwrap();
     assert_eq!(
@@ -676,7 +676,7 @@ fn focused_thumb_uses_a_theme_ring_instead_of_the_default_outline() {
             .descriptor
             .view()
             .style
-            .border_width,
+            .get_border_width(),
         None
     );
 }

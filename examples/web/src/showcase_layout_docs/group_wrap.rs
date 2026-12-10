@@ -30,10 +30,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                                     sapid::button()
                                         .theme(theme.clone())
                                         .label(label)
-                                        .style(Style {
-                                            shrink: Some(0.),
-                                            ..Style::new()
-                                        })
+                                        .style(Style::new().shrink(0.))
                                 }),
                             )),
                     ),

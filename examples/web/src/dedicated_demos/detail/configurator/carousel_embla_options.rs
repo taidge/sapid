@@ -34,11 +34,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .render_slide(move |index| {
                         view()
                             .class("site-carousel-number")
-                            .style(Style {
-                                background: Some(blue),
-                                color: Some(glory::style::Color(255, 255, 255, 255)),
-                                ..Style::new()
-                            })
+                            .style(Style::new().background(blue).color(glory::style::Color(255, 255, 255, 255)))
                             .fill(text().content((index + 1).to_string()))
                     })
             });

@@ -857,7 +857,7 @@ fn segment_labels_period_labels_focus_boundary_and_popup_geometry_are_configurab
             .descriptor
             .view()
             .style
-            .width,
+            .get_width(),
         Some(glory::style::Length::Px(360.))
     );
     app.dispatch(hour, Event::FocusChanged(true)).unwrap();
@@ -997,7 +997,7 @@ fn dropdown_renders_segment_columns_and_selects_through_the_same_controlled_prot
             .descriptor
             .view()
             .style
-            .max_height,
+            .get_max_height(),
         Some(glory::style::Limit::Px(180.))
     );
     app.dispatch(button(&app, "18"), Event::Activate).unwrap();

@@ -11,7 +11,7 @@ foreach ($target in @(
 )) {
     $manifest = $target.Manifest
     # --all also traverses path dependencies, including the sibling Glory checkout.
-    $arguments = @('fmt', '--manifest-path', (Join-Path $projectRoot $manifest), '--package', $target.Package)
+    $arguments = @('+nightly', 'fmt', '--manifest-path', (Join-Path $projectRoot $manifest), '--package', $target.Package)
     if ($Check) { $arguments += @('--', '--check') }
     & cargo @arguments
     if ($LASTEXITCODE -ne 0) { throw "Formatting failed: $manifest" }

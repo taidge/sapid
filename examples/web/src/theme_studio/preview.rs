@@ -135,10 +135,12 @@ fn sample(
     );
     view()
         .class(format!("studio-demo {}", theme.class()))
-        .style(Style {
-            background: Some(theme.canvas),
-            color: Some(theme.foreground),
-            ..Style::new().padding(Edges::all(22.)).radius(12.)
-        })
+        .style(
+            Style::new()
+                .padding(Edges::all(22.))
+                .radius(12.)
+                .background(theme.canvas)
+                .color(theme.foreground),
+        )
         .fill(content)
 }

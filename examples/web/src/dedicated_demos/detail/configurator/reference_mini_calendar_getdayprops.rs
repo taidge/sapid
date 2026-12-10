@@ -9,10 +9,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
     .name("Choose date")
     .number_of_days(6)
     .day_style(|date| match date.weekday() {
-        Weekday::Saturday | Weekday::Sunday => Style {
-            color: Some(Color(224, 49, 49, 255)),
-            ..Style::new()
-        },
+        Weekday::Saturday | Weekday::Sunday => Style::new().color(Color(224, 49, 49, 255)),
         _ => Style::new(),
     })
 }

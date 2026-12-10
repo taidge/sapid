@@ -104,7 +104,14 @@ fn minimum_hour_digits_placeholder_dynamic_width_partial_draft_and_clear_are_rea
             .as_deref(),
         Some("----")
     );
-    let initial_width = app.tree().node(hour).unwrap().descriptor.view().style.width;
+    let initial_width = app
+        .tree()
+        .node(hour)
+        .unwrap()
+        .descriptor
+        .view()
+        .style
+        .get_width();
     edit(&app, hour, "7");
     app.flush().unwrap();
     assert_eq!(value.get(), None);
@@ -117,7 +124,13 @@ fn minimum_hour_digits_placeholder_dynamic_width_partial_draft_and_clear_are_rea
     app.flush().unwrap();
     assert_eq!(value.get(), Some(d(123_456, 5, 0)));
     assert_ne!(
-        app.tree().node(hour).unwrap().descriptor.view().style.width,
+        app.tree()
+            .node(hour)
+            .unwrap()
+            .descriptor
+            .view()
+            .style
+            .get_width(),
         initial_width
     );
     app.dispatch(button(&app, "Clear duration"), Event::Activate)

@@ -29,22 +29,22 @@ pub(crate) fn logo_strip(vertical: bool, wide: bool) -> impl glory::ui::Widget {
                 .map(|color| {
                     view()
                         .class("sapid-demo-marquee-logo")
-                        .style(Style {
-                            align: Some(Align::Center),
-                            ..Style::new()
+                        .style(
+                            Style::new()
                                 .display(glory::style::Display::InlineFlex)
                                 .gap(6.)
-                        })
+                                .align(Align::Center),
+                        )
                         .fill((
                             view()
-                                .style(Style {
-                                    background: Some(color),
-                                    ..Style::new()
+                                .style(
+                                    Style::new()
                                         .width(Length::Px(size))
                                         .height(Length::Px(size))
                                         .radius(size / 2.)
                                         .padding(Edges::all(3.))
-                                })
+                                        .background(color),
+                                )
                                 .fill(
                                     glory::ui::image()
                                         .class("sapid-demo-marquee-symbol")
@@ -60,10 +60,13 @@ pub(crate) fn logo_strip(vertical: bool, wide: bool) -> impl glory::ui::Widget {
                                                 .height(Length::Percent(100.)),
                                         ),
                                 ),
-                            text().content("Sapid").style(Style {
-                                font_size: Some(if wide { 20. } else { 15. }),
-                                ..Style::new().font_weight(700.)
-                            }),
+                            text().content("Sapid").style(
+                                Style::new().font_weight(700.).font_size(if wide {
+                                    20.
+                                } else {
+                                    15.
+                                }),
+                            ),
                         ))
                 })
                 .collect::<Vec<_>>(),

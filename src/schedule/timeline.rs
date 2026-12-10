@@ -1,6 +1,7 @@
 use super::*;
 use crate::{ScheduleDayPlacement, ScheduleOccurrence, ScheduleTimeWindow};
 use glory::render::{Action, Direction, EventKind, FocusMode, GridCommand, TableMetadata};
+use glory::style::StylePatch;
 use glory::style::{Overflow, Position};
 
 pub(super) fn validate(
@@ -397,10 +398,7 @@ pub(super) fn build(scope: &Scope, root: Rc<Controller>, config: Config) -> Resu
                 });
                 glory::ui::text()
                     .content(label)
-                    .style(Style {
-                        font_size: Some(11.),
-                        ..Style::new()
-                    })
+                    .style(Style::new().font_size(11.))
                     .show_in(&cell_scope)?;
             } else if col == 0 {
                 let minutes = time.start_minutes() + (row as u16 - 1) * time.step_minutes();
@@ -416,10 +414,7 @@ pub(super) fn build(scope: &Scope, root: Rc<Controller>, config: Config) -> Resu
                 };
                 glory::ui::text()
                     .content(label)
-                    .style(Style {
-                        font_size: Some(12.),
-                        ..Style::new()
-                    })
+                    .style(Style::new().font_size(12.))
                     .show_in(&cell_scope)?;
             } else {
                 let at = (row - 1) * days + col - 1;
@@ -440,7 +435,7 @@ pub(super) fn build(scope: &Scope, root: Rc<Controller>, config: Config) -> Resu
                     .style(scope.bond(move||{
                         let mut style=Style::new().width(Length::Percent(100.)).height(Length::Px(slot_height)).padding(Edges::all(0.)).overflow_x(Overflow::Hidden).overflow_y(Overflow::Hidden);
                         if !unstyled{let chosen=selected.with(|v|matches!(v,Some(ScheduleSelection::Slot{interval,resource:None})if styles.interval(at).ok()==Some(*interval)));
-                            style.background=Some(if chosen{button_theme.accent_soft}else{button_theme.surface});style.color=Some(if chosen{button_theme.accent_text}else{button_theme.foreground});style.font_size=Some(10.);style=style.border_width(Edges::all(1.)).border_style(BorderStyle::Solid).border_color(if reference.get().is_some_and(|id|physical.get()==Some(id)){button_theme.accent}else{button_theme.border});}
+                            style.apply_patch(StylePatch::Background(Some(if chosen{button_theme.accent_soft}else{button_theme.surface})));style.apply_patch(StylePatch::Color(Some(if chosen{button_theme.accent_text}else{button_theme.foreground})));style.apply_patch(StylePatch::FontSize(Some(10.)));style=style.border_width(Edges::all(1.)).border_style(BorderStyle::Solid).border_color(if reference.get().is_some_and(|id|physical.get()==Some(id)){button_theme.accent}else{button_theme.border});}
                         style
                     }))
                     .on(EventKind::Activate,move|event|{s.report(s.select(at));s.root.activated.emit(s.root.owner,event);})
@@ -530,9 +525,9 @@ impl Widget for TimelineEventWidget {
                 let mut style=Style::new().position(Position::Absolute).left(Length::Px(gutter_width+day as f64*width+e.position.lane()as f64*fraction)).top(Length::Px(heading_height+e.position.start_fraction()*height))
                     .width(Length::Px((fraction-2.).max(2.))).height(Length::Px(((e.position.end_fraction()-e.position.start_fraction())*height).max(18.))).padding(Edges::all(1.)).overflow_x(Overflow::Hidden).overflow_y(Overflow::Hidden);
                 if !unstyled{let chosen=selected.with(|v|matches!(v,Some(ScheduleSelection::Event{key,candidate,interval})if *key==e.row.key&&*candidate==e.row.candidate&&*interval==e.row.interval));let (surface,ink,accent)=e.row.paint(&theme,chosen);
-                    style.background=Some(surface);style.color=Some(ink);
+                    style.apply_patch(StylePatch::Background(Some(surface)));style.apply_patch(StylePatch::Color(Some(ink)));
                     style=style.border_width(Edges{left:3.,..Edges::all(0.)}).border_style(BorderStyle::Solid).border_color(accent);
-                    style.font_size=Some(12.);}
+                    style.apply_patch(StylePatch::FontSize(Some(12.)));}
                 style
             })
         });

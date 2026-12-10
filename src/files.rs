@@ -5,6 +5,7 @@ use glory::render::{
     self, Change, Event, EventKind, FileConfig, FileInfo, FileOutcome, FilePreview, FileRead,
     FileRejection, FileToken, NodeId, Patch, Query, QueryToken, QueryValue, Semantics,
 };
+use glory::style::StylePatch;
 use glory::style::{
     BorderStyle, Display, Edges, FlexDirection, Length, Limit, ObjectFit, Overflow, Style,
 };
@@ -403,8 +404,8 @@ impl FileButton {
             .bond(move || {
                 let mut state = Style::new();
                 if !plain && !enabled.get() {
-                    state.color = Some(theme.disabled_text);
-                    state.background = Some(theme.disabled);
+                    state.apply_patch(StylePatch::Color(Some(theme.disabled_text)));
+                    state.apply_patch(StylePatch::Background(Some(theme.disabled)));
                 }
                 merge(state, overrides.get())
             })
@@ -553,8 +554,8 @@ impl Widget for FileAttachment {
             base
         } else {
             let mut value = base.padding(Edges::all(8.)).radius(theme.radius);
-            value.background = Some(theme.surface);
-            value.color = Some(theme.foreground);
+            value.apply_patch(StylePatch::Background(Some(theme.surface)));
+            value.apply_patch(StylePatch::Color(Some(theme.foreground)));
             value
         };
         let mut row = configure!(
@@ -920,24 +921,36 @@ impl Widget for FileInput {
             let clearable = self.clearable;
             let default_padding = theme
                 .control(self.button.common.size)
-                .padding
+                .get_padding()
                 .unwrap_or(Edges::all(0.));
             self.button.common.style = child
                 .bond(move || {
                     let mut style = overrides.get();
-                    style.width.get_or_insert(Length::Percent(100.));
-                    style.display.get_or_insert(Display::Flex);
-                    style.align.get_or_insert(glory::style::Align::Center);
-                    style.min_width.get_or_insert(Length::Px(0.));
-                    style.justify.get_or_insert(glory::style::Justify::Start);
+                    style.apply_patch(StylePatch::Width(
+                        style.get_width().or(Some(Length::Percent(100.))),
+                    ));
+                    style.apply_patch(StylePatch::Display(
+                        style.get_display().or(Some(Display::Flex)),
+                    ));
+                    style.apply_patch(StylePatch::Align(
+                        style.get_align().or(Some(glory::style::Align::Center)),
+                    ));
+                    style.apply_patch(StylePatch::MinWidth(
+                        style.get_min_width().or(Some(Length::Px(0.))),
+                    ));
+                    style.apply_patch(StylePatch::Justify(
+                        style.get_justify().or(Some(glory::style::Justify::Start)),
+                    ));
                     style
-                        .white_space
+                        .get_white_space()
                         .get_or_insert(glory::style::WhiteSpace::NoWrap);
-                    style.overflow_x.get_or_insert(Overflow::Hidden);
+                    style.apply_patch(StylePatch::OverflowX(
+                        style.get_overflow_x().or(Some(Overflow::Hidden)),
+                    ));
                     if clearable {
-                        let mut padding = style.padding.unwrap_or(default_padding);
+                        let mut padding = style.get_padding().unwrap_or(default_padding);
                         padding.right = padding.right.max(36.);
-                        style.padding = Some(padding);
+                        style.apply_patch(StylePatch::Padding(Some(padding)));
                     }
                     style
                 })
@@ -976,12 +989,16 @@ impl Widget for FileInput {
                         .radius((cap_theme.radius - 1.).max(0.))
                         .pointer_events(glory::style::PointerEvents::None);
                     if !plain {
-                        style.background =
-                            cap_style.get().background.or(Some(if cap_enabled.get() {
-                                cap_theme.input
-                            } else {
-                                cap_theme.disabled
-                            }));
+                        style.apply_patch(StylePatch::Background(
+                            cap_style
+                                .get()
+                                .get_background()
+                                .or(Some(if cap_enabled.get() {
+                                    cap_theme.input
+                                } else {
+                                    cap_theme.disabled
+                                })),
+                        ));
                     }
                     style
                 }))
@@ -991,7 +1008,7 @@ impl Widget for FileInput {
             let weak = picker_scope.downgrade();
             let height = theme
                 .control(self.button.common.size)
-                .min_height
+                .get_min_height()
                 .unwrap_or(Length::Px(36.));
             let top = match height {
                 Length::Px(height) => ((height - 24.) / 2.).max(0.),

@@ -6,9 +6,9 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
         .fill(
             view().class("sapid-demo-avatar-tips").fill(
                 [
-                    ("Alice", "team-member-photo.png"),
+                    ("Alice", "team-member-photo.webp"),
                     ("Ben", "menu-user-avatar.png"),
-                    ("Claire", "team-member-photo.png"),
+                    ("Claire", "team-member-photo.webp"),
                     ("Dan and Elise", ""),
                 ]
                 .into_iter()

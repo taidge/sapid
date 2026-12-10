@@ -1,6 +1,7 @@
 //! Passive, anchored status markers around an independent content slot.
 use crate::appearance::{Common, configure};
 use glory::render::{NodeId, Semantics};
+use glory::style::StylePatch;
 use glory::style::{Align, Display, Edges, Justify, Length, Position, Style, WhiteSpace};
 use glory::ui::{Children, IntoChildren, Result, Widget};
 use glory::{Cage, Scope, Vary};
@@ -266,60 +267,66 @@ impl Widget for Indicator {
                 0.
             }
         };
-        let mut marker_style = Style {
-            position: Some(Position::Absolute),
-            pointer_events: Some(glory::style::PointerEvents::None),
-            left: Some(Length::Percent(left)),
-            top: Some(Length::Percent(top)),
-            width: Some(Length::Px(self.diameter)),
-            height: Some(Length::Px(self.diameter)),
-            display: Some(Display::Flex),
-            align: Some(Align::Center),
-            justify: Some(Justify::Center),
-            margin: Some(Edges {
+        let mut marker_style = Style::new()
+            .position(Position::Absolute)
+            .pointer_events(glory::style::PointerEvents::None)
+            .left(Length::Percent(left))
+            .top(Length::Percent(top))
+            .width(Length::Px(self.diameter))
+            .height(Length::Px(self.diameter))
+            .display(Display::Flex)
+            .align(Align::Center)
+            .justify(Justify::Center)
+            .margin(Edges {
                 top: -self.diameter / 2.0 + inset(top),
                 left: -self.diameter / 2.0 + inset(left),
                 right: 0.0,
                 bottom: 0.0,
-            }),
-            ..Style::new()
-        };
+            });
         if numeric {
-            marker_style.width = None;
-            marker_style.min_width = Some(Length::Px(self.diameter));
-            marker_style.margin.as_mut().unwrap().left = inset(left);
-            marker_style.padding = Some(Edges {
+            marker_style.apply_patch(StylePatch::Width(None));
+            marker_style.apply_patch(StylePatch::MinWidth(Some(Length::Px(self.diameter))));
+            let mut margin = marker_style.get_margin().unwrap();
+            margin.left = inset(left);
+            marker_style.apply_patch(StylePatch::Margin(Some(margin)));
+            marker_style.apply_patch(StylePatch::Padding(Some(Edges {
                 top: 0.,
                 right: 4.,
                 bottom: 0.,
                 left: 4.,
-            });
+            })));
         }
         if !self.common.unstyled {
-            marker_style.radius = Some(self.radius.unwrap_or(self.diameter / 2.0));
+            marker_style.apply_patch(StylePatch::Radius(Some(
+                self.radius.unwrap_or(self.diameter / 2.0),
+            )));
             if self.with_border {
-                marker_style.border_color = Some(self.common.theme.surface);
-                marker_style.border_style = Some(glory::style::BorderStyle::Solid);
-                marker_style.border_width = Some(Edges::all(2.));
+                marker_style.apply_patch(StylePatch::BorderColor(Some(self.common.theme.surface)));
+                marker_style.apply_patch(StylePatch::BorderStyle(Some(
+                    glory::style::BorderStyle::Solid,
+                )));
+                marker_style.apply_patch(StylePatch::BorderWidth(Some(Edges::all(2.))));
             }
             let color = self.color.unwrap_or(self.common.theme.accent);
-            marker_style.background = Some(color);
-            marker_style.color = Some(if self.auto_contrast {
+            marker_style.apply_patch(StylePatch::Background(Some(color)));
+            marker_style.apply_patch(StylePatch::Color(Some(if self.auto_contrast {
                 self.common
                     .theme
                     .contrasting_foreground(color, self.common.theme.on_accent)
             } else {
                 self.common.theme.on_accent
-            });
-            marker_style.font_family = Some(vec![glory::style::Family::System]);
-            marker_style.font_size = Some((self.diameter * 0.65).min(18.0));
-            marker_style.font_weight = Some(600.0);
-            marker_style.white_space = Some(WhiteSpace::NoWrap);
+            })));
+            marker_style.apply_patch(StylePatch::FontFamily(Some(vec![
+                glory::style::Family::System,
+            ])));
+            marker_style.apply_patch(StylePatch::FontSize(Some((self.diameter * 0.65).min(18.0))));
+            marker_style.apply_patch(StylePatch::FontWeight(Some(600.0)));
+            marker_style.apply_patch(StylePatch::WhiteSpace(Some(WhiteSpace::NoWrap)));
         }
         if self.common.unstyled
             && let Some(color) = self.color
         {
-            marker_style.background = Some(color);
+            marker_style.apply_patch(StylePatch::Background(Some(color)));
         }
         let visible = self.visible.clone();
         let check_zero = !self.show_zero;

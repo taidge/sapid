@@ -19,11 +19,7 @@ fn title(label: &'static str) -> glory::ui::Text {
     text()
         .content(label)
         .kind(TextKind::Heading(2))
-        .style(Style {
-            font_size: Some(18.0),
-            font_weight: Some(600.0),
-            ..Default::default()
-        })
+        .style(Style::new().font_size(18.0).font_weight(600.0))
 }
 
 pub fn form(scope: &Scope) -> (impl Widget + use<>, State) {

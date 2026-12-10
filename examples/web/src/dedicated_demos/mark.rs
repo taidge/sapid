@@ -15,11 +15,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                         .content("Highlight "),
                     sapid::mark()
                         .theme(theme.clone())
-                        .style(Style {
-                            background: Some(tint),
-                            color: Some(theme.contrasting_foreground(tint, theme.foreground)),
-                            ..Style::new()
-                        })
+                        .style(Style::new().background(tint).color(theme.contrasting_foreground(tint, theme.foreground)))
                         .content("this chunk"),
                     sapid::text()
                         .theme(theme.clone())

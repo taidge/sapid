@@ -14,7 +14,7 @@ const {matrix, chromium, base, outputPath, writeReport } = require('./showcase-b
     await editor.focus();
     await editor.evaluate((root, { anchor, focus }) => {
       const point = offset => { const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); while (walker.nextNode()) { const node = walker.currentNode; if (offset <= node.length) return [node, offset]; offset -= node.length; } throw Error('selection outside document'); };
-      const [a, ao] = point(anchor), [f, fo] = point(focus); document.getSelection().setBaseAndExtent(a, ao, f, fo);
+      const [a, ao] = point(anchor), [f, focusOffset] = point(focus); document.getSelection().setBaseAndExtent(a, ao, f, focusOffset);
     }, { anchor, focus });
     await tick();
   };

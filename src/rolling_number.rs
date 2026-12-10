@@ -176,7 +176,7 @@ impl Widget for RollingNumber {
         } else {
             self.common.theme.label(self.common.size)
         };
-        let font_ratio = match (typography.font_size, typography.line_height) {
+        let font_ratio = match (typography.get_font_size(), typography.get_line_height()) {
             (Some(size), Some(line)) if size > 0. => line / size,
             _ => 1.55,
         };
@@ -184,13 +184,12 @@ impl Widget for RollingNumber {
         let line = scope.bond(move || {
             explicit.with(|style| {
                 style
-                    .line_height
+                    .get_line_height()
                     .unwrap_or_else(|| {
-                        style
-                            .font_size
-                            .map_or(24_f64.max(typography.line_height.unwrap_or(24.)), |size| {
-                                size * font_ratio
-                            })
+                        style.get_font_size().map_or(
+                            24_f64.max(typography.get_line_height().unwrap_or(24.)),
+                            |size| size * font_ratio,
+                        )
                     })
                     .clamp(0., 65_536.)
             })
@@ -203,13 +202,13 @@ impl Widget for RollingNumber {
                 inert: true,
                 ..Default::default()
             })))
-            .style(Style {
-                display: Some(Display::InlineFlex),
-                pointer_events: Some(PointerEvents::None),
-                font_family: Some(vec![Family::Mono]),
-                white_space: Some(WhiteSpace::NoWrap),
-                ..Style::new()
-            })
+            .style(
+                Style::new()
+                    .display(Display::InlineFlex)
+                    .pointer_events(PointerEvents::None)
+                    .font_family(vec![Family::Mono])
+                    .white_space(WhiteSpace::NoWrap),
+            )
             .fill(
                 glory::ui::each(keys)
                     .key(move |index| *index)
@@ -277,19 +276,13 @@ impl Widget for RollingNumber {
                                                             glory::ui::text()
                                                                 .content(number.to_string())
                                                                 .style(scope.bond(move || {
-                                                                    Style {
-                                                                        display: Some(
-                                                                            Display::Block,
-                                                                        ),
-                                                                        line_height: Some(
+                                                                    Style::new()
+                                                                        .width(Length::Ch(1.))
+                                                                        .height(Length::Px(
                                                                             line.get(),
-                                                                        ),
-                                                                        ..Style::new()
-                                                                            .width(Length::Ch(1.))
-                                                                            .height(Length::Px(
-                                                                                line.get(),
-                                                                            ))
-                                                                    }
+                                                                        ))
+                                                                        .display(Display::Block)
+                                                                        .line_height(line.get())
                                                                 }))
                                                         })
                                                         .collect::<Vec<_>>(),
@@ -303,9 +296,10 @@ impl Widget for RollingNumber {
                                     glory::ui::text()
                                         .class("sapid-rolling-number-literal")
                                         .content(scope.bond(move || character.get().to_string()))
-                                        .style(scope.bond(move || Style {
-                                            line_height: Some(line.get()),
-                                            ..Style::new().height(Length::Px(line.get()))
+                                        .style(scope.bond(move || {
+                                            Style::new()
+                                                .height(Length::Px(line.get()))
+                                                .line_height(line.get())
                                         }))
                                         .show_in(scope)
                                 })

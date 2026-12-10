@@ -80,11 +80,11 @@ function locateExamples(upstream) {
     const icons = query(preview, 'button, [role=button]').flatMap(button => {
       if (button.innerText.trim() || button.querySelectorAll('svg').length !== 1) return [];
       const icon = button.querySelector('svg');
-      const [bx,by,bw,bh] = getBox(button), [ix,iy,iw,ih] = getBox(icon);
+      const [bx,by,bw,bh] = getBox(button), [ix,iconY,iw,ih] = getBox(icon);
       if (!bw || !bh || !iw || !ih) return [];
       const round = n => Math.round(n*10)/10;
       return [{name:button.getAttribute('aria-label') || button.title || '', cls:button.className,
-        button:[bw,bh],icon:[iw,ih],offset:[round(ix+iw/2-bx-bw/2),round(iy+ih/2-by-bh/2)]}];
+        button:[bw,bh],icon:[iw,ih],offset:[round(ix+iw/2-bx-bw/2),round(iconY+ih/2-by-bh/2)]}];
     });
     const fieldIcons = [];
     const round = n => Math.round(n*10)/10;

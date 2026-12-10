@@ -4,6 +4,7 @@ use glory::render::{
     Action, Current, Event, EventKind, NodeId, Query, QueryToken, QueryValue, Rect, Role,
     ScrollMetrics, SemanticId, Semantics,
 };
+use glory::style::StylePatch;
 use glory::style::{Length, Style};
 use glory::ui::{Result, WeakScope, Widget};
 use glory::{Bond, Cage, Scope, Vary};
@@ -539,19 +540,18 @@ impl Widget for TocHeading {
             .common
             .theme
             .label(self.common.size)
-            .font_size
+            .get_font_size()
             .unwrap_or(14.)
             / 14.;
         let size = [32., 28., 24., 20., 18., 16.][usize::from(level - 1)] * scale;
         let reference = self.common.node_ref.unwrap_or_else(|| scope.cage(None));
-        let style = Style {
-            font_size: Some(size),
-            line_height: Some(size * 1.3),
-            font_weight: Some(700.),
-            color: Some(self.common.theme.foreground),
-            margin: Some(glory::style::Edges::all(0.)),
-            ..Style::new().font_family([glory::style::Family::System])
-        };
+        let style = Style::new()
+            .font_family([glory::style::Family::System])
+            .font_size(size)
+            .line_height(size * 1.3)
+            .font_weight(700.)
+            .color(self.common.theme.foreground)
+            .margin(glory::style::Edges::all(0.));
         let (classes, style) =
             self.common
                 .appearance(scope, "sapid-title sapid-toc-heading", style);
@@ -947,18 +947,16 @@ impl NavState {
                 let radius = self.theme.radius;
                 link = link.style(owner.bond(move || {
                     let selected = current.get().is_some();
-                    Style {
-                        background: Some(if selected {
+                    Style::new()
+                        .background(if selected {
                             background
                         } else {
                             glory::style::Color(0, 0, 0, 0)
-                        }),
-                        font_weight: Some(if selected { 700. } else { 400. }),
-                        color: selected.then_some(ink),
-                        radius: Some(radius),
-                        padding: Some(glory::style::Edges::all(4.)),
-                        ..Style::new()
-                    }
+                        })
+                        .font_weight(if selected { 700. } else { 400. })
+                        .with_patch(StylePatch::Color(selected.then_some(ink)))
+                        .radius(radius)
+                        .padding(glory::style::Edges::all(4.))
                 }));
             }
             let nested = glory::ui::view()

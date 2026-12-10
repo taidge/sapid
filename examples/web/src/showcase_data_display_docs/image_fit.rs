@@ -11,17 +11,13 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                 sapid::text()
                     .theme(theme.clone())
                     .content(format!("{fit:?}")),
-                sapid::image(media("alpine-lake-photo.png"))
+                sapid::image(media("alpine-lake-photo.webp"))
                     .theme(theme.clone())
                     .alt(format!("Alpine lake, {fit:?} fit"))
                     .fit(fit)
                     .width(Length::Percent(100.))
                     .height(Length::Px(180.))
-                    .style(Style {
-                        background: Some(theme.surface),
-                        radius: Some(8.),
-                        ..Style::new()
-                    }),
+                    .style(Style::new().background(theme.surface).radius(8.)),
             ))
         })
         .collect::<Vec<_>>(),

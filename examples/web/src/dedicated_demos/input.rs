@@ -12,20 +12,20 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
             let mut style = Style::new()
                 .radius(controls::step_radius(radius.get()))
                 .min_height(Length::Px([30., 36., 42., 50., 60.][index]));
-            style.font_size = Some([12., 14., 16., 18., 20.][index]);
+            style = style.font_size([12., 14., 16., 18., 20.][index]);
             let transparent = glory::style::Color(0, 0, 0, 0);
             match kind.get().as_str() {
                 "filled" => {
-                    style.background = Some(if palette.disabled == palette.input {
+                    style = style.background(if palette.disabled == palette.input {
                         palette.border
                     } else {
                         palette.disabled
                     });
-                    style.border_color = Some(transparent);
+                    style = style.border_color(transparent);
                 }
                 "unstyled" => {
-                    style.background = Some(transparent);
-                    style.border_color = Some(transparent);
+                    style = style.background(transparent);
+                    style = style.border_color(transparent);
                 }
                 _ => {}
             }

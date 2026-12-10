@@ -3,6 +3,7 @@ use crate::appearance::{Common, common_methods, configure, observe};
 use crate::composite;
 use crate::{LocalTime, TimeFormat};
 use glory::style::Style;
+use glory::style::StylePatch;
 use glory::ui::{Result, Widget};
 use glory::{Scope, Vary};
 pub struct TimeValue {
@@ -47,11 +48,11 @@ impl Widget for TimeValue {
                 Err(glory::render::Error::InvalidProps("invalid finite empty time label").into())
             }
         })?;
-        let base = Style {
-            font_size: self.common.theme.label(self.common.size).font_size,
-            color: Some(self.common.theme.foreground),
-            ..Style::new()
-        };
+        let base = Style::new()
+            .with_patch(StylePatch::FontSize(
+                self.common.theme.label(self.common.size).get_font_size(),
+            ))
+            .color(self.common.theme.foreground);
         let mut widget = configure!(
             self.common,
             glory::ui::text(),

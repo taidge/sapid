@@ -122,7 +122,7 @@ fn four_theme_native_images_load_fallback_avatar_text_recovery_and_background_co
                 .descriptor
                 .view()
                 .style
-                .display,
+                .get_display(),
             Some(Display::None)
         );
         app.dispatch(button(app, "Break image"), Event::Activate)
@@ -136,7 +136,7 @@ fn four_theme_native_images_load_fallback_avatar_text_recovery_and_background_co
                 .descriptor
                 .view()
                 .style
-                .display,
+                .get_display(),
             Some(Display::Block)
         );
         app.dispatch(button(app, "Restore image"), Event::Activate)
@@ -150,7 +150,7 @@ fn four_theme_native_images_load_fallback_avatar_text_recovery_and_background_co
                 .descriptor
                 .view()
                 .style
-                .display,
+                .get_display(),
             Some(Display::None)
         );
         assert_eq!(

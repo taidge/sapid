@@ -7,6 +7,7 @@ use glory::render::{
     Direction, Event, EventKind, FocusMode, GridCommand, NodeId, Role, SemanticId, Semantics,
     TableMetadata,
 };
+use glory::style::StylePatch;
 use glory::style::{
     BorderStyle, Display, Edges, FlexDirection, GridPlacement, GridTrack, GridTracks, Length,
     Limit, Overflow, Style, WhiteSpace,
@@ -320,7 +321,7 @@ impl Widget for TimeGrid {
             }
         })?;
         let cols = spec.columns();
-        let height = match self.common.theme.control(self.common.size).min_height {
+        let height = match self.common.theme.control(self.common.size).get_min_height() {
             Some(Length::Px(v)) => v,
             _ => 36.,
         };
@@ -349,13 +350,23 @@ impl Widget for TimeGrid {
         let (classes, appearance) = self.common.appearance(scope, "sapid-time-grid", base);
         let style = scope.bond(move || {
             let mut s = appearance.get();
-            s.display.get_or_insert(Display::Flex);
-            s.flex_direction.get_or_insert(FlexDirection::Column);
-            s.gap.get_or_insert(gap);
-            s.width.get_or_insert(Length::Percent(100.));
-            s.max_width.get_or_insert(Limit::Px(total));
-            s.min_width.get_or_insert(Length::Px(0.));
-            s.overflow_x.get_or_insert(Overflow::Auto);
+            s.apply_patch(StylePatch::Display(s.get_display().or(Some(Display::Flex))));
+            s.apply_patch(StylePatch::FlexDirection(
+                s.get_flex_direction().or(Some(FlexDirection::Column)),
+            ));
+            s.apply_patch(StylePatch::Gap(s.get_gap().or(Some(gap))));
+            s.apply_patch(StylePatch::Width(
+                s.get_width().or(Some(Length::Percent(100.))),
+            ));
+            s.apply_patch(StylePatch::MaxWidth(
+                s.get_max_width().or(Some(Limit::Px(total))),
+            ));
+            s.apply_patch(StylePatch::MinWidth(
+                s.get_min_width().or(Some(Length::Px(0.))),
+            ));
+            s.apply_patch(StylePatch::OverflowX(
+                s.get_overflow_x().or(Some(Overflow::Auto)),
+            ));
             s
         });
         let root = self.common.node_ref.unwrap_or_else(|| scope.cage(None));
@@ -506,16 +517,21 @@ impl Widget for TimeGrid {
                                 .padding(Edges::all(0.));
                             if themed {
                                 let chosen = snap.value == Some(value);
-                                style.background =
-                                    Some(if chosen { theme.accent } else { theme.surface });
-                                style.color = Some(if !styles.allowed(snap, at) {
-                                    theme.disabled_text
-                                } else if chosen {
-                                    theme.on_accent
+                                style.apply_patch(StylePatch::Background(Some(if chosen {
+                                    theme.accent
                                 } else {
-                                    theme.foreground
-                                });
-                                style.font_size = Some(14.);
+                                    theme.surface
+                                })));
+                                style.apply_patch(StylePatch::Color(Some(
+                                    if !styles.allowed(snap, at) {
+                                        theme.disabled_text
+                                    } else if chosen {
+                                        theme.on_accent
+                                    } else {
+                                        theme.foreground
+                                    },
+                                )));
+                                style.apply_patch(StylePatch::FontSize(Some(14.)));
                                 style = style
                                     .border_width(Edges::all(1.))
                                     .border_style(BorderStyle::Solid)

@@ -61,12 +61,12 @@ pub fn form(scope: &Scope, theme: Theme) -> (impl Widget + use<>, State) {
                             horizontal: AffixHorizontal::Left(12.0),
                             vertical: AffixVertical::Top(12.0),
                         })
-                        .style(Style {
-                            background: Some(container_theme.surface),
-                            ..Style::new()
+                        .style(
+                            Style::new()
                                 .width(Length::Px(160.0))
                                 .height(Length::Px(34.0))
-                        })
+                                .background(container_theme.surface),
+                        )
                         .fill(
                             sapid::button()
                                 .theme(container_theme.clone())

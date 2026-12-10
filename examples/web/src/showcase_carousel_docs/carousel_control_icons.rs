@@ -13,15 +13,17 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
         .render_slide(move |index| {
             sapid::box_()
                 .theme(palette.clone())
-                .style(Style {
-                    background: Some(palette.accent),
-                    color: Some(palette.on_accent),
-                    font_size: Some(50.),
-                    font_weight: Some(700.),
-                    align: Some(Align::Center),
-                    justify: Some(Justify::Center),
-                    ..Style::new().display(Display::Flex).height(Length::Px(180.))
-                })
+                .style(
+                    Style::new()
+                        .display(Display::Flex)
+                        .height(Length::Px(180.))
+                        .background(palette.accent)
+                        .color(palette.on_accent)
+                        .font_size(50.)
+                        .font_weight(700.)
+                        .align(Align::Center)
+                        .justify(Justify::Center),
+                )
                 .fill(text().content((index + 1).to_string()))
         })
 }

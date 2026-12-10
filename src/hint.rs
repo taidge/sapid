@@ -1,4 +1,5 @@
 //! Passive descriptions and interactive hover cards over shared host layers.
+use glory::style::StylePatch;
 use std::cell::Cell;
 use std::future::Future;
 use std::rc::{Rc, Weak};
@@ -649,8 +650,8 @@ fn hint_style(common: &Common, kind: Kind) -> Style {
             spread: 0.0,
             color: common.theme.shadow,
         }));
-    style.background = Some(common.theme.surface);
-    style.color = Some(common.theme.foreground);
-    style.border_color = Some(common.theme.border);
+    style.apply_patch(StylePatch::Background(Some(common.theme.surface)));
+    style.apply_patch(StylePatch::Color(Some(common.theme.foreground)));
+    style.apply_patch(StylePatch::BorderColor(Some(common.theme.border)));
     style
 }

@@ -30,11 +30,11 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                             .collect::<String>(),
                     )
                     .theme(theme.clone())
-                    .style(Style {
-                        background: Some(fill),
-                        color: Some(theme.contrasting_foreground(fill, theme.foreground)),
-                        ..Style::new()
-                    })
+                    .style(
+                        Style::new()
+                            .background(fill)
+                            .color(theme.contrasting_foreground(fill, theme.foreground)),
+                    )
             })
             .into_iter()
             .collect::<Vec<_>>(),

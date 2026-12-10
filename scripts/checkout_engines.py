@@ -7,20 +7,22 @@ import tempfile
 from pathlib import Path
 
 
-# Release acceptance also audits registry consumers against these published sources.
-PUBLISHED_TAGS = {
-    "apace": "apace-v0.4.0",
-    "takia": "takia-v0.16.0",
-    "wingy": "wingy-v0.31.2",
-}
+ENGINES = ("apace", "takia", "wingy")
 
 
 def revisions(product, source):
     if source == "published":
-        return PUBLISHED_TAGS
+        record = json.loads((product.parent / "glory/docs/engine-forks.json").read_text(encoding="utf-8"))
+        engines = {engine["name"]: engine for engine in record["forks"]}
+        # Glory records a source checkout override when its build requires a
+        # repository layout newer than the matching published registry crate.
+        return {
+            name: engines[name].get("checkout_rev") or f"{name}-v{engines[name]['version']}"
+            for name in ENGINES
+        }
     manifest = json.loads((product / "deploy/dependencies.json").read_text(encoding="utf-8"))
     pins = manifest["engines"]
-    if set(pins) != set(PUBLISHED_TAGS) or not all(
+    if set(pins) != set(ENGINES) or not all(
         isinstance(pin, str) and re.fullmatch("[0-9a-f]{40}", pin) for pin in pins.values()
     ):
         raise ValueError("Expected a full commit SHA for each coordinated engine")
@@ -32,6 +34,12 @@ def git(directory, *args):
 
 
 def checkout(product, name, revision):
+    if re.fullmatch("[0-9a-f]{40}", revision):
+        refs = [revision]
+    elif re.fullmatch(rf"{name}-v\d+\.\d+\.\d+", revision):
+        refs = ["tag", revision]
+    else:
+        raise ValueError(f"{name}: invalid engine revision {revision!r}")
     directory = product.parent / name
     if not directory.exists():
         with tempfile.TemporaryDirectory(dir=product.parent) as temp:
@@ -39,7 +47,6 @@ def checkout(product, name, revision):
             staging.mkdir()
             git(staging, "init", "--quiet")
             git(staging, "remote", "add", "origin", f"https://github.com/glory-rs/{name}.git")
-            refs = ["tag", revision] if revision == PUBLISHED_TAGS[name] else [revision]
             git(staging, "fetch", "--quiet", "--depth=1", "origin", *refs)
             git(staging, "checkout", "--quiet", "--detach", "FETCH_HEAD")
             staging.rename(directory)

@@ -1,24 +1,15 @@
+use glory::style::StylePatch;
 use glory::prelude::*;
 pub fn demo(theme: sapid::Theme) -> impl Widget {
     widget(move |scope| {
         let saved = scope.cage(false);
         let text = theme.typography(sapid::TypographyRole::Control, sapid::Size::Medium);
         let control = theme.tokens.control(sapid::Size::Medium);
-        let target_style = Style {
-            font_size: Some(text.font_size),
-            line_height: Some(text.line_height),
-            font_weight: text.weight,
-            min_height: Some(Length::Px(control.min_height)),
-            font_family: Some(vec![glory::style::Family::System]),
-            color: Some(theme.foreground),
-            background: Some(theme.surface),
-            border_color: Some(theme.border),
-            ..Style::new()
+        let target_style = Style::new()
                 .padding(Edges::all(8.))
                 .border_width(Edges::all(1.))
                 .border_style(BorderStyle::Solid)
-                .radius(theme.radius)
-        };
+                .radius(theme.radius).font_size(text.font_size).line_height(text.line_height).with_patch(StylePatch::FontWeight(text.weight)).min_height(Length::Px(control.min_height)).font_family(vec![glory::style::Family::System]).color(theme.foreground).background(theme.surface).border_color(theme.border);
         sapid::stack()
             .theme(theme.clone())
             .gap(12.)

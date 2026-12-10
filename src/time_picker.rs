@@ -7,6 +7,7 @@ use crate::{
     TimeFormat, TimeGridSpec, TimeParts, TimePickerDraft, TimePickerStatus, TimePrecision,
 };
 use glory::render::{Event, EventKind, NodeId, PopupKind, Role, Semantics};
+use glory::style::StylePatch;
 use glory::style::{Display, FlexDirection, Length, Limit, Overflow, Style};
 use glory::ui::{Result, WeakScope, Widget};
 use glory::{Cage, Scope, Vary};
@@ -1011,9 +1012,13 @@ impl Widget for TimePicker {
         );
         let style = scope.bond(move || {
             let mut style = appearance.get();
-            style.display.get_or_insert(Display::Flex);
-            style.flex_direction.get_or_insert(FlexDirection::Column);
-            style.gap.get_or_insert(8.);
+            style.apply_patch(StylePatch::Display(
+                style.get_display().or(Some(Display::Flex)),
+            ));
+            style.apply_patch(StylePatch::FlexDirection(
+                style.get_flex_direction().or(Some(FlexDirection::Column)),
+            ));
+            style.apply_patch(StylePatch::Gap(style.get_gap().or(Some(8.))));
             style
         });
         let metadata = crate::field::control_metadata(

@@ -16,7 +16,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
 fn portrait(theme: sapid::Theme, alternate: bool, round: bool) -> impl Widget {
     let media = option_env!("SAPID_SHOWCASE_MEDIA").unwrap_or("/assets");
     let file = if alternate {
-        "team-member-photo.png"
+        "team-member-photo.webp"
     } else {
         "menu-user-avatar.png"
     };

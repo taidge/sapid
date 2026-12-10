@@ -1,6 +1,7 @@
 //! Projection retains only current paths and numeric live keys, never visited JSON.
 use super::State;
 use crate::{JsonKind, JsonTree, TreeKind, TreeNode};
+use glory::style::StylePatch;
 
 use glory::style::{Length, Overflow, Style};
 use glory::ui::{Result, Widget};
@@ -172,7 +173,7 @@ pub(super) fn show(state: Rc<State>, projection: Cage<Rc<Projection>>, scope: &S
                 let mut style = Style::new()
                     .min_width(Length::Px(0.))
                     .overflow_x(Overflow::Auto);
-                style.grow = Some(1.);
+                style.apply_patch(StylePatch::Grow(Some(1.)));
                 let label_state = state.clone();
                 glory::ui::view()
                     .class("sapid-json-tree-label")

@@ -335,7 +335,7 @@ impl Render for HostRender {
     fn style_profile(&self) -> glory::style::Profile {
         glory::style::Profile::RECORD
     }
-    fn apply(&mut self, mutations: &[Mutation]) -> Result<Receipt, glory::render::Error> {
+    fn apply(&mut self, mutations: &[Mutation]) -> Result<Receipt, glory::render::ApplyError> {
         self.memory.apply(mutations)
     }
     fn action(&mut self, action: Action) -> Result<(), glory::render::Error> {
@@ -520,11 +520,11 @@ fn unstyled_dynamic_tabs_keep_structural_layout_roles_and_explicit_overrides() {
     let tree = app.tree();
     let root = tree.node(root).unwrap().descriptor.view();
     assert!(root.classes.iter().any(|class| class == "custom-tabs"));
-    assert_eq!(root.style.gap, Some(23.));
-    assert_eq!(root.style.display, None);
+    assert_eq!(root.style.get_gap(), Some(23.));
+    assert_eq!(root.style.get_display(), None);
     let list = tree.node(list).unwrap().descriptor.view();
-    assert_eq!(list.style.display, Some(Display::Flex));
-    assert_eq!(list.style.flex_direction, Some(FlexDirection::Column));
+    assert_eq!(list.style.get_display(), Some(Display::Flex));
+    assert_eq!(list.style.get_flex_direction(), Some(FlexDirection::Column));
     assert_eq!(
         tree.node(trigger).unwrap().descriptor.view().style,
         &Style::new()

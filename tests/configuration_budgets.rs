@@ -226,7 +226,7 @@ fn document_item_explicit_theme_and_size_remain_effective_after_parent_inheritan
     let item = tree.node(root).unwrap().children[0];
     let descriptor = tree.node(item).unwrap().descriptor.view();
     assert_eq!(
-        descriptor.style.color,
+        descriptor.style.get_color(),
         Some(sapid::Theme::blue_light().foreground)
     );
     assert!(
@@ -250,7 +250,7 @@ fn document_item_explicit_theme_and_size_remain_effective_after_parent_inheritan
     let pair = tree.node(root).unwrap().children[0];
     let term = tree.node(pair).unwrap().children[0];
     assert_eq!(
-        tree.node(term).unwrap().descriptor.view().style.color,
+        tree.node(term).unwrap().descriptor.view().style.get_color(),
         Some(sapid::Theme::blue_light().foreground)
     );
 }

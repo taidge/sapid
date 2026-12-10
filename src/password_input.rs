@@ -205,18 +205,18 @@ impl Widget for PasswordInput {
                 }
             });
         if !unstyled {
-            toggle = toggle.style(Style {
-                align: Some(Align::Center),
-                justify: Some(Justify::Center),
-                background: Some(Color(0, 0, 0, 0)),
-                ..Style::new()
+            toggle = toggle.style(
+                Style::new()
                     .display(Display::InlineFlex)
                     .width(Length::Px(button_size))
                     .height(Length::Px(button_size))
                     .padding(Edges::all(0.))
                     .border_width(Edges::all(0.))
                     .radius(theme.radius)
-            });
+                    .align(Align::Center)
+                    .justify(Justify::Center)
+                    .background(Color(0, 0, 0, 0)),
+            );
         }
         std::mem::take(&mut self.input)
             .purpose(purpose)

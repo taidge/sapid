@@ -17,14 +17,12 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                 .variant(sapid::BadgeVariant::Solid)
                 .content("1")
                 .style(
-                    Style {
-                        justify: Some(Justify::Center),
-                        ..Style::new()
-                    }
-                    .width(Length::Px(side))
-                    .height(Length::Px(side))
-                    .radius(side / 2.)
-                    .padding(Edges::all(0.)),
+                    Style::new()
+                        .justify(Justify::Center)
+                        .width(Length::Px(side))
+                        .height(Length::Px(side))
+                        .radius(side / 2.)
+                        .padding(Edges::all(0.)),
                 )
         })
         .collect::<Vec<_>>(),
