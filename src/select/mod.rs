@@ -1,6 +1,10 @@
 //! A focus-preserving listbox over intrinsic combobox/option refinements.
 use glory::style::StylePatch;
-use std::{cell::RefCell, collections::BTreeMap, rc::Rc};
+use std::{
+    cell::RefCell,
+    collections::{BTreeMap, HashMap},
+    rc::Rc,
+};
 
 use glory::render::{
     ChoiceCommand, ComboboxKind, Event, EventKind, FocusMode, FormControl, Layer, LayerFocus,
@@ -868,6 +872,21 @@ impl Widget for Select {
                 )
                 .show_in(&items_scope)?;
         }
+        let option_class = format!("sapid-select-option {}", self.common.theme.class());
+        let option_base_style = if self.common.unstyled {
+            Style::new()
+        } else {
+            self.common
+                .theme
+                .control(self.common.size)
+                .border_width(Edges::all(0.0))
+                .background(Color(0, 0, 0, 0))
+        };
+        let initial_selected = selected.get_untracked();
+        let initial_active = state.cursor.current().ok().flatten();
+        let option_total = config.options().count();
+        let mut selected_slots = HashMap::with_capacity(option_total);
+        let mut active_slots = Vec::with_capacity(option_total);
         for entry in config.entries.iter() {
             match entry {
                 SelectEntry::Option(option) => mount_option(
@@ -879,10 +898,16 @@ impl Widget for Select {
                         key: &self.key,
                         owner: &panel_id,
                         common: &self.common,
+                        option_class: &option_class,
+                        base_style: &option_base_style,
                         content: self.option_content.get(option.key.as_str()),
                         check_position: self.check_position,
                         aligned_labels: self.aligned_labels,
+                        initial_selected: initial_selected.as_deref(),
+                        initial_active: initial_active.as_ref(),
                     },
+                    &mut selected_slots,
+                    &mut active_slots,
                 )?,
                 entry => {
                     let SelectEntry::Group(group) = entry else {
@@ -912,16 +937,59 @@ impl Widget for Select {
                                 key: &self.key,
                                 owner: &panel_id,
                                 common: &self.common,
+                                option_class: &option_class,
+                                base_style: &option_base_style,
                                 content: self.option_content.get(option.key.as_str()),
                                 check_position: self.check_position,
                                 aligned_labels: self.aligned_labels,
+                                initial_selected: initial_selected.as_deref(),
+                                initial_active: initial_active.as_ref(),
                             },
+                            &mut selected_slots,
+                            &mut active_slots,
                         )?;
                     }
                     items_scope.retain(group_scope)?;
                 }
             }
         }
+        let mut prev_selected = initial_selected;
+        scope.structural(move || {
+            let next = selected.get();
+            if next == prev_selected {
+                return;
+            }
+            if let Some(old) = prev_selected.take()
+                && let Some(slot) = selected_slots.get(&old)
+            {
+                let _ = slot.try_revise(|v| *v = false);
+            }
+            if let Some(cur) = next.as_ref()
+                && let Some(slot) = selected_slots.get(cur)
+            {
+                let _ = slot.try_revise(|v| *v = true);
+            }
+            prev_selected = next;
+        });
+        let cursor_state = state.clone();
+        let mut prev_active = initial_active;
+        scope.structural(move || {
+            let next = cursor_state.cursor.current().ok().flatten();
+            if next == prev_active {
+                return;
+            }
+            if let Some(old) = prev_active.take()
+                && let Some((_, slot)) = active_slots.iter().find(|(m, _)| m == &old)
+            {
+                let _ = slot.try_revise(|v| *v = false);
+            }
+            if let Some(cur) = next.as_ref()
+                && let Some((_, slot)) = active_slots.iter().find(|(m, _)| m == cur)
+            {
+                let _ = slot.try_revise(|v| *v = true);
+            }
+            prev_active = next;
+        });
         content.retain(items_scope)?;
         let form_meta = metadata;
         let proxy_meta = scope.bond(move || {

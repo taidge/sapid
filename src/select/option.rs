@@ -29,9 +29,13 @@ pub(super) struct OptionPresentation<'a> {
     pub(super) key: &'a str,
     pub(super) owner: &'a SemanticId,
     pub(super) common: &'a Common,
+    pub(super) option_class: &'a str,
+    pub(super) base_style: &'a Style,
     pub(super) content: Option<&'a SelectOptionContent>,
     pub(super) check_position: SelectCheckPosition,
     pub(super) aligned_labels: bool,
+    pub(super) initial_selected: Option<&'a str>,
+    pub(super) initial_active: Option<&'a crate::collection::CollectionMember>,
 }
 
 pub(super) fn mount_option(
@@ -40,14 +44,20 @@ pub(super) fn mount_option(
     option: &glory::render::SelectOption,
     group_disabled: bool,
     presentation: OptionPresentation<'_>,
+    selected_slots: &mut HashMap<String, Cage<bool>>,
+    active_slots: &mut Vec<(crate::collection::CollectionMember, Cage<bool>)>,
 ) -> Result {
     let OptionPresentation {
         key,
         owner,
         common,
+        option_class,
+        base_style,
         content,
         check_position,
         aligned_labels,
+        initial_selected,
+        initial_active,
     } = presentation;
     let parent = scope;
     let item_scope = parent.child()?;
@@ -62,9 +72,11 @@ pub(super) fn mount_option(
         enabled,
         option.label.clone(),
     )?;
-    let selected = state.selected;
-    let option_key = option.key.as_str().to_owned();
-    let check_key = option_key.clone();
+    let option_key = option.key.as_str();
+    let is_selected = scope.cage(initial_selected == Some(option_key));
+    selected_slots.insert(option_key.to_owned(), is_selected);
+    let is_active = scope.cage(initial_active == Some(&member));
+    active_slots.push((member.clone(), is_active));
     let semantic_owner = owner.clone();
     let metadata = scope.bond(move || {
         Some(Box::new(Semantics {
@@ -72,42 +84,37 @@ pub(super) fn mount_option(
             option: Some(OptionSemantics {
                 owner: semantic_owner.clone(),
             }),
-            selected: Some(selected.get().as_deref() == Some(&option_key)),
+            selected: Some(is_selected.get()),
             ..Default::default()
         }))
     });
     let controller = state.clone();
     let weak = scope.downgrade();
-    let choose_key = option.key.as_str().to_owned();
+    let choose_key = option_key.to_owned();
     let pointer = state.clone();
     let weak_pointer = scope.downgrade();
-    let pointer_member = member.clone();
-    let mut base = if common.unstyled {
-        Style::new()
+    let pointer_member = member;
+    let style: Vary<Style> = if common.unstyled {
+        Style::new().into()
     } else {
-        common.theme.control(common.size)
+        let base = base_style.clone();
+        let accent = common.theme.accent_soft;
+        let foreground = common.theme.accent_text;
+        scope
+            .bond(move || {
+                let mut value = base.clone();
+                if is_active.get() {
+                    value.apply_patch(StylePatch::Background(Some(accent)));
+                    value.apply_patch(StylePatch::Color(Some(foreground)));
+                }
+                value
+            })
+            .into()
     };
-    if !common.unstyled {
-        base.apply_patch(StylePatch::BorderWidth(Some(Edges::all(0.0))));
-        base.apply_patch(StylePatch::Background(Some(Color(0, 0, 0, 0))));
-    }
-    let styled = state.clone();
-    let styled_member = member.clone();
-    let accent = common.theme.accent_soft;
-    let foreground = common.theme.accent_text;
-    let plain = common.unstyled;
-    let style = scope.bond(move || {
-        let mut value = base.clone();
-        if !plain && styled.cursor.current().ok().flatten().as_ref() == Some(&styled_member) {
-            value.apply_patch(StylePatch::Background(Some(accent)));
-            value.apply_patch(StylePatch::Color(Some(foreground)));
-        }
-        value
-    });
     let mut option_button = glory::ui::button()
         .label(option.label.clone())
         .focus(FocusMode::Programmatic)
-        .class(format!("sapid-select-option {}", common.theme.class()))
+        .class(option_class.to_owned())
         .style(style)
         .semantics(metadata)
         .node_ref(reference)
@@ -136,7 +143,7 @@ pub(super) fn mount_option(
             }
         });
     if content.is_some() || check_position != SelectCheckPosition::Hidden {
-        let checked = scope.bond(move || selected.get().as_deref() == Some(check_key.as_str()));
+        let checked = scope.bond(move || is_selected.get());
         let check = || option_check(scope, checked, aligned_labels);
         let mut row: Vec<Box<dyn Widget>> = Vec::with_capacity(4);
         if check_position == SelectCheckPosition::Left {
