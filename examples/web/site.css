@@ -612,9 +612,10 @@ html,body{margin:0;padding:0}
 .sapid-site .site-choice-input.site-choice-outline input:is(:checked,[type=checkbox]:indeterminate)::after{border-color:currentColor!important}
 .sapid-site .site-choice-input.sapid-radio.site-choice-outline input:checked::after{background:currentColor}
 .sapid-site .site-choice-input.sapid-chip{gap:8px;padding:5px 12px;box-shadow:none}
-.sapid-site .site-choice-input.sapid-chip:has(input:checked){background:currentColor;-webkit-text-fill-color:white}
-.sapid-site .site-choice-input.sapid-chip.site-choice-outline:has(input:checked){background:var(--sp-input);-webkit-text-fill-color:currentColor;border:1px solid currentColor}
-.sapid-site .site-choice-input.sapid-chip.site-choice-light:has(input:checked){background:color-mix(in srgb,currentColor 15%,var(--sp-input));-webkit-text-fill-color:currentColor}
+/* The playground's checked variants override the chip's inline base background. */
+.sapid-site .site-choice-input.sapid-chip:has(input:checked){background:currentColor!important;-webkit-text-fill-color:white}
+.sapid-site .site-choice-input.sapid-chip.site-choice-outline:has(input:checked){background:var(--sp-input)!important;-webkit-text-fill-color:currentColor;border:1px solid currentColor}
+.sapid-site .site-choice-input.sapid-chip.site-choice-light:has(input:checked){background:color-mix(in srgb,currentColor 15%,var(--sp-input))!important;-webkit-text-fill-color:currentColor}
 .sapid-site .site-choice-input.sapid-chip:is(.site-choice-outline,.site-choice-light)::before{border-color:currentColor}
 .sapid-site .site-choice-input .sapid-switch-track{border-radius:inherit!important}
 .sapid-site .site-choice-input input:disabled{opacity:.55}

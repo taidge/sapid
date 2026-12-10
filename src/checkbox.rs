@@ -16,6 +16,7 @@ pub struct Checkbox {
     required: Vary<bool>,
     readonly: Vary<bool>,
     invalid: Vary<bool>,
+    pill: bool,
 }
 
 pub fn checkbox() -> Checkbox {
@@ -28,11 +29,16 @@ pub fn checkbox() -> Checkbox {
         required: false.into(),
         readonly: false.into(),
         invalid: false.into(),
+        pill: false,
     }
 }
 
 impl Checkbox {
     common_methods!();
+    pub(crate) fn pill(mut self) -> Self {
+        self.pill = true;
+        self
+    }
     pub fn field(mut self, field: crate::FieldControl) -> Self {
         self.common.theme = field.theme.clone();
         self.common.size = field.size;
@@ -95,7 +101,26 @@ impl Widget for Checkbox {
             self.readonly.clone(),
             self.invalid.clone(),
         );
-        if !self.common.unstyled && (enabled.is_reactive() || !enabled.try_get()?) {
+        if self.pill && !self.common.unstyled {
+            let active = enabled.clone();
+            let own = self.common.style.clone();
+            let theme = self.common.theme.clone();
+            let checked = control.source.clone();
+            let states = metadata.clone();
+            self.common.style = scope
+                .bond(move || {
+                    let invalid = states.get().is_some_and(|s| s.invalid);
+                    let mut style = crate::appearance::merge(
+                        crate::chip::pill_style(&theme, checked.get(), invalid),
+                        own.get(),
+                    );
+                    if !active.get() && style.get_color().is_none() {
+                        style = style.color(theme.disabled_text);
+                    }
+                    style
+                })
+                .into();
+        } else if !self.common.unstyled && (enabled.is_reactive() || !enabled.try_get()?) {
             let active = enabled.clone();
             let own = self.common.style.clone();
             let color = self.common.theme.disabled_text;

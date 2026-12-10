@@ -27,7 +27,14 @@ const {matrix,chromium,base,outputPath,writeReport}=require('./showcase-browser-
     const controlled=detail('Controlled selection and unavailable members'),first=controlled.getByRole('radio',{name:'Standard',exact:true}),next=controlled.getByRole('radio',{name:'Express',exact:true});await next.click();await tick();assert(await first.isChecked());await controlled.getByRole('checkbox',{name:'Accept delivery changes',exact:true}).check();await first.focus();await first.press('ArrowDown');await tick();assert(await next.isChecked());assert(await controlled.getByRole('radio',{name:'Unavailable',exact:true}).isDisabled());
     const states=detail('Descriptions, read-only and errors');const readonly=states.getByRole('radiogroup',{name:'Saved delivery',exact:true});await readonly.getByRole('radio',{name:'Express',exact:true}).click();await tick();assert(await readonly.getByRole('radio',{name:'Standard',exact:true}).isChecked());
    }else if(slug==='chip'){
-    const chip=primary.getByRole('checkbox',{name:'Awesome chip',exact:true});assert(await chip.isChecked());await primary.getByText('Awesome chip',{exact:true}).click();assert(!(await chip.isChecked()));
+    const chip=primary.getByRole('checkbox',{name:'Awesome chip',exact:true});assert(await chip.isChecked());
+    const filled=await chip.evaluate(input=>{
+      const style=getComputedStyle(input.closest('.sapid-chip'));
+      return {background:style.backgroundColor,accent:style.color,text:style.webkitTextFillColor};
+    });
+    assert.equal(filled.background,filled.accent);
+    assert.notEqual(filled.text,filled.background);
+    await primary.getByText('Awesome chip',{exact:true}).click();assert(!(await chip.isChecked()));
     const modes=detail('Single, multiple and clearing selection'),single=modes.getByRole('radiogroup',{name:'One language',exact:true});await single.getByRole('radio',{name:'Rust',exact:true}).click();assert(await single.getByRole('radio',{name:'Rust',exact:true}).isChecked());await modes.getByRole('button',{name:'Clear single selection',exact:true}).click();await tick();assert.equal(await single.locator('input:checked').count(),0);await single.getByRole('radio',{name:'Wasm',exact:true}).click();assert(await single.getByRole('radio',{name:'Wasm',exact:true}).isChecked());
     const multiple=modes.getByRole('group',{name:'Several languages',exact:true});await multiple.getByRole('checkbox',{name:'Rust',exact:true}).uncheck();await tick();assert.equal(await multiple.locator('input:checked').count(),0);await multiple.getByRole('checkbox',{name:'Wasm',exact:true}).focus();await page.keyboard.press('Space');await tick();assert(await multiple.getByRole('checkbox',{name:'Wasm',exact:true}).isChecked());
     const states=detail('Long labels, read-only and disabled'),readonly=states.getByRole('checkbox',{name:'Read-only chip',exact:true});await readonly.click();await tick();assert(await readonly.isChecked());assert(await states.getByRole('checkbox',{name:'Disabled chip',exact:true}).isDisabled());const long=states.locator('.sapid-chip').first(),r=await long.boundingBox();assert(r.x+r.width<=width+1);assert(r.height<200);
