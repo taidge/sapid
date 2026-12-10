@@ -114,6 +114,13 @@ HTML and ordinary `impl Widget` factories compose without a second widget API.
 The [DSL guide](docs/dsl.md) covers children, controlled inputs, keyed lists and
 shared browser/SSR/native examples.
 
+### Prelude imports
+
+Use `box_()` to construct the Sapid layout widget, or import `sapid::Box`
+explicitly when naming its type. A glob import of `sapid::prelude` leaves
+`Box` available for the standard-library type. Import `BLUE`, `GREEN`
+and widget budget constants explicitly from `sapid` where needed.
+
 ## Find your widgets
 
 The inventory covers **219 upstream entries across 129 work items**. Completion

@@ -1,7 +1,7 @@
 #![cfg(feature = "dates")]
 use glory::prelude::*;
 use glory::render::{NodeId, Props};
-use sapid::prelude::*;
+use sapid::{MAX_EXCLUDED_PERIODS, prelude::*};
 use std::{cell::Cell, rc::Rc};
 fn d(s: &str) -> CivilDate {
     CivilDate::parse_iso(s).unwrap()
