@@ -1,21 +1,16 @@
 //! Editable wall-clock drafts over one bounded actual Input.
 use crate::appearance::{Common, common_methods};
-use crate::composite::{self, Callback, Observers};
+use crate::composite;
+use crate::draft_input::{DraftCallbacks, DraftSession, DraftSpec};
 use crate::field::control_metadata;
-use crate::state::{Control, Dirty, Value};
+use crate::state::Value;
 use crate::time_model::*;
 use crate::{FieldControl, LocalTime};
-use glory::render::{
-    Event, EventKind, InputEdit, InputEditCapture, InputEditRejection, SemanticId, Semantics,
-};
+use glory::render::{InputEditCapture, SemanticId, Semantics};
 use glory::style::StylePatch;
 use glory::style::{Display, FlexDirection, Length, Style};
-use glory::ui::{Result, WeakScope, Widget};
+use glory::ui::{Result, Widget};
 use glory::{Cage, Scope, Vary};
-use std::{
-    cell::{Cell, RefCell},
-    rc::Rc,
-};
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TimeInputDraft {
     pub text: String,
@@ -28,31 +23,10 @@ struct Snapshot {
     enabled: bool,
     metadata: Semantics,
 }
-struct Pending {
-    text: String,
-    status: TimeDraftStatus,
-    proposal: Option<Option<LocalTime>>,
-    baseline: Option<LocalTime>,
-    commit: bool,
-}
-struct Controller {
-    owner: glory::core::InstanceId,
-    weak: WeakScope,
-    live: Cell<bool>,
-    control: Control<Option<LocalTime>>,
+struct TimeSpec {
+    source: Vary<Option<LocalTime>>,
     accepted: Cage<Snapshot>,
-    draft: Cage<TimeInputDraft>,
-    dirty: Dirty,
     format: TimeFormat,
-    pending: RefCell<Option<Pending>>,
-    composing: Cell<bool>,
-    composition_base: Cell<Option<Option<LocalTime>>>,
-    ended: Cell<bool>,
-    echo: RefCell<Option<(u64, String)>>,
-    changed: Callback<Option<LocalTime>>,
-    committed: Callback<Option<LocalTime>>,
-    draft_changed: Callback<TimeInputDraft>,
-    rejected: Callback<TimeDraftStatus>,
 }
 fn invalid() -> glory::ui::Error {
     glory::render::Error::InvalidProps("invalid bounded wall-clock time input").into()
@@ -65,14 +39,15 @@ fn text(value: Option<LocalTime>, format: TimeFormat) -> String {
 fn status(value: Option<LocalTime>) -> TimeDraftStatus {
     value.map_or(TimeDraftStatus::Empty, TimeDraftStatus::Valid)
 }
-impl Controller {
-    fn ensure(&self) -> Result {
-        if self.live.get() && self.owner.is_alive() {
-            Ok(())
-        } else {
-            Err(glory::ui::Error::Gone)
-        }
-    }
+impl DraftSpec for TimeSpec {
+    type Value = Option<LocalTime>;
+    type Status = TimeDraftStatus;
+    type Draft = TimeInputDraft;
+
+    const MAX_BYTES: usize = MAX_TIME_DRAFT_BYTES;
+    const TOO_LONG: TimeDraftStatus = TimeDraftStatus::TooLong;
+    const INVALID: TimeDraftStatus = TimeDraftStatus::Invalid;
+
     fn writable(&self) -> Result<bool> {
         Ok(self
             .accepted
@@ -80,7 +55,7 @@ impl Controller {
     }
     fn current(&self) -> Result<Option<LocalTime>> {
         let snapshot = self.accepted.try_get()?;
-        let value = self.control.source.try_get()?;
+        let value = self.source.try_get()?;
         Ok(
             if value.is_none_or(|d| snapshot.bounds.contains(d) && self.format.validate(d).is_ok())
             {
@@ -90,172 +65,27 @@ impl Controller {
             },
         )
     }
+    fn accepted_value(&self) -> Result<Option<LocalTime>> {
+        Ok(self.accepted.try_with(|s| s.value)?)
+    }
+    fn format(&self, value: Option<LocalTime>) -> String {
+        text(value, self.format)
+    }
+    fn valid_status(&self, value: Option<LocalTime>) -> TimeDraftStatus {
+        status(value)
+    }
     fn classify(&self, value: &str) -> Result<TimeDraftStatus> {
         let bounds = self.accepted.try_with(|s| s.bounds)?;
-        let parsed = classify_time_draft(value, self.format, bounds);
-        self.ensure()?;
-        Ok(parsed)
+        Ok(classify_time_draft(value, self.format, bounds))
     }
-    fn reject(&self, reason: TimeDraftStatus) -> Result {
-        self.rejected.emit(self.owner, reason);
-        self.ensure()?;
-        let value = self.current()?;
-        let draft = TimeInputDraft {
-            text: text(value, self.format),
-            status: reason,
-        };
-        self.draft.try_revise(|d| *d = draft.clone())?;
-        self.draft_changed.emit(self.owner, draft);
-        self.ensure()?;
-        self.pending.borrow_mut().replace(Pending {
-            text: text(value, self.format),
-            status: reason,
-            proposal: Some(value),
-            baseline: value,
-            commit: false,
-        });
-        self.dirty.touch()
+    fn proposal(status: TimeDraftStatus) -> Option<Option<LocalTime>> {
+        status.proposal()
     }
-    fn edit(&self, edit: &InputEdit) -> Result {
-        self.ensure()?;
-        if !self.writable()? {
-            return Ok(());
-        }
-        let InputEdit::Value {
-            value,
-            revision,
-            composing,
-            ..
-        } = edit
-        else {
-            return self.reject(match edit {
-                InputEdit::Rejected {
-                    reason: InputEditRejection::TooLong,
-                    ..
-                } => TimeDraftStatus::TooLong,
-                _ => TimeDraftStatus::Invalid,
-            });
-        };
-        if *composing {
-            if self.composition_base.get().is_none() {
-                self.composition_base.set(Some(self.current()?));
-            }
-            self.composing.set(true);
-            return Ok(());
-        }
-        let echo = self.echo.borrow_mut().take();
-        if echo
-            .as_ref()
-            .is_some_and(|(r, v)| r == revision && v == value)
-        {
-            return Ok(());
-        }
-        let ended = self.ended.replace(false) || self.composing.replace(false);
-        self.composing.set(false);
-        let baseline = self.current()?;
-        let parsed = self.classify(value)?;
-        let proposal = parsed.proposal();
-        let draft = TimeInputDraft {
-            text: value.clone(),
-            status: parsed,
-        };
-        self.draft.try_revise(|d| *d = draft.clone())?;
-        self.pending.borrow_mut().replace(Pending {
-            text: value.clone(),
-            status: parsed,
-            proposal,
-            baseline,
-            commit: false,
-        });
-        self.draft_changed.emit(self.owner, draft);
-        self.ensure()?;
-        if let Some(next) = proposal {
-            self.control.accept(&next)?;
-            self.changed.emit(self.owner, next);
-            self.ensure()?;
-        }
-        self.dirty.touch()?;
-        if ended {
-            self.echo.borrow_mut().replace((*revision, value.clone()));
-        }
-        Ok(())
+    fn make_draft(text: String, status: TimeDraftStatus) -> TimeInputDraft {
+        TimeInputDraft { text, status }
     }
-    fn commit(&self, value: &str) -> Result {
-        self.ensure()?;
-        if self.composing.get() || !self.writable()? {
-            return Ok(());
-        }
-        if value.len() > MAX_TIME_DRAFT_BYTES {
-            return self.reject(TimeDraftStatus::TooLong);
-        }
-        let draft = self.draft.try_get()?;
-        let parsed = if draft.text == value {
-            draft.status
-        } else {
-            self.classify(value)?
-        };
-        let Some(next) = parsed.proposal() else {
-            self.rejected.emit(self.owner, parsed);
-            self.ensure()?;
-            self.pending.borrow_mut().replace(Pending {
-                text: value.to_owned(),
-                status: parsed,
-                proposal: None,
-                baseline: self.current()?,
-                commit: false,
-            });
-            return self.dirty.touch();
-        };
-        self.control.accept(&next)?;
-        self.pending.borrow_mut().replace(Pending {
-            text: value.to_owned(),
-            status: parsed,
-            proposal: Some(next),
-            baseline: self.current()?,
-            commit: true,
-        });
-        self.committed.emit(self.owner, next);
-        self.ensure()?;
-        self.dirty.touch()
-    }
-    fn event(&self, event: &Event) -> Result {
-        match event {
-            Event::InputEdit(edit) => self.edit(edit),
-            Event::Commit { value, .. } => self.commit(value),
-            Event::Composition { active } => {
-                self.composing.set(*active);
-                self.ended.set(!active);
-                if *active {
-                    self.composition_base.set(Some(self.current()?));
-                } else {
-                    self.composition_base.set(None);
-                }
-                if *active {
-                    self.echo.borrow_mut().take();
-                } else {
-                    self.dirty.touch()?;
-                }
-                Ok(())
-            }
-            _ => Ok(()),
-        }
-    }
-    fn report(&self, result: Result) {
-        if let Err(error) = result
-            && let Some(scope) = self.weak.upgrade()
-        {
-            scope.report_error(error);
-        }
-    }
-    fn retire(&self) {
-        self.live.set(false);
-        self.composition_base.set(None);
-        self.pending.borrow_mut().take();
-        self.echo.borrow_mut().take();
-        self.changed.clear();
-        self.committed.clear();
-        self.draft_changed.clear();
-        self.rejected.clear();
+    fn draft_parts(draft: &TimeInputDraft) -> (&str, TimeDraftStatus) {
+        (&draft.text, draft.status)
     }
 }
 /// One actual editable Input with exact finite wall-clock display formatting.
@@ -399,6 +229,7 @@ impl Widget for TimeInput {
             metadata
         };
         let form_name = composite::form_name(scope, &self.form_name)?;
+        let source_value = value.clone();
         let source = scope.bond(move || {
             let mut metadata = metadata.get().map(|s| *s).unwrap_or_default();
             metadata.input_edit = Some(InputEditCapture {
@@ -411,7 +242,7 @@ impl Widget for TimeInput {
                 });
             }
             Snapshot {
-                value: value.get(),
+                value: source_value.get(),
                 bounds: bounds.get(),
                 enabled: enabled.get(),
                 metadata,
@@ -426,38 +257,22 @@ impl Widget for TimeInput {
                 Err(invalid())
             }
         })?;
-        let initial = accepted.try_with(|s| s.value)?;
-        let initial_text = text(initial, format);
-        let draft = scope.cage(TimeInputDraft {
-            text: initial_text.clone(),
-            status: status(initial),
-        });
-        let dirty = Dirty::new(scope);
-        let state = Rc::new(Controller {
-            owner: scope.id(),
-            weak: scope.downgrade(),
-            live: Cell::new(true),
+        let (state, initial_text) = DraftSession::new(
+            scope,
             control,
-            accepted,
-            draft,
-            dirty: dirty.clone(),
-            format,
-            pending: RefCell::new(None),
-            composing: Cell::new(false),
-            composition_base: Cell::new(None),
-            ended: Cell::new(false),
-            echo: RefCell::new(None),
-            changed: Callback::new(self.changed.take()),
-            committed: Callback::new(self.committed.take()),
-            draft_changed: Callback::new(self.draft_changed.take()),
-            rejected: Callback::new(self.rejected.take()),
-        });
-        let cleanup = Rc::downgrade(&state);
-        scope.on_cleanup(move || {
-            if let Some(s) = cleanup.upgrade() {
-                s.retire();
-            }
-        })?;
+            TimeSpec {
+                source: value,
+                accepted,
+                format,
+            },
+            DraftCallbacks {
+                changed: self.changed.take(),
+                committed: self.committed.take(),
+                draft_changed: self.draft_changed.take(),
+                rejected: self.rejected.take(),
+            },
+        )?;
+        let draft = state.draft();
         let wrapper = scope.cage(None);
         glory::ui::view()
             .class("sapid-time-input-group")
@@ -516,77 +331,10 @@ impl Widget for TimeInput {
         if let Some(name) = self.common.name.take() {
             input = input.name(name);
         }
-        for kind in [
-            EventKind::InputEdit,
-            EventKind::Commit,
-            EventKind::Composition,
-        ] {
-            let s = state.clone();
-            let observers = Observers::new(self.common.handlers.remove(&kind).unwrap_or_default());
-            let cleanup = observers.clone();
-            scope.on_cleanup(move || cleanup.clear())?;
-            input = input.on(kind, move |e| {
-                if s.ensure().is_ok() {
-                    s.report(s.event(&e));
-                    observers.emit(s.owner, e);
-                }
-            });
-        }
-        for (kind, mut handlers) in std::mem::take(&mut self.common.handlers) {
-            let owner = scope.id();
-            input = input.on(kind, move |e| {
-                crate::appearance::observe(&mut handlers, owner, e)
-            });
-        }
+        let input = state.attach_input(scope, input, &mut self.common.handlers)?;
         input.show_in(&content)?;
         let node = id.get().ok_or(glory::ui::Error::Gone)?;
-        let owner = scope.downgrade();
-        let weak = Rc::downgrade(&state);
-        let mut previous = initial;
-        scope.effect(move || {
-            let (Some(s), Some(scope)) = (weak.upgrade(), owner.upgrade()) else {
-                return;
-            };
-            let result = (|| -> Result {
-                let edited = dirty.take();
-                let value = accepted.with(|s| s.value);
-                let external = value != previous;
-                if s.composing.get() {
-                    if external && s.composition_base.get() != Some(value) {
-                        scope.set_input_value(node, text(value, format))?;
-                        previous = value;
-                        s.pending.borrow_mut().take();
-                    }
-                    return Ok(());
-                }
-                if edited || external {
-                    let pending = s.pending.borrow_mut().take();
-                    let desired = match pending {
-                        Some(p)
-                            if !p.commit
-                                && (p.proposal == Some(value)
-                                    || p.proposal.is_none() && p.baseline == value) =>
-                        {
-                            TimeInputDraft {
-                                text: p.text,
-                                status: p.status,
-                            }
-                        }
-                        _ => TimeInputDraft {
-                            text: text(value, format),
-                            status: status(value),
-                        },
-                    };
-                    scope.set_input_value(node, desired.text.clone())?;
-                    if draft.try_with(|old| *old != desired)? {
-                        draft.try_revise(|old| *old = desired)?;
-                    }
-                    previous = value;
-                }
-                Ok(())
-            })();
-            s.report(result);
-        });
+        state.bind_reconciliation(scope, node)?;
         glory::ui::view()
             .class("sapid-time-input-error")
             .semantics(scope.bond(move || {

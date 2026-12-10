@@ -27,7 +27,6 @@ use crate::native_select::{NativeOption, NativeOptionGroup};
 use crate::state::{Control, Value};
 
 mod option;
-pub(crate) use option::option_check;
 use option::{OptionPresentation, mount_option};
 
 enum Entry {

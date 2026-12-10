@@ -1,30 +1,5 @@
 use super::*;
 
-pub(crate) fn option_check(
-    scope: &Scope,
-    checked: glory::Bond<bool>,
-    aligned: bool,
-) -> glory::ui::Text {
-    glory::ui::text()
-        .class("sapid-select-option-check")
-        .content(scope.bond(move || {
-            if checked.get() {
-                "✓".to_owned()
-            } else {
-                String::new()
-            }
-        }))
-        .style(scope.bond(move || {
-            Style::new()
-                .display(if checked.get() || aligned {
-                    glory::style::Display::Block
-                } else {
-                    glory::style::Display::None
-                })
-                .width(Length::Px(16.))
-        }))
-}
-
 pub(super) struct OptionPresentation<'a> {
     pub(super) key: &'a str,
     pub(super) owner: &'a SemanticId,
@@ -144,44 +119,22 @@ pub(super) fn mount_option(
         });
     if content.is_some() || check_position != SelectCheckPosition::Hidden {
         let checked = scope.bond(move || is_selected.get());
-        let check = || option_check(scope, checked, aligned_labels);
-        let mut row: Vec<Box<dyn Widget>> = Vec::with_capacity(4);
-        if check_position == SelectCheckPosition::Left {
-            row.push(Box::new(check()));
-        }
-        if let Some(value) = content.and_then(|value| value.leading.as_ref()) {
-            row.push(Box::new(
-                glory::ui::text()
-                    .class("sapid-select-option-leading")
-                    .content(value.clone()),
-            ));
-        }
-        row.push(Box::new(
-            glory::ui::text()
-                .class("sapid-select-option-row sapid-select-option-label")
-                .content(option.label.clone()),
-        ));
-        if let Some(value) = content.and_then(|value| value.description.as_ref()) {
-            row.push(Box::new(
-                glory::ui::text()
-                    .class("sapid-select-option-description")
-                    .content(value.clone()),
-            ));
-        }
-        if let Some(value) = content.and_then(|value| value.trailing.as_ref()) {
-            row.push(Box::new(
-                glory::ui::text()
-                    .class("sapid-select-option-trailing")
-                    .content(value.clone()),
-            ));
-        }
-        if check_position == SelectCheckPosition::Right {
-            row.push(Box::new(check()));
-        }
-        option_button = option_button
-            .label("")
-            .name(option.label.clone())
-            .fill(glory::ui::group().fill(row));
+        option_button = crate::choice_option::option_row(
+            scope,
+            option_button,
+            crate::choice_option::OptionRow {
+                label: &option.label,
+                content,
+                check_position,
+                aligned_labels,
+                checked,
+                leading_class: "sapid-select-option-leading",
+                label_class: "sapid-select-option-row sapid-select-option-label",
+                description_class: "sapid-select-option-description",
+                trailing_class: "sapid-select-option-trailing",
+                description_color: None,
+            },
+        );
     }
     option_button.show_in(scope)?;
     parent.retain(item_scope)?;

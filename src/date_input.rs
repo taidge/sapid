@@ -1,20 +1,16 @@
 //! Editable civil date drafts over one bounded actual Input.
 use crate::appearance::{Common, common_methods};
-use crate::composite::{self, Callback, Observers};
+use crate::composite;
 use crate::date_draft::*;
+use crate::draft_input::{DraftCallbacks, DraftSession, DraftSpec};
 use crate::field::control_metadata;
-use crate::state::{Control, Dirty, Value};
+use crate::state::Value;
 use crate::{CivilDate, DateSelection, DatesProvider, FieldControl};
-use glory::render::{
-    Event, EventKind, InputEdit, InputEditCapture, InputEditRejection, SemanticId, Semantics,
-};
+use glory::render::{InputEditCapture, SemanticId, Semantics};
 use glory::style::{Display, FlexDirection, Style};
-use glory::ui::{Result, WeakScope, Widget};
+use glory::ui::{Result, Widget};
 use glory::{Cage, Scope, Vary};
-use std::{
-    cell::{Cell, RefCell},
-    rc::Rc,
-};
+use std::rc::Rc;
 type Parser = Rc<dyn Fn(&str) -> DateParse>;
 /// Finite, locale-independent date spellings supported by [`DateInput`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -94,32 +90,11 @@ struct Snapshot {
     enabled: bool,
     metadata: Semantics,
 }
-struct Pending {
-    text: String,
-    status: DateDraftStatus,
-    proposal: Option<Option<CivilDate>>,
-    baseline: Option<CivilDate>,
-    commit: bool,
-}
-struct Controller {
-    owner: glory::core::InstanceId,
-    weak: WeakScope,
-    live: Cell<bool>,
-    control: Control<Option<CivilDate>>,
+struct DateSpec {
+    source: Vary<Option<CivilDate>>,
     accepted: Cage<Snapshot>,
-    draft: Cage<DateInputDraft>,
-    dirty: Dirty,
     parser: Parser,
     format: DateInputFormat,
-    pending: RefCell<Option<Pending>>,
-    composing: Cell<bool>,
-    composition_base: Cell<Option<Option<CivilDate>>>,
-    ended: Cell<bool>,
-    echo: RefCell<Option<(u64, String)>>,
-    changed: Callback<Option<CivilDate>>,
-    committed: Callback<Option<CivilDate>>,
-    draft_changed: Callback<DateInputDraft>,
-    rejected: Callback<DateDraftStatus>,
 }
 fn invalid() -> glory::ui::Error {
     glory::render::Error::InvalidProps("invalid bounded civil date input").into()
@@ -130,14 +105,15 @@ fn text(value: Option<CivilDate>, format: DateInputFormat) -> String {
 fn status(value: Option<CivilDate>) -> DateDraftStatus {
     value.map_or(DateDraftStatus::Empty, DateDraftStatus::Valid)
 }
-impl Controller {
-    fn ensure(&self) -> Result {
-        if self.live.get() && self.owner.is_alive() {
-            Ok(())
-        } else {
-            Err(glory::ui::Error::Gone)
-        }
-    }
+impl DraftSpec for DateSpec {
+    type Value = Option<CivilDate>;
+    type Status = DateDraftStatus;
+    type Draft = DateInputDraft;
+
+    const MAX_BYTES: usize = MAX_DATE_DRAFT_BYTES;
+    const TOO_LONG: DateDraftStatus = DateDraftStatus::TooLong;
+    const INVALID: DateDraftStatus = DateDraftStatus::Invalid;
+
     fn writable(&self) -> Result<bool> {
         Ok(self
             .accepted
@@ -145,7 +121,7 @@ impl Controller {
     }
     fn current(&self) -> Result<Option<CivilDate>> {
         let snapshot = self.accepted.try_get()?;
-        let value = self.control.source.try_get()?;
+        let value = self.source.try_get()?;
         Ok(
             if value.is_none_or(|d| snapshot.provider.date_bounds().contains(d)) {
                 value
@@ -154,198 +130,27 @@ impl Controller {
             },
         )
     }
+    fn accepted_value(&self) -> Result<Option<CivilDate>> {
+        Ok(self.accepted.try_with(|s| s.value)?)
+    }
+    fn format(&self, value: Option<CivilDate>) -> String {
+        text(value, self.format)
+    }
+    fn valid_status(&self, value: Option<CivilDate>) -> DateDraftStatus {
+        status(value)
+    }
     fn classify(&self, value: &str) -> Result<DateDraftStatus> {
         let bounds = self.accepted.try_with(|s| s.provider.date_bounds())?;
-        let parsed = classify_date_draft(value, bounds, |v| (self.parser)(v));
-        self.ensure()?;
-        Ok(parsed)
+        Ok(classify_date_draft(value, bounds, |v| (self.parser)(v)))
     }
-    fn reject(&self, reason: DateDraftStatus) -> Result {
-        self.rejected.emit(self.owner, reason);
-        self.ensure()?;
-        let value = self.current()?;
-        let draft = DateInputDraft {
-            text: text(value, self.format),
-            status: reason,
-        };
-        self.draft.try_revise(|d| *d = draft.clone())?;
-        self.draft_changed.emit(self.owner, draft);
-        self.ensure()?;
-        self.pending.borrow_mut().replace(Pending {
-            text: text(value, self.format),
-            status: reason,
-            proposal: Some(value),
-            baseline: value,
-            commit: false,
-        });
-        self.dirty.touch()
+    fn proposal(status: DateDraftStatus) -> Option<Option<CivilDate>> {
+        status.proposal()
     }
-    fn edit(&self, edit: &InputEdit) -> Result {
-        self.ensure()?;
-        if !self.writable()? {
-            return Ok(());
-        }
-        let InputEdit::Value {
-            value,
-            revision,
-            composing,
-            ..
-        } = edit
-        else {
-            return self.reject(match edit {
-                InputEdit::Rejected {
-                    reason: InputEditRejection::TooLong,
-                    ..
-                } => DateDraftStatus::TooLong,
-                _ => DateDraftStatus::Invalid,
-            });
-        };
-        if *composing {
-            if self.composition_base.get().is_none() {
-                self.composition_base.set(Some(self.current()?));
-            }
-            self.composing.set(true);
-            return Ok(());
-        }
-        let echo = self.echo.borrow_mut().take();
-        if echo
-            .as_ref()
-            .is_some_and(|(r, v)| r == revision && v == value)
-        {
-            return Ok(());
-        }
-        let ended = self.ended.replace(false) || self.composing.replace(false);
-        self.composing.set(false);
-        let baseline = self.current()?;
-        let parsed = self.classify(value)?;
-        let proposal = parsed.proposal();
-        let draft = DateInputDraft {
-            text: value.clone(),
-            status: parsed,
-        };
-        self.draft.try_revise(|d| *d = draft.clone())?;
-        self.pending.borrow_mut().replace(Pending {
-            text: value.clone(),
-            status: parsed,
-            proposal,
-            baseline,
-            commit: false,
-        });
-        self.draft_changed.emit(self.owner, draft);
-        self.ensure()?;
-        if let Some(next) = proposal {
-            self.control.accept(&next)?;
-            self.changed.emit(self.owner, next);
-            self.ensure()?;
-        }
-        self.dirty.touch()?;
-        if ended {
-            self.echo.borrow_mut().replace((*revision, value.clone()));
-        }
-        Ok(())
+    fn make_draft(text: String, status: DateDraftStatus) -> DateInputDraft {
+        DateInputDraft { text, status }
     }
-    fn commit(&self, value: &str) -> Result {
-        self.ensure()?;
-        if self.composing.get() || !self.writable()? {
-            return Ok(());
-        }
-        if value.len() > MAX_DATE_DRAFT_BYTES {
-            return self.reject(DateDraftStatus::TooLong);
-        }
-        let draft = self.draft.try_get()?;
-        let parsed = if draft.text == value {
-            draft.status
-        } else {
-            self.classify(value)?
-        };
-        let Some(next) = parsed.proposal() else {
-            self.rejected.emit(self.owner, parsed);
-            self.ensure()?;
-            self.pending.borrow_mut().replace(Pending {
-                text: value.to_owned(),
-                status: parsed,
-                proposal: None,
-                baseline: self.current()?,
-                commit: false,
-            });
-            return self.dirty.touch();
-        };
-        self.control.accept(&next)?;
-        self.pending.borrow_mut().replace(Pending {
-            text: value.to_owned(),
-            status: parsed,
-            proposal: Some(next),
-            baseline: self.current()?,
-            commit: true,
-        });
-        self.committed.emit(self.owner, next);
-        self.ensure()?;
-        self.dirty.touch()
-    }
-    fn choose(&self, next: Option<CivilDate>) -> Result<bool> {
-        self.ensure()?;
-        if !self.writable()? {
-            return Ok(false);
-        }
-        let baseline = self.current()?;
-        let draft = DateInputDraft {
-            text: text(next, self.format),
-            status: status(next),
-        };
-        self.draft.try_revise(|old| *old = draft.clone())?;
-        self.pending.borrow_mut().replace(Pending {
-            text: draft.text.clone(),
-            status: draft.status,
-            proposal: Some(next),
-            baseline,
-            commit: true,
-        });
-        self.draft_changed.emit(self.owner, draft);
-        self.ensure()?;
-        self.control.accept(&next)?;
-        self.changed.emit(self.owner, next);
-        self.ensure()?;
-        self.dirty.touch()?;
-        Ok(self.control.source.try_get()? == next)
-    }
-    fn event(&self, event: &Event) -> Result {
-        match event {
-            Event::InputEdit(edit) => self.edit(edit),
-            Event::Commit { value, .. } => self.commit(value),
-            Event::Composition { active } => {
-                self.composing.set(*active);
-                self.ended.set(!active);
-                if *active {
-                    self.composition_base.set(Some(self.current()?));
-                } else {
-                    self.composition_base.set(None);
-                }
-                if *active {
-                    self.echo.borrow_mut().take();
-                } else {
-                    self.dirty.touch()?;
-                }
-                Ok(())
-            }
-            _ => Ok(()),
-        }
-    }
-    fn report(&self, result: Result) {
-        if let Err(error) = result
-            && let Some(scope) = self.weak.upgrade()
-        {
-            scope.report_error(error);
-        }
-    }
-    fn retire(&self) {
-        self.live.set(false);
-        self.composition_base.set(None);
-        self.pending.borrow_mut().take();
-        self.echo.borrow_mut().take();
-        self.changed.clear();
-        self.committed.clear();
-        self.draft_changed.clear();
-        self.rejected.clear();
+    fn draft_parts(draft: &DateInputDraft) -> (&str, DateDraftStatus) {
+        (&draft.text, draft.status)
     }
 }
 /// Editable exact ISO input; a custom parser may additionally accept bounded spellings.
@@ -504,6 +309,7 @@ impl Widget for DateInput {
         );
         let form_name = composite::form_name(scope, &self.form_name)?;
         let placeholder = crate::text_input::placeholder(scope, self.placeholder.take(), false)?;
+        let source_value = value.clone();
         let source = scope.bond(move || {
             let mut metadata = metadata.get().map(|s| *s).unwrap_or_default();
             metadata.input_edit = Some(InputEditCapture {
@@ -517,7 +323,7 @@ impl Widget for DateInput {
             }
             metadata.placeholder = placeholder.map(|value| value.get());
             Snapshot {
-                value: value.get(),
+                value: source_value.get(),
                 provider: provider.get(),
                 enabled: enabled.get(),
                 metadata,
@@ -530,42 +336,26 @@ impl Widget for DateInput {
                 Err(invalid())
             }
         })?;
-        let initial = accepted.try_with(|s| s.value)?;
-        let initial_text = text(initial, format);
-        let draft = scope.cage(DateInputDraft {
-            text: initial_text.clone(),
-            status: status(initial),
-        });
-        let dirty = Dirty::new(scope);
-        let state = Rc::new(Controller {
-            owner: scope.id(),
-            weak: scope.downgrade(),
-            live: Cell::new(true),
+        let (state, initial_text) = DraftSession::new(
+            scope,
             control,
-            accepted,
-            draft,
-            dirty: dirty.clone(),
-            parser: self
-                .parser
-                .clone()
-                .unwrap_or_else(|| Rc::new(move |value| format.parse(value))),
-            format,
-            pending: RefCell::new(None),
-            composing: Cell::new(false),
-            composition_base: Cell::new(None),
-            ended: Cell::new(false),
-            echo: RefCell::new(None),
-            changed: Callback::new(self.changed.take()),
-            committed: Callback::new(self.committed.take()),
-            draft_changed: Callback::new(self.draft_changed.take()),
-            rejected: Callback::new(self.rejected.take()),
-        });
-        let cleanup = Rc::downgrade(&state);
-        scope.on_cleanup(move || {
-            if let Some(s) = cleanup.upgrade() {
-                s.retire();
-            }
-        })?;
+            DateSpec {
+                source: value,
+                accepted,
+                parser: self
+                    .parser
+                    .clone()
+                    .unwrap_or_else(|| Rc::new(move |value| format.parse(value))),
+                format,
+            },
+            DraftCallbacks {
+                changed: self.changed.take(),
+                committed: self.committed.take(),
+                draft_changed: self.draft_changed.take(),
+                rejected: self.rejected.take(),
+            },
+        )?;
+        let draft = state.draft();
         let wrapper = scope.cage(None);
         glory::ui::view()
             .class("sapid-date-input-group")
@@ -613,77 +403,10 @@ impl Widget for DateInput {
         if let Some(name) = self.common.name.take() {
             input = input.name(name);
         }
-        for kind in [
-            EventKind::InputEdit,
-            EventKind::Commit,
-            EventKind::Composition,
-        ] {
-            let s = state.clone();
-            let observers = Observers::new(self.common.handlers.remove(&kind).unwrap_or_default());
-            let cleanup = observers.clone();
-            scope.on_cleanup(move || cleanup.clear())?;
-            input = input.on(kind, move |e| {
-                if s.ensure().is_ok() {
-                    s.report(s.event(&e));
-                    observers.emit(s.owner, e);
-                }
-            });
-        }
-        for (kind, mut handlers) in std::mem::take(&mut self.common.handlers) {
-            let owner = scope.id();
-            input = input.on(kind, move |e| {
-                crate::appearance::observe(&mut handlers, owner, e)
-            });
-        }
+        let input = state.attach_input(scope, input, &mut self.common.handlers)?;
         input.show_in(&input_content)?;
         let node = id.get().ok_or(glory::ui::Error::Gone)?;
-        let owner = scope.downgrade();
-        let weak = Rc::downgrade(&state);
-        let mut previous = initial;
-        scope.effect(move || {
-            let (Some(s), Some(scope)) = (weak.upgrade(), owner.upgrade()) else {
-                return;
-            };
-            let result = (|| -> Result {
-                let edited = dirty.take();
-                let value = accepted.with(|s| s.value);
-                let external = value != previous;
-                if s.composing.get() {
-                    if external && s.composition_base.get() != Some(value) {
-                        scope.set_input_value(node, text(value, s.format))?;
-                        previous = value;
-                        s.pending.borrow_mut().take();
-                    }
-                    return Ok(());
-                }
-                if edited || external {
-                    let pending = s.pending.borrow_mut().take();
-                    let desired = match pending {
-                        Some(p)
-                            if !p.commit
-                                && (p.proposal == Some(value)
-                                    || p.proposal.is_none() && p.baseline == value) =>
-                        {
-                            DateInputDraft {
-                                text: p.text,
-                                status: p.status,
-                            }
-                        }
-                        _ => DateInputDraft {
-                            text: text(value, s.format),
-                            status: status(value),
-                        },
-                    };
-                    scope.set_input_value(node, desired.text.clone())?;
-                    if draft.try_with(|old| *old != desired)? {
-                        draft.try_revise(|old| *old = desired)?;
-                    }
-                    previous = value;
-                }
-                Ok(())
-            })();
-            s.report(result);
-        });
+        state.bind_reconciliation(scope, node)?;
         glory::ui::view()
             .class("sapid-date-input-error")
             .semantics(scope.bond(move || {
@@ -709,7 +432,7 @@ impl Widget for DateInput {
             let s = state.clone();
             let theme = self.common.theme.clone();
             let size = self.common.size;
-            let picker_value = state.control.source.clone();
+            let picker_value = state.source().clone();
             let picker_selection = scope.bond(move || DateSelection::Single(picker_value.get()));
             let calendar_key = format!("{}-days", self.key);
             let dialog_key = format!("{}-picker", self.key);

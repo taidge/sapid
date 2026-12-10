@@ -26,6 +26,7 @@ pub use copy_button::{CopyButton, CopyState, copy_button};
 mod checkbox;
 mod checkbox_group;
 mod chip;
+mod choice_option;
 #[cfg(feature = "code")]
 mod code_block;
 #[cfg(feature = "code")]
@@ -169,6 +170,8 @@ mod period_model;
 pub use period_model::*;
 #[cfg(feature = "dates")]
 mod date_draft;
+#[cfg(feature = "dates")]
+mod draft_input;
 #[cfg(feature = "dates")]
 pub use date_draft::*;
 #[cfg(feature = "dates")]
