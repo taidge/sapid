@@ -15,7 +15,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .label("Allow inline review changes")
                     .checked(accept)
                     .on_checked_change(move |v| accept.revise(|s| *s = v)),
-                sapid::inline_date_time_picker(
+                sapid::date_time_picker(
                     "inline-controlled-review",
                     provider(),
                     DateTimePolicy::Civil,

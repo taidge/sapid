@@ -73,6 +73,20 @@ fn ui(scope: &glory::Scope) -> Box<dyn Widget> {
         )
         .name("Probe date"),
     );
+    #[cfg(feature = "use-schedule")]
+    return Box::new(
+        sapid::schedule(
+            "size-schedule",
+            sapid::ScheduleData::new(
+                sapid::ScheduleZone::Civil,
+                sapid::ScheduleWindow::days(sapid::CivilDate::parse_iso("2026-11-09").unwrap(), 1)
+                    .unwrap(),
+                [],
+            )
+            .unwrap(),
+        )
+        .name("Probe schedule"),
+    );
     Box::new(text().content("hello"))
 }
 

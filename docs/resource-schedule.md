@@ -1,6 +1,6 @@
 # Resource schedules
 
-The optional `dates` feature exports `resources_schedule`, `resources_day_view`,
+The optional `schedule` feature exports `resources_schedule`, `resources_day_view`,
 `resources_week_view`, and `resources_month_view`. They use one admitted
 `ResourceScheduleData`: the current `ScheduleData`, up to 64 registered resources,
 and an explicit `ScheduleResourceWindow` containing at most eight registrations.

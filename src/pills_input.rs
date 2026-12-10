@@ -1,6 +1,6 @@
 //! The free tag editor with pill-shaped accepted values.
 use crate::tags_input::{
-    TagDuplicatePolicy, TagRejection, TagsInput, TagsInputLoadingPosition, TagsInputState,
+    LoadingPosition, TagDuplicatePolicy, TagRejection, TagsInput, TagsInputState,
 };
 use crate::{FieldControl, Size, Theme};
 use glory::render::{Event, EventKind, FocusMode, NodeId, TagSeparators};
@@ -50,7 +50,7 @@ impl PillsInput {
     forward!(clear_label, impl Into<String>);
     forward!(accept_value_on_blur, bool);
     forward!(loading, impl Into<Vary<bool>>);
-    forward!(loading_position, TagsInputLoadingPosition);
+    forward!(loading_position, LoadingPosition);
     pub fn unstyled(mut self) -> Self {
         self.inner = self.inner.unstyled();
         self

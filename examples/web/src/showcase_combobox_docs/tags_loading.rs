@@ -18,7 +18,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                         sapid::tags_input("tags-left")
                             .field(field)
                             .loading(loading)
-                            .loading_position(sapid::TagsInputLoadingPosition::Left)
+                            .loading_position(sapid::LoadingPosition::Left)
                             .default_value(vec!["Rust".into()])
                             .clearable(true)
                     }),

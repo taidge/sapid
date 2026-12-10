@@ -81,7 +81,7 @@ fn uncontrolled_inline_raw_input_edits_keep_both_segments_and_commit_the_latest_
     let commits = Rc::new(RefCell::new(Vec::new()));
     let output = commits.clone();
     app.mount(
-        inline_date_time_picker("raw-local", provider(), DateTimePolicy::Civil)
+        date_time_picker("raw-local", provider(), DateTimePolicy::Civil)
             .default_value(Some(dt("2024-02-29T09:30")))
             .hour_ref(hour)
             .minute_ref(minute)
@@ -126,7 +126,7 @@ fn uncontrolled_inline_raw_input_edits_keep_both_segments_and_commit_the_latest_
 fn inline_and_dialog_forward_real_date_levels_and_multiple_columns() {
     let app = App::memory();
     app.mount(
-        inline_date_time_picker("levels", provider(), DateTimePolicy::Civil)
+        date_time_picker("levels", provider(), DateTimePolicy::Civil)
             .default_month(YearMonth::new(2024, 2).unwrap())
             .default_level(DatePickerLevel::Decade),
     )
@@ -140,7 +140,7 @@ fn inline_and_dialog_forward_real_date_levels_and_multiple_columns() {
 
     let app = App::memory();
     app.mount(
-        date_time_picker("columns", provider(), DateTimePolicy::Civil)
+        date_time_picker_input("columns", provider(), DateTimePolicy::Civil)
             .default_open(true)
             .default_month(YearMonth::new(2024, 2).unwrap())
             .number_of_columns(2)
@@ -161,7 +161,7 @@ fn complete_pair_is_required_and_draft_callback_precedes_value_and_resolution() 
     let b = calls.clone();
     let c = calls.clone();
     app.mount(
-        inline_date_time_picker("pair", provider(), DateTimePolicy::Civil)
+        date_time_picker("pair", provider(), DateTimePolicy::Civil)
             .hour_ref(h)
             .minute_ref(m)
             .value(value)
@@ -199,7 +199,7 @@ fn same_tick_segments_and_date_use_current_draft_without_fabricating_midnight() 
     let m = app.scope().cage(None);
     let value = app.scope().cage(None);
     app.mount(
-        inline_date_time_picker(
+        date_time_picker(
             "batch",
             provider(),
             DateTimePolicy::FixedOffset(FixedOffset::new(60).unwrap()),
@@ -228,7 +228,7 @@ fn clear_and_equal_value_reset_revision_clear_partial_child_drafts() {
     let revision = app.scope().cage(0u64);
     let value = app.scope().cage(None);
     app.mount(
-        inline_date_time_picker("reset", provider(), DateTimePolicy::Civil)
+        date_time_picker("reset", provider(), DateTimePolicy::Civil)
             .hour_ref(h)
             .minute_ref(m)
             .reset_revision(revision)
@@ -259,7 +259,7 @@ fn controlled_clear_refusal_restores_full_accepted_value_and_child_parts() {
     let value = app.scope().cage(Some(dt("2024-02-29T10:20")));
     let calls = app.scope().cage(0);
     app.mount(
-        inline_date_time_picker("refuse", provider(), DateTimePolicy::Civil)
+        date_time_picker("refuse", provider(), DateTimePolicy::Civil)
             .hour_ref(h)
             .minute_ref(m)
             .value(value)
@@ -300,7 +300,7 @@ fn gap_and_fold_are_drafts_and_done_rejects_without_changing_accepted_civil_valu
             }
         });
         app.mount(
-            inline_date_time_picker("rules", provider(), policy)
+            date_time_picker("rules", provider(), policy)
                 .hour_ref(h)
                 .value(value)
                 .on_value_change(move |v| value.revise(|old| *old = v))
@@ -331,7 +331,7 @@ fn edge_time_bounds_validate_pair_without_faulting_child_when_date_changes() {
     let bounds =
         DateTimeBounds::new(Some(dt("2024-02-28T08:00")), Some(dt("2024-02-29T08:00"))).unwrap();
     app.mount(
-        inline_date_time_picker("edge", provider(), DateTimePolicy::Civil)
+        date_time_picker("edge", provider(), DateTimePolicy::Civil)
             .bounds(bounds)
             .hour_ref(h)
             .value(value)
@@ -369,7 +369,7 @@ fn resolver_reentry_cannot_publish_obsolete_result_after_source_write() {
         ))
     });
     app.mount(
-        inline_date_time_picker("reenter", provider(), policy)
+        date_time_picker("reenter", provider(), policy)
             .hour_ref(h)
             .value(value)
             .on_value_change(move |v| value.revise(|s| *s = v))
@@ -392,7 +392,7 @@ fn invalid_external_precision_is_rejected_then_recovers_silently_and_owner_retir
     let value = app.scope().cage(Some(dt("2024-02-29T10:20")));
     let calls = app.scope().cage(0);
     app.mount(glory::ui::when(visible, move || {
-        inline_date_time_picker("life", provider(), DateTimePolicy::Civil)
+        date_time_picker("life", provider(), DateTimePolicy::Civil)
             .node_ref(root)
             .hour_ref(h)
             .value(value)
@@ -428,7 +428,7 @@ fn popup_iso_field_done_and_escape_keep_realtime_values_and_stable_input() {
             .label("Appointment")
             .required(true)
             .control(move |f| {
-                date_time_picker("popup", provider(), DateTimePolicy::Civil)
+                date_time_picker_input("popup", provider(), DateTimePolicy::Civil)
                     .field(f)
                     .form_name("appointment")
                     .value(value)
@@ -504,7 +504,7 @@ fn draft_callback_reentry_wins_and_unmounted_popup_rebuilds_from_accepted_value(
     let h = app.scope().cage(None);
     let value = app.scope().cage(Some(dt("2024-02-29T10:20")));
     app.mount(
-        date_time_picker("unmount", provider(), DateTimePolicy::Civil)
+        date_time_picker_input("unmount", provider(), DateTimePolicy::Civil)
             .value(value)
             .content_policy(ContentPolicy::Unmount)
             .node_ref(input)
@@ -560,7 +560,7 @@ fn resolver_can_retire_owner_without_late_value_or_callback() {
         ))
     });
     app.mount(
-        inline_date_time_picker("dispose", provider(), policy)
+        date_time_picker("dispose", provider(), policy)
             .value(value)
             .hour_ref(h)
             .node_ref(root)
@@ -594,7 +594,7 @@ fn resolver_and_draft_reentry_that_only_changes_reset_configuration_rejects_old_
             LocalResolution::Unique(ResolvedDateTime::from_fixed(local, FixedOffset::UTC))
         });
         app.mount(
-            inline_date_time_picker("config-reentry", provider(), policy)
+            date_time_picker("config-reentry", provider(), policy)
                 .reset_revision(revision)
                 .value(value)
                 .hour_ref(h)
@@ -626,7 +626,7 @@ fn default_time_and_finite_presets_use_the_same_resolved_controlled_value_path()
     let app = App::memory();
     let value = app.scope().cage(None);
     app.mount(
-        inline_date_time_picker("presets", provider(), DateTimePolicy::Civil)
+        date_time_picker("presets", provider(), DateTimePolicy::Civil)
             .value(value)
             .default_time(LocalTime::new(9, 30, 0).unwrap())
             .presets([
@@ -652,7 +652,7 @@ fn default_time_and_finite_presets_use_the_same_resolved_controlled_value_path()
     assert!(
         invalid
             .mount(
-                inline_date_time_picker("too-many", provider(), DateTimePolicy::Civil).presets(
+                date_time_picker("too-many", provider(), DateTimePolicy::Civil).presets(
                     (0..=MAX_DATE_TIME_PRESETS).map(|index| DateTimePreset::new(
                         format!("Preset {index}"),
                         dt("2024-02-29T10:00")
@@ -671,7 +671,7 @@ fn input_picker_clearable_is_controlled_and_forwards_presets_and_default_time() 
     let input = app.scope().cage(None);
     let hour = app.scope().cage(None);
     app.mount(
-        date_time_picker("input-features", provider(), DateTimePolicy::Civil)
+        date_time_picker_input("input-features", provider(), DateTimePolicy::Civil)
             .value(value)
             .node_ref(input)
             .hour_ref(hour)

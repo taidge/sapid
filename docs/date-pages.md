@@ -5,13 +5,13 @@ The nine remaining Dates pages have dedicated compiled primary examples and
 seven existing picker/input examples and adds four focused sections. TimeInput's
 five sections and TimePicker's fifteen sections are now independently compiled
 files, rather than short fragments shown beside a different acceptance fixture.
-The popup DatePickerInput, DateTimePicker, MonthPickerInput and YearPickerInput
+The popup DatePickerInput, DateTimePickerInput, MonthPickerInput and YearPickerInput
 pages keep their separately verified examples.
 
 | Page | Public examples |
 | --- | --- |
 | DatePicker | Single/multiple/range, columns, grid levels, week rows, explicit locale/week start, bounds/exclusions, refusal/recovery and keyboard/disabled states. |
-| InlineDateTimePicker | An always-visible review calendar and time editor; seconds/12-hour format, complete/time-only presets, complete-value bounds, controlled draft reset, ordered range, readonly and disabled. |
+| DateTimePicker (InlineDateTimePicker page) | An always-visible review calendar and time editor; seconds/12-hour format, complete/time-only presets, complete-value bounds, controlled draft reset, ordered range, readonly and disabled. |
 | DateInput | A real editable appointment field with an inset calendar action; three finite spellings, incomplete/invalid drafts, commit, custom parser, refusal/recovery, bounds and editor states. |
 | MonthPicker | Actual civil months, multiple/range, bounded year navigation, unavailable months, locale/RTL and controlled readonly policy. |
 | YearPicker | Actual civil years, multiple/range, bounded decade navigation, unavailable years, locale/RTL and controlled readonly policy. |
@@ -71,7 +71,7 @@ to 26px. The repaired layout retains usable editor widths and moves the actions
 as a group; enlarging the column brings them back beside the same editors.
 
 The inline date-time picker keeps calendar and time controls on the page; the
-popup DateTimePicker uses a compact trigger input. Clear and Done share a compact, wrapping footer; Clear is a secondary action.
+popup DateTimePickerInput uses a compact trigger input. Clear and Done share a compact, wrapping footer; Clear is a secondary action.
 The primary example reports the last actual Done confirmation. Both validate a
 complete civil date-time. A day can be available while its proposed time is outside the bound;
 the component reports rejection without inventing a clamped time. The controlled

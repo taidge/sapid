@@ -8,6 +8,16 @@ use glory::style::{
 use glory::ui::{Result, Widget};
 use glory::{Scope, Vary};
 
+/// Physical horizontal side where an input's loading indicator appears.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum LoadingPosition {
+    /// Physical left edge of the input.
+    Left,
+    /// Physical right edge of the input.
+    #[default]
+    Right,
+}
+
 pub(crate) fn side(common: &Common) -> f64 {
     common.theme.tokens.control(common.size).min_height
 }

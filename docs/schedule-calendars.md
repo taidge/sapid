@@ -1,6 +1,6 @@
 # MonthView, YearView and MobileMonthView
 
-Enable `dates`. The three builders accept the same finite `ScheduleData` model,
+Enable `schedule`. The three builders accept the same finite `ScheduleData` model,
 selection policy and explicit application window-request callbacks as Schedule.
 Use `ScheduleWindow::month(YearMonth)` or `ScheduleWindow::year(CivilYear)` to
 construct exact half-open calendar windows. A month request advances to the next

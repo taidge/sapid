@@ -415,7 +415,7 @@ pub fn sections(slug: &str, theme: sapid::Theme) -> Vec<DetailSection> {
             DetailSection {
                 id: "inline-time-range",
                 title: "Inline date and time range",
-                note: "A range has separately retained start/end editors and a validated ordered civil interval. Inline controls remain on the page; use DateTimePicker for a popup input instead.",
+                note: "A range has separately retained start/end editors and a validated ordered civil interval. Inline controls remain on the page; use DateTimePickerInput for a popup input instead.",
                 example: Box::new(inline_time_range::demo(theme.clone())),
                 source: include_str!("inline_time_range.rs"),
             },

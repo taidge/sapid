@@ -13,7 +13,7 @@ resolver = "3"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-sapid = { path = "../..", features = ["editor"] }
+sapid = { path = "../..", features = ["markdown"] }
 glory = { path = "../../../glory/crates/glory", features = ["web", "ssr", "hydrate"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]

@@ -78,7 +78,7 @@ fn inset_actions_fit_all_five_real_controls_and_clear_returns_actual_focus_witho
                             .default_value(DateSelection::Single(Some(
                                 CivilDate::new(2024, 2, 29).unwrap(),
                             ))),
-                        date_time_picker("time", provider(), DateTimePolicy::Civil)
+                        date_time_picker_input("time", provider(), DateTimePolicy::Civil)
                             .theme(theme.clone())
                             .name("Meeting")
                             .node_ref(time)

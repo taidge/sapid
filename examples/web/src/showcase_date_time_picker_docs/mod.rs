@@ -43,7 +43,7 @@ pub fn sections(theme: sapid::Theme) -> Vec<DetailSection> {
         DetailSection {
             id: "date-time-picker-time-options",
             title: "TimePicker configuration",
-            note: "DateTimePicker forwards finite time controls to its real TimePicker: seconds, segment steps, the controls dropdown, reversed lists and bounded popup height.",
+            note: "DateTimePickerInput forwards finite time controls to its real TimePicker: seconds, segment steps, the controls dropdown, reversed lists and bounded popup height.",
             example: Box::new(time_options::demo(theme.clone())),
             source: include_str!("time_options.rs"),
         },
@@ -57,7 +57,7 @@ pub fn sections(theme: sapid::Theme) -> Vec<DetailSection> {
         DetailSection {
             id: "date-time-picker-inline",
             title: "Inline picker",
-            note: "InlineDateTimePicker exposes the same calendar, preset and segmented-time behavior without an input popup.",
+            note: "DateTimePicker exposes the same calendar, preset and segmented-time behavior inline without an input popup.",
             example: Box::new(inline::demo(theme.clone())),
             source: include_str!("inline.rs"),
         },

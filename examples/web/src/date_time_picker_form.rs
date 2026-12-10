@@ -69,7 +69,7 @@ pub fn form(scope: &Scope, theme: Theme) -> (impl Widget + use<>, State) {
                         )),
                     }
                 });
-                date_time_picker(
+                date_time_picker_input(
                     "appointment-date-time",
                     DatesProvider::new(date("2024-02-29")),
                     policy,
@@ -141,7 +141,7 @@ pub fn form(scope: &Scope, theme: Theme) -> (impl Widget + use<>, State) {
                 .theme(theme.clone())
                 .class("date-time-summary")
                 .content(summary),
-            inline_date_time_picker(
+            date_time_picker(
                 "inline-civil",
                 DatesProvider::new(date("2024-02-29")),
                 DateTimePolicy::Civil,
@@ -157,7 +157,7 @@ pub fn form(scope: &Scope, theme: Theme) -> (impl Widget + use<>, State) {
                 .theme(theme.clone())
                 .class("inline-date-time-summary")
                 .content(inline_summary),
-            inline_date_time_picker(
+            date_time_picker(
                 "small-civil",
                 DatesProvider::new(date("2024-02-29")),
                 DateTimePolicy::FixedOffset(FixedOffset::new(480).unwrap()),

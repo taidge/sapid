@@ -15,7 +15,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .theme(theme.clone())
                     .label("Left loading indicator")
                     .loading(loading)
-                    .loading_position(sapid::AutocompleteLoadingPosition::Left)
+                    .loading_position(sapid::LoadingPosition::Left)
                     .options([
                         sapid::autocomplete_option("ana", "ana@example.com"),
                         sapid::autocomplete_option("sam", "sam@example.com"),

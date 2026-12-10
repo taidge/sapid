@@ -1,7 +1,7 @@
 use glory::prelude::*;
 use sapid::prelude::*;
 pub fn demo(theme: sapid::Theme) -> impl Widget {
-    sapid::inline_date_time_picker("inline-bounded-review", provider(), DateTimePolicy::Civil)
+    sapid::date_time_picker("inline-bounded-review", provider(), DateTimePolicy::Civil)
         .theme(theme.clone())
         .name("Bounded inline review")
         .bounds(

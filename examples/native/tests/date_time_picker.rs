@@ -62,7 +62,7 @@ fn native_date_time_dialog_four_themes_real_grid_spin_hit_pixels_and_escape_keep
         let value = app.scope().cage(Some(dt("2024-02-29T10:20")));
         let commits = app.scope().cage(0);
         host.mount(
-            date_time_picker(
+            date_time_picker_input(
                 "native-datetime",
                 DatesProvider::new(d("2024-02-29")),
                 DateTimePolicy::FixedOffset(FixedOffset::new(480).unwrap()),
@@ -182,7 +182,7 @@ fn native_date_time_unmount_readonly_and_resolver_gap_do_not_replace_successful_
         }
     });
     host.mount(
-        date_time_picker("native-gap", DatesProvider::new(d("2024-02-29")), policy)
+        date_time_picker_input("native-gap", DatesProvider::new(d("2024-02-29")), policy)
             .content_policy(ContentPolicy::Unmount)
             .value(value)
             .readonly(readonly)
@@ -259,7 +259,7 @@ fn native_date_time_presets_display_format_and_outer_clear_are_physical_controls
     let panel = app.scope().cage(None);
     let value = app.scope().cage(Some(dt("2024-02-29T10:20")));
     host.mount(
-        date_time_picker(
+        date_time_picker_input(
             "native-features",
             DatesProvider::new(d("2024-02-29")),
             DateTimePolicy::Civil,

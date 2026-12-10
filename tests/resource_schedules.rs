@@ -1,4 +1,4 @@
-#![cfg(feature = "dates")]
+#![cfg(feature = "schedule")]
 use glory::prelude::*;
 use glory::render::{Direction, DragPhase, EventKind, GridCommand, NodeId, Props, TableMetadata};
 use sapid::prelude::*;

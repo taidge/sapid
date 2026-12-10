@@ -6,14 +6,10 @@ use glory::style::Style;
 use glory::ui::{Result, Widget};
 use glory::{Cage, Scope, Vary};
 
+pub use crate::LoadingPosition;
+pub use crate::LoadingPosition as MultiSelectLoadingPosition;
 pub struct MultiSelect {
     inner: Combobox,
-}
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum MultiSelectLoadingPosition {
-    Left,
-    #[default]
-    Right,
 }
 pub fn multi_select(key: impl Into<String>) -> MultiSelect {
     MultiSelect {
@@ -197,10 +193,10 @@ impl MultiSelect {
         self.inner = self.inner.loading(value);
         self
     }
-    pub fn loading_position(mut self, value: MultiSelectLoadingPosition) -> Self {
+    pub fn loading_position(mut self, value: LoadingPosition) -> Self {
         self.inner = self
             .inner
-            .loading_position(matches!(value, MultiSelectLoadingPosition::Left));
+            .loading_position(matches!(value, LoadingPosition::Left));
         self
     }
     pub fn empty_message(mut self, value: impl Into<String>) -> Self {

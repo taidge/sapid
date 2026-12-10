@@ -1,6 +1,6 @@
 # DayView and WeekView
 
-Enable the optional `dates` feature. `day_view(key, data)` accepts exactly one
+Enable the optional `schedule` feature. `day_view(key, data)` accepts exactly one
 midnight-to-midnight civil day; `week_view` accepts exactly seven. The application
 supplies the current `ScheduleData` and accepts `on_window_request` proposals.
 There is no implicit clock, route, network, IANA database or automatic page load.

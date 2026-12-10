@@ -295,7 +295,7 @@ impl Controller {
     }
 }
 /// Inline Calendar and real segmented spinbutton inputs. Policy is always explicit.
-pub struct InlineDateTimePicker {
+pub struct DateTimePicker {
     pub(crate) common: Common,
     key: String,
     provider: Vary<DatesProvider>,
@@ -335,12 +335,12 @@ pub struct InlineDateTimePicker {
     month_changed: Option<Box<dyn FnMut(YearMonth)>>,
     level_changed: Option<Box<dyn FnMut(DatePickerLevel)>>,
 }
-pub fn inline_date_time_picker(
+pub fn date_time_picker(
     key: impl Into<String>,
     provider: impl Into<Vary<DatesProvider>>,
     policy: DateTimePolicy,
-) -> InlineDateTimePicker {
-    InlineDateTimePicker {
+) -> DateTimePicker {
+    DateTimePicker {
         common: Common::default(),
         key: key.into(),
         provider: provider.into(),
@@ -381,7 +381,7 @@ pub fn inline_date_time_picker(
         level_changed: None,
     }
 }
-impl InlineDateTimePicker {
+impl DateTimePicker {
     common_methods!();
     pub fn value(mut self, v: impl Into<Vary<Option<LocalDateTime>>>) -> Self {
         self.value.source = Some(v.into());
@@ -539,7 +539,7 @@ impl InlineDateTimePicker {
 }
 // Construct child configurations in separate calls, so unoptimized builder
 // temporaries are released before mounting the nested calendar/time widgets.
-impl InlineDateTimePicker {
+impl DateTimePicker {
     fn calendar_widget(
         &mut self,
         scope: &Scope,
@@ -648,7 +648,7 @@ impl InlineDateTimePicker {
         time
     }
 }
-impl Widget for InlineDateTimePicker {
+impl Widget for DateTimePicker {
     fn build(&mut self, scope: &Scope) -> Result {
         if self.key.is_empty()
             || self.key.len() > 48
@@ -910,3 +910,8 @@ impl Widget for InlineDateTimePicker {
         scope.retain(state)
     }
 }
+
+/// Compatibility name for the inline picker.
+pub use DateTimePicker as InlineDateTimePicker;
+/// Compatibility builder for the inline picker.
+pub use date_time_picker as inline_date_time_picker;

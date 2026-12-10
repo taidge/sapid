@@ -1,4 +1,4 @@
-#![cfg(feature = "dates")]
+#![cfg(feature = "schedule")]
 use sapid::prelude::*;
 fn d(s: &str) -> CivilDate {
     CivilDate::parse_iso(s).unwrap()

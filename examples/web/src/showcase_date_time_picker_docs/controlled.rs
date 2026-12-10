@@ -1,5 +1,5 @@
 use glory::prelude::*;
-use sapid::{DateTimePolicy, DatesProvider, date_time_picker, parse_local_date_time, stack};
+use sapid::{DateTimePolicy, DatesProvider, date_time_picker_input, parse_local_date_time, stack};
 pub fn demo(theme: sapid::Theme) -> impl Widget {
     let value = |text: &str| parse_local_date_time(text).unwrap();
     let provider = DatesProvider::new(sapid::CivilDate::parse_iso("2026-11-04").unwrap());
@@ -10,7 +10,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
             .theme(controlled_theme.clone())
             .gap(8.)
             .fill((
-                date_time_picker(
+                date_time_picker_input(
                     "showcase-date-time-controlled",
                     provider,
                     DateTimePolicy::Civil,

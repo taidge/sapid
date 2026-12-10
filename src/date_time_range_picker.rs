@@ -305,7 +305,7 @@ impl RangeController {
     }
 }
 
-pub struct InlineDateTimeRangePicker {
+pub struct DateTimeRangePicker {
     common: Common,
     key: String,
     provider: Vary<DatesProvider>,
@@ -337,12 +337,12 @@ pub struct InlineDateTimeRangePicker {
     month_changed: Option<Box<dyn FnMut(YearMonth)>>,
     level_changed: Option<Box<dyn FnMut(DatePickerLevel)>>,
 }
-pub fn inline_date_time_range_picker(
+pub fn date_time_range_picker(
     key: impl Into<String>,
     provider: impl Into<Vary<DatesProvider>>,
     policy: DateTimePolicy,
-) -> InlineDateTimeRangePicker {
-    InlineDateTimeRangePicker {
+) -> DateTimeRangePicker {
+    DateTimeRangePicker {
         common: Common::default(),
         key: key.into(),
         provider: provider.into(),
@@ -375,7 +375,7 @@ pub fn inline_date_time_range_picker(
         level_changed: None,
     }
 }
-impl InlineDateTimeRangePicker {
+impl DateTimeRangePicker {
     common_methods!();
     pub fn value(mut self, value: impl Into<Vary<DateTimeRangeValue>>) -> Self {
         self.value.source = Some(value.into());
@@ -505,7 +505,7 @@ impl InlineDateTimeRangePicker {
     }
 }
 
-impl Widget for InlineDateTimeRangePicker {
+impl Widget for DateTimeRangePicker {
     fn build(&mut self, scope: &Scope) -> Result {
         if self.key.is_empty()
             || self.key.len() > 48
@@ -830,7 +830,7 @@ impl Widget for InlineDateTimeRangePicker {
 }
 
 /// Input-style date/time range picker backed by one atomic range value.
-pub struct DateTimeRangePicker {
+pub struct DateTimeRangePickerInput {
     common: Common,
     key: String,
     provider: Vary<DatesProvider>,
@@ -873,12 +873,12 @@ pub struct DateTimeRangePicker {
     level_changed: Option<Box<dyn FnMut(DatePickerLevel)>>,
 }
 
-pub fn date_time_range_picker(
+pub fn date_time_range_picker_input(
     key: impl Into<String>,
     provider: impl Into<Vary<DatesProvider>>,
     policy: DateTimePolicy,
-) -> DateTimeRangePicker {
-    DateTimeRangePicker {
+) -> DateTimeRangePickerInput {
+    DateTimeRangePickerInput {
         common: Common::default(),
         key: key.into(),
         provider: provider.into(),
@@ -922,7 +922,7 @@ pub fn date_time_range_picker(
     }
 }
 
-impl DateTimeRangePicker {
+impl DateTimeRangePickerInput {
     common_methods!();
     pub fn value(mut self, value: impl Into<Vary<DateTimeRangeValue>>) -> Self {
         self.value.source = Some(value.into());
@@ -1084,7 +1084,7 @@ impl DateTimeRangePicker {
     }
 }
 
-impl Widget for DateTimeRangePicker {
+impl Widget for DateTimeRangePickerInput {
     fn build(&mut self, scope: &Scope) -> Result {
         if self.separator.is_empty()
             || self.separator.len() > 16
@@ -1329,7 +1329,7 @@ impl Widget for DateTimeRangePicker {
                 let level_changed = level_changed.clone();
                 let accepted_source = value_source.clone();
                 let mut picker =
-                    inline_date_time_range_picker(key.clone(), provider.clone(), policy.clone())
+                    date_time_range_picker(key.clone(), provider.clone(), policy.clone())
                         .value(value_source.clone())
                         .bounds(bounds.clone())
                         .reset_revision(revision.clone())
@@ -1396,3 +1396,8 @@ impl Widget for DateTimeRangePicker {
         scope.retain(content)
     }
 }
+
+/// Compatibility name for the inline range picker.
+pub use DateTimeRangePicker as InlineDateTimeRangePicker;
+/// Compatibility builder for the inline range picker.
+pub use date_time_range_picker as inline_date_time_range_picker;

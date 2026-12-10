@@ -51,7 +51,7 @@ impl DateTimeDisplayFormat {
 }
 /// Complete valid edits publish immediately. Done commits/closes; Escape keeps
 /// accepted edits. A draft or unresolved timezone gap never replaces the ISO value.
-pub struct DateTimePicker {
+pub struct DateTimePickerInput {
     common: Common,
     key: String,
     provider: Vary<DatesProvider>,
@@ -106,12 +106,12 @@ pub struct DateTimePicker {
     month_changed: Option<Box<dyn FnMut(YearMonth)>>,
     level_changed: Option<Box<dyn FnMut(DatePickerLevel)>>,
 }
-pub fn date_time_picker(
+pub fn date_time_picker_input(
     key: impl Into<String>,
     provider: impl Into<Vary<DatesProvider>>,
     policy: DateTimePolicy,
-) -> DateTimePicker {
-    DateTimePicker {
+) -> DateTimePickerInput {
+    DateTimePickerInput {
         common: Common::default(),
         key: key.into(),
         provider: provider.into(),
@@ -167,7 +167,7 @@ pub fn date_time_picker(
         level_changed: None,
     }
 }
-impl DateTimePicker {
+impl DateTimePickerInput {
     common_methods!();
     pub fn value(mut self, v: impl Into<Vary<Option<LocalDateTime>>>) -> Self {
         self.value.source = Some(v.into());
@@ -388,7 +388,7 @@ impl DateTimePicker {
         self
     }
 }
-impl Widget for DateTimePicker {
+impl Widget for DateTimePickerInput {
     fn build(&mut self, scope: &Scope) -> Result {
         if self.key.is_empty()
             || self.key.len() > 40
@@ -682,7 +682,7 @@ impl Widget for DateTimePicker {
                 let level_changed = level_changed.clone();
                 let accepted_source = source.clone();
                 let mut picker =
-                    crate::inline_date_time_picker(key.clone(), provider.clone(), policy.clone())
+                    crate::date_time_picker(key.clone(), provider.clone(), policy.clone())
                         .value(source.clone())
                         .bounds(bounds.clone())
                         .reset_revision(revision.clone())

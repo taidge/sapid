@@ -37,12 +37,8 @@ pub enum TagRejection {
     PasteTooLong,
     NonCanonical,
 }
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum TagsInputLoadingPosition {
-    Left,
-    #[default]
-    Right,
-}
+pub use crate::LoadingPosition;
+pub use crate::LoadingPosition as TagsInputLoadingPosition;
 
 #[derive(Clone, Copy)]
 struct Settings {
@@ -231,8 +227,8 @@ impl TagsInput {
         self.loading = value.into();
         self
     }
-    pub fn loading_position(mut self, value: TagsInputLoadingPosition) -> Self {
-        self.loading_left = matches!(value, TagsInputLoadingPosition::Left);
+    pub fn loading_position(mut self, value: LoadingPosition) -> Self {
+        self.loading_left = matches!(value, LoadingPosition::Left);
         self
     }
     pub fn on_change(mut self, callback: impl FnMut(TagsInputState) + 'static) -> Self {
