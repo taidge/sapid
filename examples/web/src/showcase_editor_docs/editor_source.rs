@@ -18,7 +18,8 @@
 //!   inside blocks is preserved verbatim (single-paragraph runs reject `\0`,
 //!   `\r`, `\n` via `RichDocument::new`).
 //! - Bounds: max 131,072 input bytes, max 16 inline depth, max 128 blocks,
-//!   max 2,048 runs, max 65,536 text bytes, and max 524,288 serialized bytes.
+//!   max 2,048 runs and max 65,536 text bytes. Serialization uses the same
+//!   source byte limit so source mode never opens with an oversized draft.
 use glory::prelude::*;
 
 const MAX_SOURCE_BYTES: usize = 131_072;
@@ -27,7 +28,6 @@ const MAX_BLOCKS: usize = 128;
 const MAX_RUNS: usize = 2048;
 const MAX_TEXT_BYTES: usize = 65_536;
 const MAX_LINK_BYTES: usize = 2048;
-const MAX_SERIALIZED_BYTES: usize = 524_288;
 
 pub fn demo(theme: sapid::Theme) -> impl Widget {
     widget(move |scope| {
@@ -102,8 +102,8 @@ fn push_escaped(out: &mut String, text: &str) -> std::result::Result<(), String>
             '"' => out.push_str("&quot;"),
             _ => out.push(ch),
         }
-        if out.len() > MAX_SERIALIZED_BYTES {
-            return Err("Serialized document exceeds the source output limit".into());
+        if out.len() > MAX_SOURCE_BYTES {
+            return Err("Serialized document exceeds the source editor limit".into());
         }
     }
     Ok(())
@@ -163,15 +163,15 @@ fn serialize(doc: &sapid::RichDocument) -> std::result::Result<String, String> {
             if run.marks.link.is_some() {
                 out.push_str("</a>");
             }
-            if out.len() > MAX_SERIALIZED_BYTES {
-                return Err("Serialized document exceeds the source output limit".into());
+            if out.len() > MAX_SOURCE_BYTES {
+                return Err("Serialized document exceeds the source editor limit".into());
             }
         }
         out.push_str("</");
         out.push_str(tag);
         out.push('>');
-        if out.len() > MAX_SERIALIZED_BYTES {
-            return Err("Serialized document exceeds the source output limit".into());
+        if out.len() > MAX_SOURCE_BYTES {
+            return Err("Serialized document exceeds the source editor limit".into());
         }
     }
     Ok(out)
@@ -433,7 +433,12 @@ impl<'a> Scanner<'a> {
             if href.is_some() {
                 return Err(self.err(attr_pos, "Duplicate 'href' attribute on <a>"));
             }
-            href = Some(value);
+            let link = sapid::RichMarks {
+                link: Some(value),
+                ..Default::default()
+            };
+            link.validate().map_err(|error| self.err(attr_pos, error))?;
+            href = link.link;
         }
     }
 
@@ -719,6 +724,31 @@ mod tests {
             "</strong>".repeat(MAX_INLINE_DEPTH + 1)
         );
         assert!(parse(&deep).unwrap_err().contains("nesting depth"));
+    }
+
+    #[test]
+    fn serialized_source_fits_the_parser_budget_and_empty_links_are_validated() {
+        let escaped = parse(&format!("<p>{}</p>", "&amp;".repeat(1_000))).unwrap();
+        assert_eq!(parse(&serialize(&escaped).unwrap()).unwrap(), escaped);
+
+        let oversized = sapid::RichDocument::new(vec![sapid::RichBlock {
+            kind: sapid::RichBlockKind::Paragraph,
+            runs: vec![sapid::RichRun {
+                text: "&".repeat(MAX_SOURCE_BYTES / 5),
+                marks: sapid::RichMarks::default(),
+            }],
+        }])
+        .unwrap();
+        assert!(
+            serialize(&oversized)
+                .unwrap_err()
+                .contains("source editor limit")
+        );
+        assert!(
+            parse("<p><a href='invalid:target'/></p>")
+                .unwrap_err()
+                .contains("1:7")
+        );
     }
 
     #[test]
