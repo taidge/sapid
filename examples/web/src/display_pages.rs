@@ -1,4 +1,4 @@
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", not(feature = "public-showcase")))]
 mod browser {
     use glory::web::WebApp;
     use glory::{Scope, Widget};
