@@ -47,7 +47,10 @@ pub(super) fn mount_option(
         option.label.clone(),
     )?;
     let selected = state.selected;
-    let multiple = state.multiple.as_ref().map(|multiple| multiple.selected);
+    let multiple = state
+        .multiple
+        .as_ref()
+        .map(|multiple| multiple.selected_set);
     let option_key = option.key.as_str().to_owned();
     let semantic_owner = owner.clone();
     let checked = scope.bond(move || {

@@ -15,8 +15,8 @@ use glory::style::{Align, BorderStyle, Display, Edges, FlexDirection, Length, Ov
 use glory::ui::{Result, WeakScope, Widget};
 use glory::{Cage, Scope, Vary};
 use std::{
-    cell::RefCell,
-    collections::{BTreeMap, BTreeSet},
+    cell::{Cell, RefCell},
+    collections::{BTreeMap, BTreeSet, HashMap},
     rc::Rc,
 };
 
@@ -35,6 +35,139 @@ fn selection(value: &BTreeSet<String>, mode: TreeSelectionMode) -> Result {
     }
     Ok(())
 }
+struct KeyedSlots<T: Copy + PartialEq + 'static> {
+    next_id: Cell<u64>,
+    entries: RefCell<HashMap<String, (u64, Cage<T>)>>,
+}
+
+impl<T: Copy + PartialEq + 'static> KeyedSlots<T> {
+    fn new(scope: &Scope) -> Result<Rc<Self>> {
+        let slots = Rc::new(Self {
+            next_id: Cell::new(0),
+            entries: RefCell::new(HashMap::new()),
+        });
+        let cleanup = Rc::downgrade(&slots);
+        scope.on_cleanup(move || {
+            if let Some(slots) = cleanup.upgrade() {
+                slots.entries.borrow_mut().clear();
+            }
+        })?;
+        Ok(slots)
+    }
+
+    fn track(self: &Rc<Self>, row_scope: &Scope, key: &str, initial: T) -> Result<Cage<T>> {
+        let cage = row_scope.cage(initial);
+        let id = self.next_id.get().wrapping_add(1);
+        self.next_id.set(id);
+        self.entries.borrow_mut().insert(key.to_owned(), (id, cage));
+        let weak = Rc::downgrade(self);
+        let owned_key = key.to_owned();
+        row_scope.on_cleanup(move || {
+            if let Some(slots) = weak.upgrade() {
+                let mut map = slots.entries.borrow_mut();
+                if map.get(&owned_key).is_some_and(|(stored, _)| *stored == id) {
+                    map.remove(&owned_key);
+                }
+            }
+        })?;
+        Ok(cage)
+    }
+
+    fn notify_one(&self, key: &str, value: T) {
+        let cage = self.entries.borrow().get(key).map(|(_, cage)| *cage);
+        if let Some(cage) = cage
+            && glory::core::untracked(|| cage.try_with(|old| *old != value).unwrap_or(false))
+        {
+            let _ = cage.try_revise(|old| *old = value);
+        }
+    }
+}
+
+fn observe_active_key(scope: &Scope, source: Cage<Option<String>>) -> Result<Rc<KeyedSlots<bool>>> {
+    let slots = KeyedSlots::new(scope)?;
+    let mut previous = source.get_untracked();
+    let target = slots.clone();
+    scope.structural(move || {
+        let next = source.get();
+        if next == previous {
+            return;
+        }
+        if let Some(old) = previous.take() {
+            target.notify_one(&old, false);
+        }
+        if let Some(current) = next.as_ref() {
+            target.notify_one(current, true);
+        }
+        previous = next;
+    });
+    Ok(slots)
+}
+
+fn observe_key_set(scope: &Scope, source: Cage<BTreeSet<String>>) -> Result<Rc<KeyedSlots<bool>>> {
+    let slots = KeyedSlots::new(scope)?;
+    let mut previous = source.get_untracked();
+    let target = slots.clone();
+    scope.structural(move || {
+        let updates = source.with(|next| {
+            if &previous == next {
+                return None;
+            }
+            let mut changes = Vec::new();
+            for removed in previous.difference(next) {
+                changes.push((removed.clone(), false));
+            }
+            for added in next.difference(&previous) {
+                changes.push((added.clone(), true));
+            }
+            Some((changes, next.clone()))
+        });
+        if let Some((changes, next)) = updates {
+            for (key, value) in changes {
+                target.notify_one(&key, value);
+            }
+            previous = next;
+        }
+    });
+    Ok(slots)
+}
+
+fn observe_check_map(
+    scope: &Scope,
+    source: Cage<BTreeMap<String, glory::render::TreeCheckState>>,
+) -> Result<Rc<KeyedSlots<glory::render::TreeCheckState>>> {
+    use glory::render::TreeCheckState;
+    let slots = KeyedSlots::new(scope)?;
+    let mut previous = source.get_untracked();
+    let target = slots.clone();
+    scope.structural(move || {
+        let updates = source.with(|next| {
+            if &previous == next {
+                return None;
+            }
+            let mut changes = Vec::new();
+            for (key, old_state) in &previous {
+                let new_state = next.get(key).copied().unwrap_or(TreeCheckState::Unchecked);
+                if new_state != *old_state {
+                    changes.push((key.clone(), new_state));
+                }
+            }
+            for (key, new_state) in next {
+                if !previous.contains_key(key) && *new_state != TreeCheckState::Unchecked {
+                    changes.push((key.clone(), *new_state));
+                }
+            }
+            Some((changes, next.clone()))
+        });
+        if let Some((changes, next)) = updates {
+            for (key, value) in changes {
+                target.notify_one(&key, value);
+            }
+            previous = next;
+        }
+    });
+    Ok(slots)
+}
+
 fn accept_model(scope: &Scope, source: &Vary<Vec<TreeNode>>) -> Result<Cage<Rc<TreeModel>>> {
     let read = || {
         source.try_with(|nodes| {
@@ -1070,6 +1203,13 @@ impl Widget for Tree {
         if virtualization.is_some() {
             spacer(true).show_in(&area)?;
         }
+        let expanded_slots = observe_key_set(scope, state.expanded.accepted)?;
+        let selected_slots = observe_key_set(scope, state.selected.accepted)?;
+        let logical_slots = observe_active_key(scope, state.logical)?;
+        let physical_slots = observe_active_key(scope, state.physical)?;
+        let checked_slots = checked
+            .map(|source| observe_check_map(scope, source))
+            .transpose()?;
         glory::ui::each(visible)
             .key(|row| row.key.clone())
             .children(move |entry| {
@@ -1079,6 +1219,11 @@ impl Widget for Tree {
                 let renderer = renderer.clone();
                 let drag_drop = drag_drop.clone();
                 let allow_drop = allow_drop.clone();
+                let expanded_slots = expanded_slots.clone();
+                let selected_slots = selected_slots.clone();
+                let logical_slots = logical_slots.clone();
+                let physical_slots = physical_slots.clone();
+                let checked_slots = checked_slots.clone();
                 glory::ui::widget(move |scope| {
                     let key = row.with(|row| row.key.clone());
                     let reference = scope.cage(None);
@@ -1101,14 +1246,50 @@ impl Widget for Tree {
                             value.revise(|old| *old = next);
                         }
                     });
-                    let selected = state.selected.accepted;
-                    let expanded = state.expanded.accepted;
-                    let logical = state.logical;
-                    let physical = state.physical;
+                    let is_expanded = expanded_slots.track(
+                        scope,
+                        &key,
+                        state
+                            .expanded
+                            .accepted
+                            .with_untracked(|set| set.contains(&key)),
+                    )?;
+                    let is_selected = selected_slots.track(
+                        scope,
+                        &key,
+                        state
+                            .selected
+                            .accepted
+                            .with_untracked(|set| set.contains(&key)),
+                    )?;
+                    let is_logical = logical_slots.track(
+                        scope,
+                        &key,
+                        state
+                            .logical
+                            .with_untracked(|active| active.as_deref() == Some(key.as_str())),
+                    )?;
+                    let is_physical = physical_slots.track(
+                        scope,
+                        &key,
+                        state
+                            .physical
+                            .with_untracked(|active| active.as_deref() == Some(key.as_str())),
+                    )?;
+                    let row_checked = match (&checked_slots, checked) {
+                        (Some(slots), Some(source)) => Some(slots.track(
+                            scope,
+                            &key,
+                            source.with_untracked(|values| {
+                                values
+                                    .get(&key)
+                                    .copied()
+                                    .unwrap_or(glory::render::TreeCheckState::Unchecked)
+                            }),
+                        )?),
+                        _ => None,
+                    };
                     let enabled = state.enabled.clone();
-                    let current_key = key.clone();
-                    let focus_key = key.clone();
-                    let paint_key = key.clone();
                     let semantics = scope.bond(move || {
                         let node = value.get();
                         let coords = row.get();
@@ -1118,18 +1299,10 @@ impl Widget for Tree {
                                 position: coords.position,
                                 count: coords.count,
                             }),
-                            expanded: (node.kind != TreeKind::Leaf)
-                                .then(|| expanded.with(|set| set.contains(&current_key))),
-                            selected: (mode != TreeSelectionMode::None && checked.is_none())
-                                .then(|| selected.with(|set| set.contains(&current_key))),
-                            tree_checked: checked.map(|source| {
-                                source.with(|values| {
-                                    values
-                                        .get(&current_key)
-                                        .copied()
-                                        .unwrap_or(glory::render::TreeCheckState::Unchecked)
-                                })
-                            }),
+                            expanded: (node.kind != TreeKind::Leaf).then(|| is_expanded.get()),
+                            selected: (mode != TreeSelectionMode::None && row_checked.is_none())
+                                .then(|| is_selected.get()),
+                            tree_checked: row_checked.map(|state| state.get()),
                             // Keep the host's threshold drag path so the Drop event
                             // is dispatched to the row under the pointer. Immediate
                             // capture deliberately keeps Drop on the origin and is
@@ -1141,10 +1314,7 @@ impl Widget for Tree {
                     });
                     let enabled = state.enabled.clone();
                     let focus = scope.bond(move || {
-                        if logical.with(|key| key.as_ref() == Some(&focus_key))
-                            && !value.with(|node| node.disabled)
-                            && enabled.get()
-                        {
+                        if is_logical.get() && !value.with(|node| node.disabled) && enabled.get() {
                             FocusMode::TabStop
                         } else {
                             FocusMode::Programmatic
@@ -1159,8 +1329,8 @@ impl Widget for Tree {
                     };
                     let paint = scope.bond(move || {
                         let level = row.with(|row| row.level);
-                        let selected = selected.with(|set| set.contains(&paint_key));
-                        let focused = physical.with(|key| key.as_ref() == Some(&paint_key));
+                        let selected = is_selected.get();
+                        let focused = is_physical.get();
                         let inset = if columns {
                             8.
                         } else {
@@ -1413,17 +1583,11 @@ impl Widget for Tree {
                     for guide in guide {
                         guide.show_in(&content)?;
                     }
-                    if let Some(checked) = checked {
+                    if let Some(row_checked) = row_checked {
                         let enabled = state.enabled.clone();
                         let check_enabled = value.map(move |node| enabled.get() && !node.disabled);
-                        check_indicator(
-                            scope,
-                            check_theme,
-                            checked.into(),
-                            key.clone(),
-                            check_enabled.into(),
-                        )
-                        .show_in(&content)?;
+                        check_indicator(scope, check_theme, row_checked, check_enabled.into())
+                            .show_in(&content)?;
                     }
                     let s = state.clone();
                     let toggle_key = key.clone();
@@ -1458,43 +1622,32 @@ impl Widget for Tree {
                                 glory::ui::group().fill(
                                     glory::ui::graphic()
                                         .class("sapid-theme-icon-graphic")
-                                        .drawing(expanded.map({
-                                            let key = key.clone();
-                                            move |set| {
-                                                let p = glory::render::GraphicPoint::new;
-                                                let commands = if set.contains(&key) {
-                                                    vec![
-                                                        glory::render::PathCommand::Move(p(6., 9.)),
-                                                        glory::render::PathCommand::Line(p(
-                                                            12., 15.,
-                                                        )),
-                                                        glory::render::PathCommand::Line(p(
-                                                            18., 9.,
-                                                        )),
-                                                    ]
-                                                } else {
-                                                    vec![
-                                                        glory::render::PathCommand::Move(p(9., 6.)),
-                                                        glory::render::PathCommand::Line(p(
-                                                            15., 12.,
-                                                        )),
-                                                        glory::render::PathCommand::Line(p(
-                                                            9., 18.,
-                                                        )),
-                                                    ]
-                                                };
-                                                glory::render::GraphicProps {
-                                                    width: 24.,
-                                                    height: 24.,
-                                                    commands,
-                                                    stroke: Some(glory::render::GraphicStroke {
-                                                        color: disclosure_color,
-                                                        width: 2.,
-                                                        cap: glory::render::StrokeCap::Round,
-                                                    }),
-                                                    alternative: None,
-                                                    ..Default::default()
-                                                }
+                                        .drawing(is_expanded.map(move |open| {
+                                            let p = glory::render::GraphicPoint::new;
+                                            let commands = if *open {
+                                                vec![
+                                                    glory::render::PathCommand::Move(p(6., 9.)),
+                                                    glory::render::PathCommand::Line(p(12., 15.)),
+                                                    glory::render::PathCommand::Line(p(18., 9.)),
+                                                ]
+                                            } else {
+                                                vec![
+                                                    glory::render::PathCommand::Move(p(9., 6.)),
+                                                    glory::render::PathCommand::Line(p(15., 12.)),
+                                                    glory::render::PathCommand::Line(p(9., 18.)),
+                                                ]
+                                            };
+                                            glory::render::GraphicProps {
+                                                width: 24.,
+                                                height: 24.,
+                                                commands,
+                                                stroke: Some(glory::render::GraphicStroke {
+                                                    color: disclosure_color,
+                                                    width: 2.,
+                                                    cap: glory::render::StrokeCap::Round,
+                                                }),
+                                                alternative: None,
+                                                ..Default::default()
                                             }
                                         }))
                                         .style(

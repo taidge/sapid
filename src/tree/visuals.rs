@@ -3,20 +3,13 @@ use super::*;
 pub(super) fn check_indicator(
     scope: &Scope,
     theme: crate::Theme,
-    checked: Vary<BTreeMap<String, glory::render::TreeCheckState>>,
-    key: String,
+    checked: Cage<glory::render::TreeCheckState>,
     enabled: Vary<bool>,
 ) -> impl Widget {
-    let style_checked = checked.clone();
     let style_enabled = enabled.clone();
-    let style_key = key.clone();
     let style_theme = theme.clone();
     let style = scope.bond(move || {
-        let state = style_checked
-            .get()
-            .get(&style_key)
-            .copied()
-            .unwrap_or(glory::render::TreeCheckState::Unchecked);
+        let state = checked.get();
         let active = state != glory::render::TreeCheckState::Unchecked;
         let disabled = !style_enabled.get();
         Style::new()
@@ -46,11 +39,7 @@ pub(super) fn check_indicator(
             .pointer_events(glory::style::PointerEvents::None)
     });
     let drawing = scope.bond(move || {
-        let values = checked.get();
-        let state = values
-            .get(&key)
-            .copied()
-            .unwrap_or(glory::render::TreeCheckState::Unchecked);
+        let state = checked.get();
         let p = glory::render::GraphicPoint::new;
         let commands = match state {
             glory::render::TreeCheckState::Checked => vec![

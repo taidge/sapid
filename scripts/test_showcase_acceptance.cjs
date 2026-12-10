@@ -100,9 +100,30 @@ test('two workers overlap independent suites, then honor exclusive clipboard own
 
 test('parallel failure drains active work, leaves queued suites pending and cannot report success', async t => {
   const options = fixture(t), settled = path.join(options.root, 'settled');
+  const results = path.join(options.output, 'results.json');
   options.jobs = 2;
   options.suites = [suite(options.root, 'reject', 'throw Error("reject parallel run");'),
-    suite(options.root, 'active', `setTimeout(()=>require('node:fs').writeFileSync(${JSON.stringify(settled)},'done'),300);`),
+    suite(options.root, 'active', `
+      const fs = require('node:fs');
+      const { setTimeout } = require('node:timers/promises');
+      (async () => {
+        const deadline = Date.now() + 10000;
+        while (Date.now() < deadline) {
+          let report;
+          try {
+            report = JSON.parse(fs.readFileSync(${JSON.stringify(results)}, 'utf8'));
+          } catch (error) {
+            if (!(error instanceof SyntaxError)) throw error;
+          }
+          if (report?.suites[0].status === 'failed') {
+            fs.writeFileSync(${JSON.stringify(settled)}, 'done');
+            return;
+          }
+          await setTimeout(10);
+        }
+        throw Error('failed suite was never recorded');
+      })().catch(error => { console.error(error); process.exitCode = 1; });
+    `),
     suite(options.root, 'pending', 'throw Error("must stay pending");')];
   const result = await runAcceptance(options);
   assert.equal(result.complete, false);

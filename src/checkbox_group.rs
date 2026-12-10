@@ -47,6 +47,7 @@ pub struct CheckboxGroup {
     required: Vary<bool>,
     readonly: Vary<bool>,
     invalid: Vary<bool>,
+    pill_items: bool,
 }
 pub fn checkbox_group(key: impl Into<String>) -> CheckboxGroup {
     CheckboxGroup {
@@ -62,10 +63,15 @@ pub fn checkbox_group(key: impl Into<String>) -> CheckboxGroup {
         required: false.into(),
         readonly: false.into(),
         invalid: false.into(),
+        pill_items: false,
     }
 }
 impl CheckboxGroup {
     common_methods!();
+    pub(crate) fn pill_items(mut self) -> Self {
+        self.pill_items = true;
+        self
+    }
     pub fn field(mut self, field: crate::FieldControl) -> Self {
         self.common.theme = field.theme.clone();
         self.common.size = field.size;
@@ -404,6 +410,9 @@ impl Widget for CheckboxGroup {
                         .collect();
                     propose(&scope.downgrade(), &control, maximum, &callback, selected);
                 });
+            if self.pill_items {
+                checkbox = checkbox.pill();
+            }
             if self.common.unstyled {
                 checkbox = checkbox.unstyled();
             }

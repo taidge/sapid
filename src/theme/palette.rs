@@ -30,6 +30,10 @@ macro_rules! palette {
             $(pub $field:Color,)+ pub radius:f64,pub tokens:ThemeTokens,
         }
         impl Theme {
+            pub(super) fn from_builtin(name:&'static str,scheme:ColorScheme,colors:Palette)->Self {
+                Self { name:name.to_owned(),scheme,shades:colors.shades,series:colors.series,
+                    $($field:colors.$field,)+radius:4.,tokens:ThemeTokens::default() }
+            }
             /// Apply an already resolved palette; no mode-dependent colors are synthesized.
             pub fn from_palette(name:impl Into<String>,scheme:ColorScheme,colors:Palette)->Result<Self,glory::render::Error> {
                 let theme=Self { name:name.into(),scheme,shades:colors.shades,series:colors.series,

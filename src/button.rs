@@ -17,13 +17,26 @@ pub enum ButtonVariant {
     Subtle,
 }
 
+type LoaderFn =
+    fn(&Scope, Vary<bool>, glory::style::Color, crate::LoaderType, &'static str) -> Children;
+
+fn build_button_loader(
+    scope: &Scope,
+    active: Vary<bool>,
+    color: glory::style::Color,
+    kind: crate::LoaderType,
+    class: &'static str,
+) -> Children {
+    crate::actions::inline_loader(scope, active, color, kind, class).into_children()
+}
+
 pub struct Button {
     inner: Option<glory::ui::Button>,
     common: Common,
     variant: ButtonVariant,
-    auto_contrast: bool,
+    auto_contrast: Option<crate::appearance::ContrastFn>,
     compact: Vary<bool>,
-    loading: Vary<bool>,
+    loading: Option<(Vary<bool>, LoaderFn)>,
     loader_type: crate::LoaderType,
     pressed: Option<Vary<bool>>,
     toolbar: Option<Box<dyn ToolbarHooks>>,
@@ -58,9 +71,9 @@ pub fn button() -> Button {
         inner: Some(glory::ui::button()),
         common: Common::default(),
         variant: ButtonVariant::default(),
-        auto_contrast: false,
+        auto_contrast: None,
         compact: false.into(),
-        loading: false.into(),
+        loading: None,
         loader_type: crate::LoaderType::Oval,
         pressed: None,
         toolbar: None,
@@ -155,7 +168,7 @@ impl Button {
     /// Resolve a readable foreground over the final background of an enabled,
     /// styled action. An explicitly styled foreground takes precedence.
     pub fn auto_contrast(mut self, value: bool) -> Self {
-        self.auto_contrast = value;
+        self.auto_contrast = value.then_some(crate::Theme::contrasting_foreground);
         self
     }
     pub fn variant(mut self, variant: ButtonVariant) -> Self {
@@ -175,7 +188,7 @@ impl Button {
         self
     }
     pub fn loading(mut self, value: impl Into<Vary<bool>>) -> Self {
-        self.loading = value.into();
+        self.loading = Some((value.into(), build_button_loader));
         self
     }
 
@@ -189,16 +202,26 @@ impl Widget for Button {
     fn build(&mut self, scope: &Scope) -> Result {
         let mut inner = self.inner.take().ok_or(glory::ui::Error::Gone)?;
         let has_sections = self.left.is_some() || self.right.is_some();
-        let has_loading = self.loading.is_reactive() || self.loading.try_get()?;
-        let loader = if has_loading {
-            crate::actions::inline_loader(
+        let loading_source: Vary<bool> = self
+            .loading
+            .as_ref()
+            .map_or_else(|| false.into(), |(value, _)| value.clone());
+        let has_loading = self
+            .loading
+            .as_ref()
+            .map(|(value, _)| Ok::<_, glory::ui::Error>(value.is_reactive() || value.try_get()?))
+            .transpose()?
+            .unwrap_or(false);
+        let loader = if let Some((value, build_loader)) = &self.loading
+            && has_loading
+        {
+            build_loader(
                 scope,
-                self.loading.clone(),
+                value.clone(),
                 self.common.theme.disabled_text,
                 self.loader_type,
                 "sapid-button-loader",
             )
-            .into_children()
         } else {
             ().into_children()
         };
@@ -296,7 +319,7 @@ impl Widget for Button {
             }
         };
         let enabled = self.common.enabled.clone();
-        let loading = self.loading.clone();
+        let loading = loading_source.clone();
         let reactive = enabled.is_reactive() || loading.is_reactive();
         let effective = move || enabled.get() && !loading.get();
         let enabled: Vary<bool> = if reactive {
@@ -357,7 +380,9 @@ impl Widget for Button {
                 &theme,
                 base,
                 own_style.get(),
-                auto_contrast && !unstyled && style_enabled.get(),
+                (!unstyled && style_enabled.get())
+                    .then_some(auto_contrast)
+                    .flatten(),
             )
         };
         self.common.style = if enabled.is_reactive()
@@ -371,7 +396,7 @@ impl Widget for Button {
         };
         let mut inner = configure!(self.common, inner, scope, class, glory::style::Style::new());
         inner = inner.enabled(enabled.clone());
-        let loading = self.loading.clone();
+        let loading = loading_source.clone();
         let navigation_item = self.toolbar.is_some();
         let pressed = self.pressed.clone();
         let metadata = move || {
@@ -382,7 +407,7 @@ impl Widget for Button {
                 ..Default::default()
             }))
         };
-        inner = if self.loading.is_reactive() || pressed_reactive {
+        inner = if loading_source.is_reactive() || pressed_reactive {
             inner.semantics(scope.bond(metadata))
         } else {
             inner.semantics(metadata())

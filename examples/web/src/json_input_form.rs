@@ -85,7 +85,7 @@ pub fn form(scope: &Scope, theme: Theme) -> (impl Widget + use<>, State) {
         },
     )
 }
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", not(feature = "public-showcase")))]
 mod browser {
     use super::*;
     use glory::web::WebApp;
@@ -146,5 +146,5 @@ mod browser {
         drop(JSON.with(|slot| slot.borrow_mut().take()));
     }
 }
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", not(feature = "public-showcase")))]
 pub use browser::*;

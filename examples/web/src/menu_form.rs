@@ -151,8 +151,6 @@ pub(crate) fn local_delay(millis: i32) -> impl std::future::Future<Output = ()> 
 
 #[cfg(target_arch = "wasm32")]
 mod browser {
-    use super::*;
-    use glory::web::WebApp;
     use std::cell::{Cell, RefCell};
     use std::future::Future;
     use std::pin::Pin;
@@ -223,6 +221,14 @@ mod browser {
             }
         }
     }
+}
+
+#[cfg(all(target_arch = "wasm32", not(feature = "public-showcase")))]
+mod fixture_exports {
+    use super::*;
+    use glory::web::WebApp;
+    use std::cell::RefCell;
+    use wasm_bindgen::prelude::*;
     thread_local! { static MENU:RefCell<Option<(WebApp,State)>>=const{RefCell::new(None)}; }
     type Result = std::result::Result<(), JsValue>;
     fn js(error: impl std::fmt::Display) -> JsValue {
