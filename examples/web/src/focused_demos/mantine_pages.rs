@@ -1902,13 +1902,13 @@ pub fn demo_for(name: &str, theme: Theme) -> Box<dyn Widget> {
                 ]),
         ),
         "DateTimePicker" => Box::new(
-            date_time_picker("showcase-date-time", DatesProvider::new(date("2024-02-29")), DateTimePolicy::Civil)
+            date_time_picker_input("showcase-date-time", DatesProvider::new(date("2024-02-29")), DateTimePolicy::Civil)
                 .theme(theme)
                 .name("Appointment date and time")
                 .default_value(Some(datetime("2024-02-29T10:20"))),
         ),
         "InlineDateTimePicker" => Box::new(
-            inline_date_time_picker("showcase-inline-date-time", DatesProvider::new(date("2024-02-29")), DateTimePolicy::Civil)
+            date_time_picker("showcase-inline-date-time", DatesProvider::new(date("2024-02-29")), DateTimePolicy::Civil)
                 .theme(theme)
                 .name("Inline appointment")
                 .default_value(Some(datetime("2024-02-29T10:20"))),

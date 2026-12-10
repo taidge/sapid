@@ -6,24 +6,16 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
         .align(Align::Start)
         .gap(24.)
         .fill((
-            sapid::inline_date_time_picker(
-                "inline-readonly-review",
-                provider(),
-                DateTimePolicy::Civil,
-            )
-            .theme(theme.clone())
-            .name("Readonly inline review")
-            .readonly(true)
-            .default_value(Some(dt("2026-11-04T10:30"))),
-            sapid::inline_date_time_picker(
-                "inline-disabled-review",
-                provider(),
-                DateTimePolicy::Civil,
-            )
-            .theme(theme.clone())
-            .name("Disabled inline review")
-            .enabled(false)
-            .default_value(Some(dt("2026-11-04T10:30"))),
+            sapid::date_time_picker("inline-readonly-review", provider(), DateTimePolicy::Civil)
+                .theme(theme.clone())
+                .name("Readonly inline review")
+                .readonly(true)
+                .default_value(Some(dt("2026-11-04T10:30"))),
+            sapid::date_time_picker("inline-disabled-review", provider(), DateTimePolicy::Civil)
+                .theme(theme.clone())
+                .name("Disabled inline review")
+                .enabled(false)
+                .default_value(Some(dt("2026-11-04T10:30"))),
         ))
 }
 fn day(value: &str) -> CivilDate {

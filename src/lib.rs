@@ -76,21 +76,21 @@ pub use data_table::{
 };
 #[cfg(feature = "dates")]
 mod date_time_model;
-#[cfg(feature = "dates")]
+#[cfg(feature = "schedule")]
 mod schedule;
-#[cfg(feature = "dates")]
+#[cfg(feature = "schedule")]
 mod schedule_layout;
-#[cfg(feature = "dates")]
+#[cfg(feature = "schedule")]
 mod schedule_model;
-#[cfg(feature = "dates")]
+#[cfg(feature = "schedule")]
 pub use schedule::*;
-#[cfg(feature = "dates")]
+#[cfg(feature = "schedule")]
 pub use schedule_layout::*;
-#[cfg(feature = "dates")]
+#[cfg(feature = "schedule")]
 mod schedule_recurrence;
-#[cfg(feature = "dates")]
+#[cfg(feature = "schedule")]
 pub use schedule_model::*;
-#[cfg(feature = "dates")]
+#[cfg(feature = "schedule")]
 pub use schedule_recurrence::*;
 #[cfg(feature = "dates")]
 mod date_time_picker;
@@ -269,6 +269,7 @@ pub use overflow_list::{
 mod sheet;
 pub use sheet::{DrawerSnap, DrawerSnaps};
 mod input_actions;
+pub use input_actions::LoadingPosition;
 mod password_input;
 pub mod pills_input;
 mod progress;
@@ -307,9 +308,7 @@ pub use affix::*;
 pub use alert::{Alert, AlertSeverity, AlertVariant, Announcement, MAX_ALERT_TEXT_BYTES, alert};
 pub use anchor::{Anchor, AnchorRequest, anchor};
 pub use app_shell::*;
-pub use autocomplete::{
-    Autocomplete, AutocompleteLoadingPosition, autocomplete, autocomplete_option,
-};
+pub use autocomplete::{Autocomplete, autocomplete, autocomplete_option};
 pub use avatar::{Avatar, AvatarGroup, AvatarShape, MAX_AVATAR_GROUP_ITEMS, avatar, avatar_group};
 pub use button::{Button, ButtonVariant, button};
 pub use checkbox::{Checkbox, checkbox};
@@ -383,7 +382,7 @@ pub use modals::{
     MAX_PENDING_MODALS, ModalOutcome, ModalRequest, ModalToken, ModalsHandle, ModalsManager,
     confirmation_request, modal_request, modals_manager,
 };
-pub use multi_select::{MultiSelect, MultiSelectHandle, MultiSelectLoadingPosition, multi_select};
+pub use multi_select::{MultiSelect, MultiSelectHandle, multi_select};
 pub use native_select::{
     MAX_NATIVE_SELECT_OPTIONS, NativeOption, NativeOptionGroup, NativeSelect, NativeSelectVariant,
     native_select, select_group, select_option,
@@ -426,8 +425,7 @@ pub use switch::{Switch, SwitchLabelPosition, switch};
 pub use tabs::{Tab, TabActivation, Tabs, TabsVariant, tab, tabs};
 pub use tags_input::{
     MAX_TAGS_INPUT_TAG_BYTES, MAX_TAGS_INPUT_TOTAL_BYTES, MAX_TAGS_INPUT_VALUES,
-    TagDuplicatePolicy, TagRejection, TagsInput, TagsInputLoadingPosition, TagsInputState,
-    tags_input,
+    TagDuplicatePolicy, TagRejection, TagsInput, TagsInputState, tags_input,
 };
 pub use text_field::{InputSectionPosition, TextField, text_field};
 pub use textarea::{Textarea, textarea};
@@ -464,15 +462,17 @@ pub mod prelude {
     pub use crate::date_time_picker_input::*;
     #[cfg(feature = "dates")]
     pub use crate::date_time_range_picker::*;
+    #[cfg(feature = "markdown")]
+    pub use crate::markdown_editor::{MarkdownEditor, MarkdownMode, markdown_editor};
     #[cfg(feature = "editor")]
     pub use crate::rich_editor::*;
-    #[cfg(feature = "dates")]
+    #[cfg(feature = "schedule")]
     pub use crate::schedule::*;
-    #[cfg(feature = "dates")]
+    #[cfg(feature = "schedule")]
     pub use crate::schedule_layout::*;
-    #[cfg(feature = "dates")]
+    #[cfg(feature = "schedule")]
     pub use crate::schedule_model::*;
-    #[cfg(feature = "dates")]
+    #[cfg(feature = "schedule")]
     pub use crate::schedule_recurrence::*;
     pub use crate::{
         BackgroundImage, Image, ImageCandidate, ImageLoading, ImageSizeHint, ImageSlotSize,
@@ -621,8 +621,8 @@ pub mod prelude {
         SidebarHandle, app_shell, shell_section, sidebar,
     };
     pub use crate::{
-        Autocomplete, DrawerSnap, DrawerSnaps, MultiSelect, MultiSelectHandle,
-        MultiSelectLoadingPosition, autocomplete, autocomplete_option, multi_select,
+        Autocomplete, DrawerSnap, DrawerSnaps, LoadingPosition, MultiSelect, MultiSelectHandle,
+        autocomplete, autocomplete_option, multi_select,
     };
     pub use crate::{
         Avatar, AvatarGroup, AvatarShape, ContextMenu, DropdownMenu, MAX_MENU_SEARCH_BYTES, Menu,
@@ -718,8 +718,8 @@ pub mod prelude {
         notification_request, notifications, toaster,
     };
     pub use crate::{
-        PillsInput, TagDuplicatePolicy, TagRejection, TagsInput, TagsInputLoadingPosition,
-        TagsInputState, pills_input, tags_input,
+        PillsInput, TagDuplicatePolicy, TagRejection, TagsInput, TagsInputState, pills_input,
+        tags_input,
     };
     pub use crate::{RangeCollision, RangeSlider, RangeThumb, range_slider};
     pub use crate::{Slider, slider};
@@ -825,7 +825,7 @@ pub use lightbox::{
     MAX_LIGHTBOX_METADATA_BYTES, lightbox, lightbox_image,
 };
 
-#[cfg(feature = "editor")]
+#[cfg(feature = "markdown")]
 mod markdown_editor;
 #[cfg(feature = "editor")]
 mod rich_editor;
@@ -834,7 +834,7 @@ pub use glory::render::{
     RichBlock, RichBlockKind, RichDocument, RichFormat, RichMarks, RichPoint, RichRun,
     RichSelection,
 };
-#[cfg(feature = "editor")]
+#[cfg(feature = "markdown")]
 pub use markdown_editor::{MarkdownEditor, MarkdownMode, markdown_editor};
 #[cfg(feature = "editor")]
 pub use rich_editor::{

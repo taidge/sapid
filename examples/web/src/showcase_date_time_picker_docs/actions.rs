@@ -40,7 +40,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                             .label("Formatted appointment time")
                             .description("Display format does not change the submitted ISO value")
                             .control(move |field| {
-                                sapid::date_time_picker(
+                                sapid::date_time_picker_input(
                                     "date-time-actions",
                                     sapid::DatesProvider::new(
                                         sapid::CivilDate::new(2026, 11, 4).unwrap(),

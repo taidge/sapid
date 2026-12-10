@@ -219,7 +219,7 @@ fn date_time_display_format_and_clear_preserve_one_iso_value_and_current_editor(
     let reference = app.scope().cage(None);
     let time = parse_local_date_time("2024-02-29T09:30:00").unwrap();
     app.mount(
-        date_time_picker("time", provider(), DateTimePolicy::Civil)
+        date_time_picker_input("time", provider(), DateTimePolicy::Civil)
             .name("Meeting")
             .form_name("meeting")
             .display_format(DateTimeDisplayFormat::DayMonthYear)

@@ -37,9 +37,11 @@ accent-matching = ["dep:unicode-normalization"]
 code = []
 files = []
 phone = ["dep:phonenumber"]
-editor = ["glory/markdown"]
+editor = []
+markdown = ["glory/markdown"]
 json = ["dep:serde_json"]
 dates = []
+schedule = ["dates"]
 
 [dependencies]
 unicode-normalization = { version = "0.1.26", optional = true, default-features = false }
@@ -58,7 +60,7 @@ all = "warn"
 
 [[example]]
 name = "schedule_layout_bench"
-required-features = ["dates"]
+required-features = ["schedule"]
 
 [workspace]
 resolver = "3"

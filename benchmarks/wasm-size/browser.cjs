@@ -70,6 +70,8 @@ const server = http.createServer((request, response) => {
         const calendar = page.getByRole('grid', { name: 'Probe date', exact: true });
         await calendar.waitFor();
         await calendar.locator('button.sapid-calendar-day:enabled').first().click();
+      } else if (item.name === 'schedule-used') {
+        await page.locator('.sapid-schedule').waitFor();
       } else if (item.name === 'code-used') {
         await page.getByText('fn main() { println!("hello"); }', { exact: true }).waitFor();
       } else if (item.name !== 'empty' && await page.locator('#app').textContent() !== 'hello') {

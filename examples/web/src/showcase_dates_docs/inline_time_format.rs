@@ -1,7 +1,7 @@
 use glory::prelude::*;
 use sapid::prelude::*;
 pub fn demo(theme: sapid::Theme) -> impl Widget {
-    sapid::inline_date_time_picker("inline-seconds-review", provider(), DateTimePolicy::Civil)
+    sapid::date_time_picker("inline-seconds-review", provider(), DateTimePolicy::Civil)
         .theme(theme.clone())
         .name("Inline seconds review")
         .format(TimeFormat::new(

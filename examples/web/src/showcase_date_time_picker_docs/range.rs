@@ -1,7 +1,7 @@
 use glory::prelude::*;
 use sapid::{
     DateTimePolicy, DateTimeRangePreset, DateTimeRangeValue, DatesProvider, LocalTime,
-    date_time_range_picker, parse_local_date_time, stack,
+    date_time_range_picker_input, parse_local_date_time, stack,
 };
 pub fn demo(theme: sapid::Theme) -> impl Widget {
     let value = |text: &str| parse_local_date_time(text).unwrap();
@@ -18,18 +18,22 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
             .theme(range_theme.clone())
             .gap(8.)
             .fill((
-                date_time_range_picker("showcase-date-time-range", provider, DateTimePolicy::Civil)
-                    .theme(range_theme.clone())
-                    .name("Conference period")
-                    .placeholder("Pick conference dates and times")
-                    .value(current)
-                    .clearable(true)
-                    .default_times(
-                        LocalTime::new(9, 0, 0).unwrap(),
-                        LocalTime::new(17, 30, 0).unwrap(),
-                    )
-                    .presets([DateTimeRangePreset::new("Conference", conference)])
-                    .on_value_change(move |next| current.revise(|old| *old = next)),
+                date_time_range_picker_input(
+                    "showcase-date-time-range",
+                    provider,
+                    DateTimePolicy::Civil,
+                )
+                .theme(range_theme.clone())
+                .name("Conference period")
+                .placeholder("Pick conference dates and times")
+                .value(current)
+                .clearable(true)
+                .default_times(
+                    LocalTime::new(9, 0, 0).unwrap(),
+                    LocalTime::new(17, 30, 0).unwrap(),
+                )
+                .presets([DateTimeRangePreset::new("Conference", conference)])
+                .on_value_change(move |next| current.revise(|old| *old = next)),
                 glory::ui::text().content(scope.bond(move || match current.get() {
                     DateTimeRangeValue {
                         start: Some(start),

@@ -13,7 +13,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .max_width(Limit::Px(360.)),
             )
             .control(move |field| {
-                sapid::date_time_picker("appointment-time", provider, sapid::DateTimePolicy::Civil)
+                sapid::date_time_picker_input("appointment-time", provider, sapid::DateTimePolicy::Civil)
                     .field(field)
                     .form_name("appointment_time")
                     .placeholder("Pick date and time")

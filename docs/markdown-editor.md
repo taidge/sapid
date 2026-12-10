@@ -1,6 +1,6 @@
 # Markdown editor
 
-Enable `editor` and use `markdown_editor()` for Markdown input with a compact
+Enable `markdown` and use `markdown_editor()` for Markdown input with a compact
 formatting toolbar, insertion menu, undo/redo and Source / Live preview / Preview
 views. Source remains mounted across mode changes.
 

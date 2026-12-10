@@ -1,6 +1,6 @@
 use glory::prelude::*;
 use sapid::{
-    DateTimePolicy, DateTimeRangeValue, DatesProvider, LocalTime, inline_date_time_range_picker,
+    DateTimePolicy, DateTimeRangeValue, DatesProvider, LocalTime, date_time_range_picker,
     parse_local_date_time,
 };
 pub fn demo(theme: sapid::Theme) -> impl Widget {
@@ -11,7 +11,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
         Some(value("2026-11-06T17:30")),
     )
     .unwrap();
-    inline_date_time_range_picker(
+    date_time_range_picker(
         "showcase-inline-date-time-range",
         provider,
         DateTimePolicy::Civil,

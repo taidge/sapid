@@ -1,4 +1,4 @@
-#![cfg(feature = "editor")]
+#![cfg(feature = "markdown")]
 use glory::render::{Event, Props};
 use glory::ui::App;
 use sapid::{MarkdownMode, markdown_editor};

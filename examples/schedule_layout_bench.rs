@@ -1,5 +1,5 @@
 //! Local release-mode schedule layout probe; timings are observations, not CI thresholds.
-//! Run with: cargo run --release --features dates --example schedule_layout_bench
+//! Run with: cargo run --release --features schedule --example schedule_layout_bench
 use sapid::prelude::*;
 use std::{
     hint::black_box,

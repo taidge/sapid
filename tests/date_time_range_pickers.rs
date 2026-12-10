@@ -67,7 +67,7 @@ fn class_count(app: &App, class: &str) -> usize {
 fn range_variants_forward_levels_columns_and_week_rows() {
     let app = App::memory();
     app.mount(
-        inline_date_time_range_picker("range-levels", provider(), DateTimePolicy::Civil)
+        date_time_range_picker("range-levels", provider(), DateTimePolicy::Civil)
             .default_month(YearMonth::new(2024, 2).unwrap())
             .default_level(DatePickerLevel::Decade),
     )
@@ -81,7 +81,7 @@ fn range_variants_forward_levels_columns_and_week_rows() {
 
     let app = App::memory();
     app.mount(
-        date_time_range_picker("range-columns", provider(), DateTimePolicy::Civil)
+        date_time_range_picker_input("range-columns", provider(), DateTimePolicy::Civil)
             .default_open(true)
             .default_month(YearMonth::new(2024, 2).unwrap())
             .number_of_columns(2)
@@ -110,7 +110,7 @@ fn one_calendar_publishes_partial_then_complete_range_with_endpoint_defaults() {
     let start_hour = app.scope().cage(None);
     let end_hour = app.scope().cage(None);
     app.mount(
-        inline_date_time_range_picker("range", provider(), DateTimePolicy::Civil)
+        date_time_range_picker("range", provider(), DateTimePolicy::Civil)
             .value(value)
             .default_times(
                 LocalTime::new(9, 30, 0).unwrap(),
@@ -156,7 +156,7 @@ fn range_preset_clear_and_dialog_done_are_atomic() {
         DateTimeRangeValue::new(Some(dt("2024-02-28T08:00")), Some(dt("2024-02-29T18:00")))
             .unwrap();
     app.mount(
-        date_time_range_picker("dialog-range", provider(), DateTimePolicy::Civil)
+        date_time_range_picker_input("dialog-range", provider(), DateTimePolicy::Civil)
             .value(value)
             .open(open)
             .trigger_ref(trigger)
@@ -190,7 +190,7 @@ fn duplicate_or_partial_presets_are_rejected() {
             .unwrap();
     assert!(
         app.mount(
-            inline_date_time_range_picker("bad", provider(), DateTimePolicy::Civil).presets([
+            date_time_range_picker("bad", provider(), DateTimePolicy::Civil).presets([
                 DateTimeRangePreset::new("Same", complete),
                 DateTimeRangePreset::new("Same", complete),
             ])
@@ -199,7 +199,7 @@ fn duplicate_or_partial_presets_are_rejected() {
     );
     assert!(
         app.mount(
-            inline_date_time_range_picker("partial", provider(), DateTimePolicy::Civil).presets([
+            date_time_range_picker("partial", provider(), DateTimePolicy::Civil).presets([
                 DateTimeRangePreset::new(
                     "Partial",
                     DateTimeRangeValue::new(Some(dt("2024-02-28T08:00")), None).unwrap(),

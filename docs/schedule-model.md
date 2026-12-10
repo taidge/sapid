@@ -1,6 +1,6 @@
 # Schedule civil model and bounded request windows
 
-The optional dependency-free `dates` feature exports the schedule model.
+The optional dependency-free `schedule` feature exports the schedule model.
 `ScheduleInterval` and `ScheduleWindow` use **half-open civil intervals**:
 `start <= time < end`. Adjacent intervals do not conflict. Both endpoints are
 actual `LocalDateTime` values; start must precede end. All-day intervals use two

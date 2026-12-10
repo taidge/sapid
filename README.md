@@ -21,7 +21,7 @@ widgets to [Glory](https://glory.taidge.org/). Compose them with Rust builders o
 Glory's optional `view!` syntax, while your application chooses its rendering host.
 
 [`markdown_editor()`](docs/markdown-editor.md) provides source-preserving Markdown
-editing, a compact toolbar and live previews with the optional `editor` feature.
+editing, a compact toolbar and live previews with the optional `markdown` feature.
 Try the focused [Markdown example](examples/markdown/README.md).
 
 - **One widget model.** Sapid and Glory use the same `Widget` contract and
@@ -143,9 +143,11 @@ Default features are empty. Specialized families are opt-in:
 |---|---|
 | `json` | Bounded JSON input/viewing and explicit parsing |
 | `code` | Code blocks and highlighting |
-| `dates` | Civil date/time controls, calendars and resource schedules |
+| `dates` | Civil date/time controls and calendars |
+| `schedule` | Schedule views, timelines, recurrence and resource schedules (enables `dates`) |
 | `files` | File controls with explicit permissions and budgets |
 | `editor` | Finite rich documents and Web editing; native editing is rejected |
+| `markdown` | Source-preserving Markdown editor backed by `glory/markdown` |
 
 ## Make it yours
 

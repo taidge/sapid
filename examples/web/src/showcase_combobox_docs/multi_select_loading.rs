@@ -15,7 +15,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .theme(theme.clone())
                     .label("Skills with left loading")
                     .loading(loading)
-                    .loading_position(sapid::MultiSelectLoadingPosition::Left)
+                    .loading_position(sapid::LoadingPosition::Left)
                     .default_value(vec!["rust".into()])
                     .clearable(true)
                     .options([

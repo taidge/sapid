@@ -62,7 +62,7 @@ Dialog/Popover 已验收 Web/SSR/hydration、Document 跨 App 栈、完整有限
 4. 社区 Registry、页面 Blocks、完整业务应用和任意第三方插件不是有限可穷尽的 widgets 清单。
    React 表单库绑定不移植，但对应表单能力列入 P1；主题/provider/方向/locale 是基础设施。
 5. 默认 Sapid 保持轻依赖。日期、文件、富文本和日程组件使用可选模块或独立 crate。
-   当前是 Sapid 的 `dates/files/editor/code/json` 可选 features，日程随 `dates`；
+   当前是 Sapid 的 `dates/schedule/files/editor/markdown/code/json` 可选 features；
    尚未拆为同名独立 crate，也不把可选宿主依赖带入默认组件图。
    富文本需要独立文档/编辑协议，不能空壳交付。
 6. 实现默认样式、主题 token、尺寸/状态和 unstyled 组合能力；不把黑白原生控件包装当完整设计系统。

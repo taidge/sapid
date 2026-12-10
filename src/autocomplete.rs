@@ -5,14 +5,9 @@ use glory::style::Style;
 use glory::ui::{Result, Widget};
 use glory::{Cage, Scope, Vary};
 
+pub use crate::LoadingPosition;
 pub struct Autocomplete {
     inner: Combobox,
-}
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum AutocompleteLoadingPosition {
-    Left,
-    #[default]
-    Right,
 }
 pub fn autocomplete(key: impl Into<String>) -> Autocomplete {
     Autocomplete {
@@ -183,10 +178,10 @@ impl Autocomplete {
         self.inner = self.inner.loading(value);
         self
     }
-    pub fn loading_position(mut self, value: AutocompleteLoadingPosition) -> Self {
+    pub fn loading_position(mut self, value: LoadingPosition) -> Self {
         self.inner = self
             .inner
-            .loading_position(matches!(value, AutocompleteLoadingPosition::Left));
+            .loading_position(matches!(value, LoadingPosition::Left));
         self
     }
     pub fn empty_message(mut self, value: impl Into<String>) -> Self {

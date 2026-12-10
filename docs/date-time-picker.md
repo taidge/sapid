@@ -1,4 +1,4 @@
-# DateTimePicker / InlineDateTimePicker
+# DateTimePickerInput / DateTimePicker
 
 The popup input uses inset calendar and clear icons. `.trigger_label(...)`,
 `.title(...)`, `.close_label(...)` and `.clear_label(...)` retain full names and
@@ -19,7 +19,7 @@ it has no implicit UTC interpretation, timezone lookup or operating-system clock
 
 ```rust
 let value = scope.cage(None::<LocalDateTime>);
-date_time_picker(
+date_time_picker_input(
     "appointment",
     DatesProvider::new(CivilDate::new(2024, 2, 29)?),
     DateTimePolicy::FixedOffset(FixedOffset::new(480)?), // minutes, UTC+08:00
@@ -32,7 +32,7 @@ date_time_picker(
 .on_value_change(move |next| value.revise(|old| *old = next));
 ```
 
-`inline_date_time_picker` composes the same real Calendar Grid and TimePicker
+`date_time_picker` composes the same real Calendar Grid and TimePicker
 spinbutton editors without a popup. Its `node_ref` identifies the named Group;
 `calendar_ref` and hour/minute/second refs identify the actual controls. The popup
 builder's `node_ref` identifies its readonly display Input; separate trigger and
@@ -158,7 +158,7 @@ Protocol/driver tests do not prove real OS IME or screen-reader announcements.
 ## Atomic date/time range
 
 `DateTimeRangeValue` represents empty, start-only and complete ordered ranges.
-`DateTimeRangePicker` and `InlineDateTimeRangePicker` share one range calendar
+`DateTimeRangePickerInput` and `DateTimeRangePicker` share one range calendar
 and two independent segmented time editors; they do not compose two unrelated
 single-value pickers. Presets must be complete, finite and unique. `Done` commits
 only an empty or complete ordered value, while reversed endpoint times remain a
