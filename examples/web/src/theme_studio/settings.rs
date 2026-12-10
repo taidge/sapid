@@ -26,7 +26,7 @@ pub(super) fn controls(
                 }),
             )),
             view().class("studio-ramp").fill((0..10).map(|index| {
-                let style = scope.bond(move || Style { background:Some(draft.with(|d|d.record.base.shades[index])), ..Style::new() });
+                let style = scope.bond(move || Style::new().background(draft.with(|d|d.record.base.shades[index])));
                 sapid::button().theme(theme.clone()).unstyled().class("studio-ramp-tone").style(style).label(index.to_string()).name(format!("Inspect generated shade {index}"))
                     .on_press(move || { layer.revise(|v|*v=Layer::Base);target.revise(|v|*v=Target::Shade(index));update_picker(draft,layer,target,picker); })
             }).collect::<Vec<_>>()),

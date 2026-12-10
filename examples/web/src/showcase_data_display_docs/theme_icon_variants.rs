@@ -16,11 +16,11 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
         sapid::theme_icon(sapid::Icon::ArrowRight)
             .theme(theme.clone())
             .color(Color(80, 35, 120, 255))
-            .style(Style {
-                background: Some(Color(237, 215, 250, 255)),
-                radius: Some(18.),
-                ..Style::new()
-            })
+            .style(
+                Style::new()
+                    .background(Color(237, 215, 250, 255))
+                    .radius(18.),
+            )
             .name("Purple forward icon"),
     ))
 }

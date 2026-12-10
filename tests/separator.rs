@@ -25,7 +25,7 @@ fn horizontal_vertical_and_decorative_separators_have_distinct_semantics_and_geo
             (2.0, 100.0)
         };
         assert_eq!(
-            (d.style.width, d.style.height),
+            (d.style.get_width(), d.style.get_height()),
             (Some(Length::Px(w)), Some(Length::Px(h)))
         );
     }
@@ -78,8 +78,8 @@ fn theme_unstyled_and_custom_declarations_preserve_independent_line_tokens() {
             .descriptor
             .view()
             .to_owned();
-        assert_eq!(d.style.background, Some(theme.border));
-        assert_eq!(d.style.radius, Some(3.0));
+        assert_eq!(d.style.get_background(), Some(theme.border));
+        assert_eq!(d.style.get_radius(), Some(3.0));
     }
     let app = App::memory();
     app.mount(separator().unstyled().style(Style::new().radius(3.0)))
@@ -185,7 +185,7 @@ fn divider_patterns_labels_and_unstyled_layout_have_finite_distinct_contracts() 
                 .descriptor
                 .view()
                 .style
-                .border_style,
+                .get_border_style(),
             Some(style)
         );
     }
@@ -200,8 +200,8 @@ fn divider_patterns_labels_and_unstyled_layout_have_finite_distinct_contracts() 
     let root = app.tree().roots()[0];
     let tree = app.tree();
     let style = &tree.node(root).unwrap().descriptor.view().style;
-    assert_eq!(style.display, Some(Display::Flex));
-    assert!(style.font_family.is_none() && style.background.is_none());
+    assert_eq!(style.get_display(), Some(Display::Flex));
+    assert!(style.get_font_family().is_none() && style.get_background().is_none());
     drop(tree);
     for invalid in [
         "".to_owned(),

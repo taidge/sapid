@@ -7,6 +7,7 @@ use crate::{
     PeriodSelection, Weekday, YearMonth,
 };
 use glory::render::{Direction, Error};
+use glory::style::StylePatch;
 use glory::style::{Display, FlexDirection, Style};
 use glory::ui::{Result, WeakScope, Widget};
 use glory::{Cage, Scope, Vary};
@@ -484,7 +485,7 @@ impl Widget for DatePicker {
             .bond(move || {
                 let mut style = configured_style.get();
                 if visible_level.get() != DatePickerLevel::Month {
-                    style.display = Some(Display::None);
+                    style.apply_patch(StylePatch::Display(Some(Display::None)));
                 }
                 style
             })

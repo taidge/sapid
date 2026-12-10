@@ -263,41 +263,59 @@ fn chip_and_chip_group_emit_portable_capsule_styles_and_respect_unstyled_and_ove
             .style
             .to_owned()
     };
-    assert_eq!(capsule_style(chips[0]).radius, Some(999.0));
-    assert_eq!(capsule_style(chips[0]).background, Some(theme.input));
-    assert_eq!(capsule_style(chips[0]).border_color, Some(theme.border));
-    assert_eq!(capsule_style(chips[1]).border_color, Some(custom_border));
-    assert_eq!(capsule_style(chips[2]).radius, None);
-    assert_eq!(capsule_style(chips[2]).background, None);
+    assert_eq!(capsule_style(chips[0]).get_radius(), Some(999.0));
+    assert_eq!(capsule_style(chips[0]).get_background(), Some(theme.input));
+    assert_eq!(
+        capsule_style(chips[0]).get_border_color(),
+        Some(theme.border)
+    );
+    assert_eq!(
+        capsule_style(chips[1]).get_border_color(),
+        Some(custom_border)
+    );
+    assert_eq!(capsule_style(chips[2]).get_radius(), None);
+    assert_eq!(capsule_style(chips[2]).get_background(), None);
 
     app.dispatch(chips[0], Event::CheckedChanged(true)).unwrap();
-    assert_eq!(capsule_style(chips[0]).border_color, Some(theme.accent));
+    assert_eq!(
+        capsule_style(chips[0]).get_border_color(),
+        Some(theme.accent)
+    );
 
     invalid.revise(|v| *v = true);
     app.flush().unwrap();
-    assert_eq!(capsule_style(chips[0]).border_color, Some(theme.danger));
+    assert_eq!(
+        capsule_style(chips[0]).get_border_color(),
+        Some(theme.danger)
+    );
 
     let radios = find(&app, "sapid-radio");
-    assert_eq!(capsule_style(radios[0]).radius, Some(999.0));
-    assert_eq!(capsule_style(radios[0]).border_color, Some(theme.accent));
-    assert_eq!(capsule_style(radios[1]).border_color, Some(theme.border));
+    assert_eq!(capsule_style(radios[0]).get_radius(), Some(999.0));
     assert_eq!(
-        capsule_style(find(&app, "sapid-radio-group-items")[0]).flex_wrap,
+        capsule_style(radios[0]).get_border_color(),
+        Some(theme.accent)
+    );
+    assert_eq!(
+        capsule_style(radios[1]).get_border_color(),
+        Some(theme.border)
+    );
+    assert_eq!(
+        capsule_style(find(&app, "sapid-radio-group-items")[0]).get_flex_wrap(),
         Some(glory::style::FlexWrap::Wrap)
     );
 
     let multi_items = find(&app, "sapid-checkbox-group-item");
-    assert_eq!(capsule_style(multi_items[0]).radius, Some(999.0));
+    assert_eq!(capsule_style(multi_items[0]).get_radius(), Some(999.0));
     assert_eq!(
-        capsule_style(multi_items[0]).border_color,
+        capsule_style(multi_items[0]).get_border_color(),
         Some(theme.accent)
     );
     assert_eq!(
-        capsule_style(multi_items[1]).border_color,
+        capsule_style(multi_items[1]).get_border_color(),
         Some(theme.border)
     );
     assert_eq!(
-        capsule_style(find(&app, "sapid-checkbox-group")[0]).flex_wrap,
+        capsule_style(find(&app, "sapid-checkbox-group")[0]).get_flex_wrap(),
         Some(glory::style::FlexWrap::Wrap)
     );
 }

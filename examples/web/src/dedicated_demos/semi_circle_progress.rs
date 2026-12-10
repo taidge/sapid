@@ -40,10 +40,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                 .thickness(thickness.get())
                 .label("Label")
                 .value_text(value.map(|v| format!("{v:.0} percent of the monthly target")))
-                .style(Style {
-                    font_size: Some(18.),
-                    ..Style::new()
-                })
+                .style(Style::new().font_size(18.))
         });
         view()
             .class("site-configurator site-display-configurator site-semi-circle-progress-configurator")

@@ -1,5 +1,6 @@
 use glory::prelude::*;
 use glory::render::{Event, EventKind, NodeId, Props};
+use glory::style::StylePatch;
 use sapid::{Size, button};
 use std::{cell::RefCell, rc::Rc};
 fn root(app: &App) -> NodeId {
@@ -29,7 +30,7 @@ fn pressed_is_controlled_semantics_and_preserves_explicit_style_and_button_ident
     let tree = app.tree();
     let descriptor = tree.node(id).unwrap().descriptor.view();
     assert_eq!(descriptor.semantics.as_ref().unwrap().pressed, Some(true));
-    assert_eq!(descriptor.style.font_weight, Some(700.));
+    assert_eq!(descriptor.style.get_font_weight(), Some(700.));
     assert_eq!(root(&app), id);
 }
 fn label(app: &App) -> NodeId {
@@ -67,7 +68,7 @@ fn five_sizes_set_button_height_and_square_action_icon_dimensions() {
                 .descriptor
                 .view()
                 .style
-                .min_height,
+                .get_min_height(),
             Some(Length::Px(height))
         );
         app.clear().unwrap();
@@ -79,8 +80,8 @@ fn five_sizes_set_button_height_and_square_action_icon_dimensions() {
         .unwrap();
         let tree = app.tree();
         let style = tree.node(root(&app)).unwrap().descriptor.view().style;
-        assert_eq!(style.width, Some(Length::Px(icon_size)));
-        assert_eq!(style.height, Some(Length::Px(icon_size)));
+        assert_eq!(style.get_width(), Some(Length::Px(icon_size)));
+        assert_eq!(style.get_height(), Some(Length::Px(icon_size)));
     }
 }
 
@@ -98,8 +99,8 @@ fn compact_buttons_reduce_height_and_vertical_padding_without_changing_size_toke
             .unwrap();
         let tree = app.tree();
         let style = tree.node(root(&app)).unwrap().descriptor.view().style;
-        assert_eq!(style.min_height, Some(Length::Px(height)));
-        let actual = style.padding.unwrap();
+        assert_eq!(style.get_min_height(), Some(Length::Px(height)));
+        let actual = style.get_padding().unwrap();
         assert_eq!(actual.top, padding);
         assert_eq!(actual.bottom, padding);
     }
@@ -118,7 +119,7 @@ fn reactive_compact_updates_the_same_button_in_place() {
             .descriptor
             .view()
             .style
-            .min_height,
+            .get_min_height(),
         Some(Length::Px(28.0))
     );
     compact.revise(|value| *value = false);
@@ -131,7 +132,7 @@ fn reactive_compact_updates_the_same_button_in_place() {
             .descriptor
             .view()
             .style
-            .min_height,
+            .get_min_height(),
         Some(Length::Px(36.0))
     );
 }
@@ -173,8 +174,8 @@ fn added_button_variants_survive_loading_disabled_and_style_overrides() {
                 .view()
                 .style
                 .to_owned();
-            assert_eq!(original.color, Some(theme.accent_text));
-            assert_eq!(original.radius, Some(11.0));
+            assert_eq!(original.get_color(), Some(theme.accent_text));
+            assert_eq!(original.get_radius(), Some(11.0));
             loading.revise(|value| *value = true);
             app.flush().unwrap();
             assert!(!app.dispatch(id, Event::Activate).unwrap());
@@ -185,7 +186,7 @@ fn added_button_variants_survive_loading_disabled_and_style_overrides() {
                     .descriptor
                     .view()
                     .style
-                    .background,
+                    .get_background(),
                 Some(theme.disabled)
             );
             enabled.revise(|value| *value = false);
@@ -367,9 +368,9 @@ fn disabled_state_uses_portable_theme_colors_and_preserves_explicit_declarations
     {
         let tree = app.tree();
         let style = tree.node(id).unwrap().descriptor.view().style;
-        assert_eq!(style.background, Some(theme.disabled));
-        assert_eq!(style.color, Some(theme.disabled_text));
-        assert_eq!(style.border_color, Some(Color(1, 2, 3, 255)));
+        assert_eq!(style.get_background(), Some(theme.disabled));
+        assert_eq!(style.get_color(), Some(theme.disabled_text));
+        assert_eq!(style.get_border_color(), Some(Color(1, 2, 3, 255)));
     }
     loading.revise(|value| *value = false);
     app.flush().unwrap();
@@ -380,7 +381,7 @@ fn disabled_state_uses_portable_theme_colors_and_preserves_explicit_declarations
             .descriptor
             .view()
             .style
-            .background,
+            .get_background(),
         Some(theme.accent)
     );
 }
@@ -466,10 +467,7 @@ fn button_and_icon_contrast_follow_reactive_fills_and_explicit_foregrounds() {
     for theme in [sapid::Theme::blue_light(), sapid::Theme::green_dark()] {
         for icon in [false, true] {
             let app = App::memory();
-            let custom = app.scope().cage(Style {
-                background: Some(white),
-                ..Style::new()
-            });
+            let custom = app.scope().cage(Style::new().background(white));
             if icon {
                 app.mount(
                     sapid::action_icon("Edit")
@@ -497,26 +495,23 @@ fn button_and_icon_contrast_follow_reactive_fills_and_explicit_foregrounds() {
                     .descriptor
                     .view()
                     .style
-                    .color
+                    .get_color()
                     .unwrap()
             };
             assert_eq!(
                 foreground(),
                 theme.contrasting_foreground(white, theme.on_accent)
             );
-            custom.revise(|style| {
-                *style = Style {
-                    background: Some(black),
-                    ..Style::new()
-                }
-            });
+            custom.revise(|style| *style = Style::new().background(black));
             app.flush().unwrap();
             assert_eq!(
                 foreground(),
                 theme.contrasting_foreground(black, theme.on_accent)
             );
             let explicit = Color(117, 0, 0, 255);
-            custom.revise(|style| style.color = Some(explicit));
+            custom.revise(|style| {
+                style.apply_patch(StylePatch::Color(Some(explicit)));
+            });
             app.flush().unwrap();
             assert_eq!(foreground(), explicit);
         }

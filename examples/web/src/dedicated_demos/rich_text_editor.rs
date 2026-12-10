@@ -1,8 +1,8 @@
 use glory::prelude::*;
-use std::rc::Rc;
+use std::sync::Arc;
 pub fn demo(theme: sapid::Theme) -> impl Widget {
     sapid::rich_text_editor().theme(theme).name("Article editor")
-        .default_document(Rc::new(sapid::RichDocument::new(vec![
+        .default_document(Arc::new(sapid::RichDocument::new(vec![
             sapid::RichBlock { kind: sapid::RichBlockKind::Heading(2), runs: vec![sapid::RichRun {
                 text: "A place for your ideas".into(), marks: Default::default(),
             }]},

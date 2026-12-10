@@ -19,12 +19,12 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                 sapid::text()
                     .theme(rtl.clone())
                     .content(format!("RTL card {}", index + 1))
-                    .style(Style {
-                        background: Some(rtl.accent_soft),
-                        ..Style::new()
+                    .style(
+                        Style::new()
                             .height(Length::Px(120.))
                             .padding(Edges::all(44.))
-                    })
+                            .background(rtl.accent_soft),
+                    )
             }),
         sapid::text()
             .theme(theme.clone())
@@ -39,12 +39,12 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                 sapid::text()
                     .theme(vertical.clone())
                     .content(format!("Vertical card {}", index + 1))
-                    .style(Style {
-                        background: Some(vertical.accent_soft),
-                        ..Style::new()
+                    .style(
+                        Style::new()
                             .height(Length::Px(160.))
                             .padding(Edges::all(56.))
-                    })
+                            .background(vertical.accent_soft),
+                    )
             }),
         sapid::text()
             .theme(theme.clone())
@@ -59,12 +59,12 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                 sapid::text()
                     .theme(dots.clone())
                     .content(format!("Panel {}", index + 1))
-                    .style(Style {
-                        background: Some(dots.accent_soft),
-                        ..Style::new()
+                    .style(
+                        Style::new()
                             .height(Length::Px(100.))
                             .padding(Edges::all(28.))
-                    })
+                            .background(dots.accent_soft),
+                    )
             }),
     ))
 }

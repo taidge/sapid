@@ -6,6 +6,7 @@ use crate::state::Value;
 use glory::render::{
     Current, Event, EventKind, FocusMode, NodeId, Orientation, Role, SemanticId, Semantics,
 };
+use glory::style::StylePatch;
 use glory::style::{
     Align, Display, Edges, FlexDirection, Justify, Length, Overflow, Position, Style,
 };
@@ -443,26 +444,26 @@ impl Widget for Stepper {
                 let size = self.common.size;
                 button = button.style(scope.bond(move || {
                     let mut style = theme.control(size);
-                    style.width = Some(Length::Px(diameter));
-                    style.height = Some(Length::Px(diameter));
-                    style.min_width = Some(Length::Px(diameter));
-                    style.min_height = Some(Length::Px(diameter));
-                    style.display = Some(Display::InlineFlex);
-                    style.align = Some(Align::Center);
-                    style.justify = Some(Justify::Center);
-                    style.padding = Some(Edges::all(0.0));
-                    style.radius = Some(radius);
-                    style.shrink = Some(0.0);
+                    style.apply_patch(StylePatch::Width(Some(Length::Px(diameter))));
+                    style.apply_patch(StylePatch::Height(Some(Length::Px(diameter))));
+                    style.apply_patch(StylePatch::MinWidth(Some(Length::Px(diameter))));
+                    style.apply_patch(StylePatch::MinHeight(Some(Length::Px(diameter))));
+                    style.apply_patch(StylePatch::Display(Some(Display::InlineFlex)));
+                    style.apply_patch(StylePatch::Align(Some(Align::Center)));
+                    style.apply_patch(StylePatch::Justify(Some(Justify::Center)));
+                    style.apply_patch(StylePatch::Padding(Some(Edges::all(0.0))));
+                    style.apply_patch(StylePatch::Radius(Some(radius)));
+                    style.apply_patch(StylePatch::Shrink(Some(0.0)));
                     if status.get() == StepStatus::Error {
-                        style.background = Some(theme.danger_soft);
-                        style.color = Some(theme.danger);
-                        style.border_color = Some(theme.danger);
+                        style.apply_patch(StylePatch::Background(Some(theme.danger_soft)));
+                        style.apply_patch(StylePatch::Color(Some(theme.danger)));
+                        style.apply_patch(StylePatch::BorderColor(Some(theme.danger)));
                     } else if selected.get() {
-                        style.background = Some(theme.accent);
-                        style.color = Some(theme.on_accent);
+                        style.apply_patch(StylePatch::Background(Some(theme.accent)));
+                        style.apply_patch(StylePatch::Color(Some(theme.on_accent)));
                     } else if status.get() == StepStatus::Completed {
-                        style.background = Some(theme.accent_soft);
-                        style.color = Some(theme.accent_text);
+                        style.apply_patch(StylePatch::Background(Some(theme.accent_soft)));
+                        style.apply_patch(StylePatch::Color(Some(theme.accent_text)));
                     }
                     style
                 }));
@@ -508,13 +509,12 @@ impl Widget for Stepper {
                 }));
             if !self.common.unstyled {
                 let theme = self.common.theme.clone();
-                caption = caption.style(scope.bond(move || Style {
-                    color: Some(if status.get() == StepStatus::Error {
+                caption = caption.style(scope.bond(move || {
+                    Style::new().color(if status.get() == StepStatus::Error {
                         theme.danger
                     } else {
                         theme.muted
-                    }),
-                    ..Style::new()
+                    })
                 }));
             }
             let mut label = glory::ui::text()
@@ -533,15 +533,8 @@ impl Widget for Stepper {
                         .gap(2.0)
                         .min_width(glory::style::Length::Px(0.0)),
                 );
-                step_view = step_view.style(Style {
-                    align: Some(if self.orientation == Orientation::Horizontal {
-                        Align::Center
-                    } else {
-                        Align::Start
-                    }),
-                    grow: Some(1.0),
-                    shrink: Some(0.),
-                    ..Style::new()
+                step_view = step_view.style(
+                    Style::new()
                         .display(Display::Flex)
                         .position(Position::Relative)
                         .gap(12.0)
@@ -555,7 +548,14 @@ impl Widget for Stepper {
                             },
                             ..Edges::all(0.)
                         })
-                });
+                        .align(if self.orientation == Orientation::Horizontal {
+                            Align::Center
+                        } else {
+                            Align::Start
+                        })
+                        .grow(1.0)
+                        .shrink(0.),
+                );
             }
             text_column = text_column.fill((label, caption));
             step_view = step_view.fill((button, text_column));
@@ -578,21 +578,21 @@ impl Widget for Stepper {
                                     .bottom(Length::Px(0.))
                                     .width(Length::Px(2.))
                             } else {
-                                Style {
-                                    grow: Some(1.),
-                                    shrink: Some(0.),
-                                    ..Style::new()
-                                        .height(Length::Px(2.))
-                                        .min_width(Length::Px(16.))
-                                }
+                                Style::new()
+                                    .height(Length::Px(2.))
+                                    .min_width(Length::Px(16.))
+                                    .grow(1.)
+                                    .shrink(0.)
                             };
-                            style.background = Some(if status.get() == StepStatus::Completed {
-                                theme.accent
-                            } else if status.get() == StepStatus::Error {
-                                theme.danger
-                            } else {
-                                theme.border
-                            });
+                            style.apply_patch(StylePatch::Background(Some(
+                                if status.get() == StepStatus::Completed {
+                                    theme.accent
+                                } else if status.get() == StepStatus::Error {
+                                    theme.danger
+                                } else {
+                                    theme.border
+                                },
+                            )));
                             style
                         })),
                 );
@@ -627,10 +627,7 @@ impl Widget for Stepper {
         label = label.style(if self.common.unstyled {
             Style::new()
         } else {
-            Style {
-                font_weight: Some(600.0),
-                ..Style::new()
-            }
+            Style::new().font_weight(600.0)
         });
         root = root.fill((
             headers,

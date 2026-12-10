@@ -1,3 +1,4 @@
+use glory::style::StylePatch;
 use glory::{
     apace::{Raster, shell::WindowApp},
     prelude::*,
@@ -58,10 +59,7 @@ fn rolling_number_large_type_uses_actual_matching_line_boxes_and_preserves_reels
     let host = WindowApp::new();
     host.renderer().set_viewport(320, 160, 1.).unwrap();
     let app = host.app();
-    let style = app.scope().cage(Style {
-        font_size: Some(38.),
-        ..Style::new()
-    });
+    let style = app.scope().cage(Style::new().font_size(38.));
     host.mount(sapid::rolling_number().value(19.5).style(style))
         .unwrap();
     observe(&host);
@@ -74,7 +72,9 @@ fn rolling_number_large_type_uses_actual_matching_line_boxes_and_preserves_reels
         .unwrap();
     assert!((bounds(app, digit).height - 58.9).abs() < 0.5);
     assert!((bounds(app, literal).height - 58.9).abs() < 0.5);
-    style.revise(|v| v.font_size = Some(24.));
+    style.revise(|v| {
+        v.apply_patch(StylePatch::FontSize(Some(24.)));
+    });
     observe(&host);
     assert!((bounds(app, digit).height - 37.2).abs() < 0.5);
     assert!((bounds(app, literal).height - 37.2).abs() < 0.5);
@@ -127,7 +127,9 @@ fn avatar_vector_fallback_has_real_clipped_geometry_and_preserves_its_physical_d
                 theme.accent_text.1,
                 theme.accent_text.2
             ]));
-        style.revise(|v| v.color = Some(Color(200, 60, 40, 255)));
+        style.revise(|v| {
+            v.apply_patch(StylePatch::Color(Some(Color(200, 60, 40, 255))));
+        });
         observe(&host);
         assert_eq!(
             host.renderer()

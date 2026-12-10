@@ -48,10 +48,10 @@ fn assets() -> BTreeMap<String, Asset> {
         };
     }
     BTreeMap::from([
-        asset!("alpine-lake-photo.png", "image/png"),
+        asset!("alpine-lake-photo.webp", "image/webp"),
         asset!("reference-ratio-panda.png", "image/png"),
         asset!("reference-ratio-avatar.png", "image/png"),
-        asset!("team-member-photo.png", "image/png"),
+        asset!("team-member-photo.webp", "image/webp"),
         asset!("menu-user-avatar.png", "image/png"),
         asset!("image-pattern.png", "image/png"),
         asset!("image-fallback.png", "image/png"),

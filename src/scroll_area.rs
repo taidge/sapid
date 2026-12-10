@@ -6,6 +6,7 @@ use glory::render::{
     Action, Event, EventKind, FocusMode, NodeId, Orientation, Query, QueryValue, ScrollAxes,
     ScrollCommand, ScrollMetrics, ScrollMovement, Semantics,
 };
+use glory::style::StylePatch;
 use glory::style::{Edges, Length, Limit, Overflow, PointerEvents, Position, Style};
 use glory::ui::{Result, WeakScope, Widget};
 use glory::{Bond, Cage, Scope, Vary};
@@ -596,8 +597,8 @@ impl ScrollArea {
             .width(Length::Percent(100.0))
             .height(Length::Px(240.0));
         if !self.common.unstyled {
-            structural.color = Some(self.common.theme.foreground);
-            structural.background = Some(self.common.theme.surface);
+            structural.apply_patch(StylePatch::Color(Some(self.common.theme.foreground)));
+            structural.apply_patch(StylePatch::Background(Some(self.common.theme.surface)));
         }
         let custom = self.common.style.clone();
         let drag_axis = self.drag_axis;
@@ -615,16 +616,20 @@ impl ScrollArea {
             } else {
                 Overflow::Auto
             };
-            style.overflow_x = Some(if axes.get().allows(Orientation::Horizontal) {
-                overflow
-            } else {
-                Overflow::Hidden
-            });
-            style.overflow_y = Some(if axes.get().allows(Orientation::Vertical) {
-                overflow
-            } else {
-                Overflow::Hidden
-            });
+            style.apply_patch(StylePatch::OverflowX(Some(
+                if axes.get().allows(Orientation::Horizontal) {
+                    overflow
+                } else {
+                    Overflow::Hidden
+                },
+            )));
+            style.apply_patch(StylePatch::OverflowY(Some(
+                if axes.get().allows(Orientation::Vertical) {
+                    overflow
+                } else {
+                    Overflow::Hidden
+                },
+            )));
             merge(style, custom.get())
         }))
         .focus(if self.keyboard {
@@ -966,12 +971,17 @@ impl Widget for Scroller {
             .node_ref(root)
             .style(scope.bond(move || {
                 let own = own.get();
-                Style {
-                    width: own.width.or(Some(Length::Percent(100.))),
-                    max_width: own.max_width.or(Some(Limit::Percent(100.))),
-                    min_width: own.min_width.or(Some(Length::Px(0.))),
-                    ..Style::new().position(Position::Relative)
-                }
+                Style::new()
+                    .position(Position::Relative)
+                    .with_patch(StylePatch::Width(
+                        own.get_width().or(Some(Length::Percent(100.))),
+                    ))
+                    .with_patch(StylePatch::MaxWidth(
+                        own.get_max_width().or(Some(Limit::Percent(100.))),
+                    ))
+                    .with_patch(StylePatch::MinWidth(
+                        own.get_min_width().or(Some(Length::Px(0.))),
+                    ))
             }))
             .show_in(scope)?;
         let parent = scope.child_in(root.get().ok_or(glory::ui::Error::Gone)?)?;
@@ -981,9 +991,9 @@ impl Widget for Scroller {
         self.area.common.style = scope
             .bond(move || {
                 let mut style = viewport_style.get();
-                style.width = Some(Length::Percent(100.));
-                style.min_width = Some(Length::Px(0.));
-                style.max_width = Some(Limit::Percent(100.));
+                style.apply_patch(StylePatch::Width(Some(Length::Percent(100.))));
+                style.apply_patch(StylePatch::MinWidth(Some(Length::Px(0.))));
+                style.apply_patch(StylePatch::MaxWidth(Some(Limit::Percent(100.))));
                 style
             })
             .into();
@@ -1030,30 +1040,30 @@ impl Widget for Scroller {
                 .min_height(Length::Px(side))
                 .padding(Edges::all(0.));
             if axis == Orientation::Horizontal {
-                style.top = Some(Length::Percent(50.));
-                style.margin = Some(Edges {
+                style.apply_patch(StylePatch::Top(Some(Length::Percent(50.))));
+                style.apply_patch(StylePatch::Margin(Some(Edges {
                     top: -side / 2.,
                     bottom: 0.,
                     left: 0.,
                     right: 0.,
-                });
+                })));
                 if forward {
-                    style.right = Some(Length::Px(8.));
+                    style.apply_patch(StylePatch::Right(Some(Length::Px(8.))));
                 } else {
-                    style.left = Some(Length::Px(8.));
+                    style.apply_patch(StylePatch::Left(Some(Length::Px(8.))));
                 }
             } else {
-                style.left = Some(Length::Percent(50.));
-                style.margin = Some(Edges {
+                style.apply_patch(StylePatch::Left(Some(Length::Percent(50.))));
+                style.apply_patch(StylePatch::Margin(Some(Edges {
                     left: -side / 2.,
                     right: 0.,
                     top: 0.,
                     bottom: 0.,
-                });
+                })));
                 if forward {
-                    style.bottom = Some(Length::Px(8.));
+                    style.apply_patch(StylePatch::Bottom(Some(Length::Px(8.))));
                 } else {
-                    style.top = Some(Length::Px(8.));
+                    style.apply_patch(StylePatch::Top(Some(Length::Px(8.))));
                 }
             }
             let icon = match (axis, forward) {
@@ -1080,8 +1090,8 @@ impl Widget for Scroller {
                 .style(scope.bond(move || {
                     let mut style = style.clone();
                     if !enabled.get() {
-                        style.opacity = Some(0.);
-                        style.pointer_events = Some(PointerEvents::None);
+                        style.apply_patch(StylePatch::Opacity(Some(0.)));
+                        style.apply_patch(StylePatch::PointerEvents(Some(PointerEvents::None)));
                     }
                     style
                 }))

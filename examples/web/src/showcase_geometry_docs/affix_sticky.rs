@@ -3,10 +3,11 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
     sapid::affix_container("sticky-preview")
         .theme(theme.clone())
         .name("Sticky scrolling example")
-        .style(Style {
-            background: Some(theme.accent_soft),
-            ..Style::new().height(Length::Px(180.))
-        })
+        .style(
+            Style::new()
+                .height(Length::Px(180.))
+                .background(theme.accent_soft),
+        )
         .content(move |context| {
             glory::ui::view()
                 .style(
@@ -21,10 +22,11 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     sapid::affix("sticky-heading")
                         .sticky(context)
                         .theme(theme.clone())
-                        .style(Style {
-                            background: Some(theme.surface),
-                            ..Style::new().padding(Edges::all(12.))
-                        })
+                        .style(
+                            Style::new()
+                                .padding(Edges::all(12.))
+                                .background(theme.surface),
+                        )
                         .fill(text().content("A heading that stays in view")),
                     glory::ui::view()
                         .style(Style::new().padding(Edges::all(16.)))

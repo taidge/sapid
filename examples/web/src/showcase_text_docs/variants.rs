@@ -17,11 +17,11 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                 move |field| {
                     sapid::text_field()
                         .field(field)
-                        .style(Style {
-                            background: Some(theme.accent_soft),
-                            border_color: Some(theme.accent_soft),
-                            ..Style::new()
-                        })
+                        .style(
+                            Style::new()
+                                .background(theme.accent_soft)
+                                .border_color(theme.accent_soft),
+                        )
                         .placeholder("Explicit filled style")
                 }
             }),

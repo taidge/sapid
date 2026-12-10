@@ -32,7 +32,10 @@ impl Render for Host {
             ..Default::default()
         }
     }
-    fn apply(&mut self, mutations: &[Mutation]) -> std::result::Result<Receipt, Error> {
+    fn apply(
+        &mut self,
+        mutations: &[Mutation],
+    ) -> std::result::Result<Receipt, glory::render::ApplyError> {
         let receipt = self.memory.apply(mutations)?;
         self.applied = receipt.applied;
         Ok(receipt)
@@ -334,10 +337,15 @@ fn scrollbar_settings_change_in_place_reject_invalid_updates_and_keep_content() 
     assert_eq!(calls.get(), 1);
     let tree = app.tree();
     let style = &tree.node(root).unwrap().descriptor.view().style;
-    assert_eq!(style.overflow_x, Some(Overflow::Auto));
-    assert_eq!(style.overflow_y, Some(Overflow::Hidden));
+    assert_eq!(style.get_overflow_x(), Some(Overflow::Auto));
+    assert_eq!(style.get_overflow_y(), Some(Overflow::Hidden));
     assert_eq!(
-        tree.node(body).unwrap().descriptor.view().style.padding,
+        tree.node(body)
+            .unwrap()
+            .descriptor
+            .view()
+            .style
+            .get_padding(),
         Some(Edges {
             top: 0.0,
             left: 0.0,
@@ -345,7 +353,7 @@ fn scrollbar_settings_change_in_place_reject_invalid_updates_and_keep_content() 
             right: 0.0
         })
     );
-    assert_eq!(style.width, Some(Length::Percent(100.0)));
+    assert_eq!(style.get_width(), Some(Length::Percent(100.0)));
     drop(tree);
     app.clear().unwrap();
     assert_eq!((viewport.get(), content.get()), (None, None));

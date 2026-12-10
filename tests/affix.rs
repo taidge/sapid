@@ -32,14 +32,14 @@ fn viewport_offsets_clear_opposite_sides_and_invalid_sources_keep_the_accepted_s
     )
     .unwrap();
     let id = reference.get().unwrap();
-    assert_eq!(style(&app, id).position, Some(Position::Fixed));
-    assert_eq!(style(&app, id).right, Some(Length::Px(16.0)));
+    assert_eq!(style(&app, id).get_position(), Some(Position::Fixed));
+    assert_eq!(style(&app, id).get_right(), Some(Length::Px(16.0)));
     value.revise(|v| *v = offset(AffixHorizontal::Left(12.0), AffixVertical::Top(-3.0)));
     app.flush().unwrap();
     let accepted = style(&app, id);
-    assert_eq!(accepted.left, Some(Length::Px(12.0)));
-    assert_eq!(accepted.top, Some(Length::Px(-3.0)));
-    assert!(accepted.right.is_none() && accepted.bottom.is_none());
+    assert_eq!(accepted.get_left(), Some(Length::Px(12.0)));
+    assert_eq!(accepted.get_top(), Some(Length::Px(-3.0)));
+    assert!(accepted.get_right().is_none() && accepted.get_bottom().is_none());
     value.revise(|v| v.horizontal = AffixHorizontal::Right(f64::NAN));
     visible.revise(|value| *value = false);
     assert!(app.flush().is_err());
@@ -68,7 +68,7 @@ fn viewport_offsets_clear_opposite_sides_and_invalid_sources_keep_the_accepted_s
             .unwrap()
             .hidden
     );
-    assert_eq!(style(&app, id).bottom, Some(Length::Px(16.0)));
+    assert_eq!(style(&app, id).get_bottom(), Some(Length::Px(16.0)));
     assert_eq!(app.stats().queries, 0);
 }
 #[test]
@@ -131,13 +131,13 @@ fn container_context_requires_a_live_same_runtime_ancestor_and_preserves_child_o
     }))
     .unwrap();
     assert_eq!(
-        style(&app, absolute.get().unwrap()).position,
+        style(&app, absolute.get().unwrap()).get_position(),
         Some(Position::Absolute)
     );
     let sticky_style = style(&app, sticky.get().unwrap());
-    assert_eq!(sticky_style.position, Some(Position::Sticky));
-    assert_eq!(sticky_style.top, Some(Length::Px(0.0)));
-    assert!(sticky_style.bottom.is_none());
+    assert_eq!(sticky_style.get_position(), Some(Position::Sticky));
+    assert_eq!(sticky_style.get_top(), Some(Length::Px(0.0)));
+    assert!(sticky_style.get_bottom().is_none());
     let context = saved.get().unwrap();
     let before = app.tree().stats();
     assert!(affix("wrong").within(context).show_in(app.scope()).is_err());
@@ -172,9 +172,9 @@ fn explicit_styles_and_unstyled_preserve_structural_positioning_and_widget_class
     assert!(matches!(descriptor.props, Props::View));
     assert!(descriptor.classes.iter().any(|v| v == "custom"));
     assert!(descriptor.classes.iter().any(|v| v == "sapid-affix"));
-    assert_eq!(descriptor.style.width, Some(Length::Px(123.0)));
-    assert_eq!(descriptor.style.position, Some(Position::Fixed));
-    assert!(descriptor.style.left.is_none());
+    assert_eq!(descriptor.style.get_width(), Some(Length::Px(123.0)));
+    assert_eq!(descriptor.style.get_position(), Some(Position::Fixed));
+    assert!(descriptor.style.get_left().is_none());
 }
 #[test]
 fn invalid_initial_offsets_are_rejected_before_creating_a_node() {

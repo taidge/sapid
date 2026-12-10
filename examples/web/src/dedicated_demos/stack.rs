@@ -6,25 +6,21 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
         let justify = scope.cage(Some("center".to_owned()));
         let gap = scope.cage(Some("md".to_owned()));
         let palette = theme.clone();
-        let layout = scope.bond(move || Style {
-            align: Some(match align.get().as_deref() {
+        let layout = scope.bond(move || Style::new()
+                .height(Length::Px(300.))
+                .width(Length::Percent(100.))
+                .gap(palette.spacing(controls::size_value(gap.get().as_deref().unwrap_or("md")))).align(match align.get().as_deref() {
                 Some("center") => Align::Center,
                 Some("start") => Align::Start,
                 Some("end") => Align::End,
                 _ => Align::Stretch,
-            }),
-            justify: Some(match justify.get().as_deref() {
+            }).justify(match justify.get().as_deref() {
                 Some("start") => Justify::Start,
                 Some("end") => Justify::End,
                 Some("between") => Justify::Between,
                 Some("around") => Justify::Around,
                 _ => Justify::Center,
-            }),
-            ..Style::new()
-                .height(Length::Px(300.))
-                .width(Length::Percent(100.))
-                .gap(palette.spacing(controls::size_value(gap.get().as_deref().unwrap_or("md"))))
-        });
+            }));
         let stack = sapid::stack()
             .theme(theme.clone())
             .class("site-stack-example")

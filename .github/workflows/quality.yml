@@ -28,7 +28,7 @@ jobs:
         features: [default, all]
     env:
       CARGO_TARGET_DIR: ${{ github.workspace }}/sapid/target
-      RUSTUP_TOOLCHAIN: '1.95.0'
+      RUSTUP_TOOLCHAIN: '1.99.0'
       CARGO_INCREMENTAL: '0'
       CARGO_PROFILE_DEV_DEBUG: '0'
       CARGO_BUILD_JOBS: '1'
@@ -57,12 +57,12 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.13'
-      - name: Check declared Rust 1.95.0 MSRV
+      - name: Check declared Rust 1.99.0 MSRV
         env:
           FEATURE_SET: ${{ matrix.features }}
         run: |
           New-Item -ItemType Directory -Force $env:CARGO_TARGET_DIR,$env:TEMP | Out-Null
-          rustup toolchain install 1.95.0 --profile minimal
+          rustup toolchain install 1.99.0 --profile minimal
           if ($LASTEXITCODE) { throw 'MSRV toolchain installation failed' }
       - name: Test upstream MSRV preparation
         run: |
@@ -76,7 +76,7 @@ jobs:
       - uses: ./sapid/.github/actions/build-cache
         with:
           scope: msrv-${{ matrix.features }}
-          toolchain: '1.95.0'
+          toolchain: '1.99.0'
       - name: Validate MSRV and fresh dependency resolution
         env:
           FEATURE_SET: ${{ matrix.features }}
@@ -126,9 +126,9 @@ jobs:
       - name: Install pinned RustSec auditor
         run: |
           New-Item -ItemType Directory -Force $env:CARGO_TARGET_DIR,$env:TEMP | Out-Null
-          rustup toolchain install 1.98.0 --profile minimal
+          rustup toolchain install 1.99.0 --profile minimal
           if ($LASTEXITCODE) { throw 'Audit compiler installation failed' }
-          rustup default 1.98.0
+          rustup default 1.99.0
           python scripts/library_lock.py --manifest-path Cargo.toml
           if ($LASTEXITCODE) { throw 'Library dependency resolution failed' }
           $metadata = cargo metadata --locked --no-deps --format-version 1 | ConvertFrom-Json
@@ -140,7 +140,7 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ${{ github.workspace }}/sapid/target/verification/sapid/quality-tools
-          key: sapid-audit-v1-${{ runner.os }}-1.98.0-0.22.2
+          key: sapid-audit-v1-${{ runner.os }}-1.99.0-0.22.2
       - name: Install pinned audit tool
         run: |
           # Version verified from https://crates.io/api/v1/crates/cargo-audit/0.22.2.

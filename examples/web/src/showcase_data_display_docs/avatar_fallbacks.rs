@@ -4,7 +4,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
         sapid::avatar("Ava Patel")
             .theme(theme.clone())
             .fallback("AP")
-            .source(media("team-member-photo.png")),
+            .source(media("team-member-photo.webp")),
         sapid::avatar("Jamie Chen")
             .theme(theme.clone())
             .fallback("JC"),

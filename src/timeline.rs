@@ -1,5 +1,6 @@
 use crate::appearance::{Common, configure};
 use glory::render::{DocumentPart, NodeId, SemanticId, Semantics, TextKind};
+use glory::style::StylePatch;
 use glory::style::{
     Align, BorderStyle, Display, Edges, FlexDirection, Justify, Length, Position, Style,
 };
@@ -252,9 +253,9 @@ impl Widget for Timeline {
             });
         }
         let mut base = Style::new();
-        base.margin = Some(Edges::all(0.0));
-        base.padding = Some(Edges::all(0.));
-        base.color = Some(self.common.theme.foreground);
+        base.apply_patch(StylePatch::Margin(Some(Edges::all(0.0))));
+        base.apply_patch(StylePatch::Padding(Some(Edges::all(0.))));
+        base.apply_patch(StylePatch::Color(Some(self.common.theme.foreground)));
         configure!(
             self.common,
             glory::ui::view(),
@@ -381,8 +382,8 @@ impl Widget for RenderedItem {
             .content(status);
         if !self.item.common.unstyled {
             let mut style = self.item.common.theme.label(self.item.common.size);
-            style.margin = Some(Edges::all(0.));
-            style.font_weight = Some(600.);
+            style.apply_patch(StylePatch::Margin(Some(Edges::all(0.))));
+            style.apply_patch(StylePatch::FontWeight(Some(600.)));
             title = title.style(style);
             let phase = self.phase;
             let theme = self.item.common.theme.clone();
@@ -390,8 +391,16 @@ impl Widget for RenderedItem {
             state = state.style(scope.bond(move || {
                 let current = phase.get().state(index) == 1;
                 let mut style = theme.description(size);
-                style.color = Some(if current { theme.accent } else { theme.muted });
-                style.font_weight = Some(if current { 600.0 } else { 400.0 });
+                style.apply_patch(StylePatch::Color(Some(if current {
+                    theme.accent
+                } else {
+                    theme.muted
+                })));
+                style.apply_patch(StylePatch::FontWeight(Some(if current {
+                    600.0
+                } else {
+                    400.0
+                })));
                 style
             }));
         }
@@ -404,7 +413,7 @@ impl Widget for RenderedItem {
                 .content(timestamp);
             if !self.item.common.unstyled {
                 let mut style = self.item.common.theme.description(self.item.common.size);
-                style.margin = Some(Edges::all(0.));
+                style.apply_patch(StylePatch::Margin(Some(Edges::all(0.))));
                 text = text.style(style);
             }
             body = body.fill(text);
@@ -431,28 +440,28 @@ impl Widget for RenderedItem {
                     .gap(4.0),
             );
         }
-        let column_style = Style {
-            grow: Some(1.),
-            ..Style::new().width(Length::Px(0.)).min_width(Length::Px(0.))
-        };
+        let column_style = Style::new()
+            .width(Length::Px(0.))
+            .min_width(Length::Px(0.))
+            .grow(1.);
         if self.centered || self.reversed {
             let mut style = column_style.clone();
-            style.display = Some(Display::Flex);
-            style.flex_direction = Some(FlexDirection::Column);
-            style.gap = Some(4.);
+            style.apply_patch(StylePatch::Display(Some(Display::Flex)));
+            style.apply_patch(StylePatch::FlexDirection(Some(FlexDirection::Column)));
+            style.apply_patch(StylePatch::Gap(Some(4.)));
             body = body.style(style);
         }
         let mut base = Style::new();
-        base.position = Some(Position::Relative);
-        base.display = Some(Display::Flex);
-        base.gap = Some(12.);
-        base.margin = Some(Edges::all(0.));
-        base.padding = Some(Edges {
+        base.apply_patch(StylePatch::Position(Some(Position::Relative)));
+        base.apply_patch(StylePatch::Display(Some(Display::Flex)));
+        base.apply_patch(StylePatch::Gap(Some(12.)));
+        base.apply_patch(StylePatch::Margin(Some(Edges::all(0.))));
+        base.apply_patch(StylePatch::Padding(Some(Edges {
             top: 0.,
             bottom: if self.last { 0. } else { 24. },
             left: 0.,
             right: 0.,
-        });
+        })));
         let mut marker = glory::ui::view()
             .class("sapid-timeline-marker")
             .fill(std::mem::replace(&mut self.item.marker, ().into_children()));
@@ -462,34 +471,32 @@ impl Widget for RenderedItem {
         if !self.item.common.unstyled {
             marker = marker.style(scope.bond(move || {
                 let state = phase.get().state(index);
-                Style {
-                    shrink: Some(0.),
-                    align: Some(Align::Center),
-                    justify: Some(Justify::Center),
-                    background: Some(if state == 0 {
+                Style::new()
+                    .position(Position::Relative)
+                    .display(Display::InlineFlex)
+                    .width(Length::Px(bullet))
+                    .height(Length::Px(bullet))
+                    .border_width(Edges::all(2.))
+                    .border_style(BorderStyle::Solid)
+                    .border_color(if state < 2 {
+                        theme.accent
+                    } else {
+                        theme.border
+                    })
+                    .radius(radius)
+                    .shrink(0.)
+                    .align(Align::Center)
+                    .justify(Justify::Center)
+                    .background(if state == 0 {
                         theme.accent
                     } else {
                         theme.surface
-                    }),
-                    color: Some(if state == 0 {
+                    })
+                    .color(if state == 0 {
                         theme.on_accent
                     } else {
                         theme.foreground
-                    }),
-                    ..Style::new()
-                        .position(Position::Relative)
-                        .display(Display::InlineFlex)
-                        .width(Length::Px(bullet))
-                        .height(Length::Px(bullet))
-                        .border_width(Edges::all(2.))
-                        .border_style(BorderStyle::Solid)
-                        .border_color(if state < 2 {
-                            theme.accent
-                        } else {
-                            theme.border
-                        })
-                        .radius(radius)
-                }
+                    })
             }));
         }
         let mut root = configure!(
@@ -550,18 +557,22 @@ impl Widget for RenderedItem {
                             .bottom(Length::Px(0.))
                             .width(Length::Px(width));
                         if centered {
-                            line.left = Some(Length::Percent(50.));
-                            line.margin = Some(Edges {
+                            line.apply_patch(StylePatch::Left(Some(Length::Percent(50.))));
+                            line.apply_patch(StylePatch::Margin(Some(Edges {
                                 left: -width / 2.,
                                 ..Edges::all(0.)
-                            });
+                            })));
                         } else if reversed {
-                            line.right = Some(Length::Px((bullet - width) / 2.));
+                            line.apply_patch(StylePatch::Right(Some(Length::Px(
+                                (bullet - width) / 2.,
+                            ))));
                         } else {
-                            line.left = Some(Length::Px((bullet - width) / 2.));
+                            line.apply_patch(StylePatch::Left(Some(Length::Px(
+                                (bullet - width) / 2.,
+                            ))));
                         }
                         if line_style == BorderStyle::Solid {
-                            line.background = Some(color);
+                            line.apply_patch(StylePatch::Background(Some(color)));
                         } else {
                             line = line
                                 .border_style(line_style)

@@ -10,7 +10,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
             let theme = controls::accent(palette.clone(), &color.get());
             let c = theme.accent;
             sapid::blockquote().theme(theme.clone()).icon(sapid::Icon::Info).icon_size(icon_size)
-                .style(radius.map(move |r| Style {background:Some(glory::style::Color(c.0,c.1,c.2,24)),..Style::new().radius(*r).padding(glory::style::Edges::all(28.))}))
+                .style(radius.map(move |r| Style::new().radius(*r).padding(glory::style::Edges::all(28.)).background(glory::style::Color(c.0,c.1,c.2,24))))
                 .fill(sapid::text().theme(theme.clone()).content("Good design gives people room to focus on what matters. Leave enough space around the work for the idea to be heard."))
                 .citation(sapid::text().theme(theme).variant(sapid::TextVariant::Small).content("— Ava Patel, Mountain studio design notes"))
         });
@@ -55,16 +55,16 @@ mod controls {
                 .fill((
                     col()
                         .class("site-playground-preview")
-                        .style(Style {
-                            grow: Some(1.0),
-                            align: Some(Align::Center),
-                            justify: Some(Justify::Center),
-                            ..Style::new()
+                        .style(
+                            Style::new()
                                 .display(Display::Flex)
                                 .flex_direction(FlexDirection::Column)
                                 .gap(16.0)
                                 .min_width(Length::Px(180.0))
-                        })
+                                .grow(1.0)
+                                .align(Align::Center)
+                                .justify(Justify::Center),
+                        )
                         .fill(preview),
                     col()
                         .class("site-playground-controls")
@@ -206,10 +206,7 @@ mod controls {
                                 format!("{label}: use {name}")
                             })
                             .label("")
-                            .style(Style {
-                                background: Some(*color),
-                                ..Style::new()
-                            })
+                            .style(Style::new().background(*color))
                             .on_press(move || set((*name).to_owned())),
                     ) as Box<dyn Widget>
                 })

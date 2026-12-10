@@ -28,10 +28,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
             sapid::button()
                 .theme(theme.clone())
                 .label("Remove paragraph")
-                .style(Style {
-                    background: Some(Color(224, 49, 49, 255)),
-                    ..Style::new()
-                })
+                .style(Style::new().background(Color(224, 49, 49, 255)))
                 .enabled(count.map(|v| *v > 0))
                 .on_press(move || count.revise(|v| *v = v.saturating_sub(1))),
             sapid::button()

@@ -469,7 +469,7 @@ fn shared_input_success_loading_and_sections_are_real_and_error_wins() {
             .descriptor
             .view()
             .style
-            .border_color,
+            .get_border_color(),
         Some(Theme::light().success)
     );
     assert_eq!(
@@ -479,7 +479,7 @@ fn shared_input_success_loading_and_sections_are_real_and_error_wins() {
             .descriptor
             .view()
             .style
-            .padding
+            .get_padding()
             .unwrap()
             .right,
         44.
@@ -496,7 +496,7 @@ fn shared_input_success_loading_and_sections_are_real_and_error_wins() {
             .descriptor
             .view()
             .style
-            .border_color,
+            .get_border_color(),
         Some(Theme::light().danger)
     );
     assert_eq!(find(&app, "sapid-text-field"), input);

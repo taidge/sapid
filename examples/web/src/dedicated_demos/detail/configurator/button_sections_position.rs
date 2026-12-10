@@ -3,10 +3,7 @@ use glory::prelude::*;
 pub fn demo(theme: sapid::Theme) -> impl Widget {
     widget(move |scope| {
         let justify = scope.cage("center".to_owned());
-        let row_style = justify.map(|v| Style {
-            justify: Some(controls::layout_justify(v)),
-            ..Style::new().width(Length::Percent(100.))
-        });
+        let row_style = justify.map(|v| Style::new().width(Length::Percent(100.)).justify(controls::layout_justify(v)));
         let button = || {
             sapid::button()
                 .theme(theme.clone())

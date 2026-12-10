@@ -7,12 +7,12 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
         sapid::field("checkbox-label-before")
             .theme(theme.clone())
             .label("Label before the checkbox")
-            .style(Style {
-                align: Some(Align::Center),
-                ..Style::new()
+            .style(
+                Style::new()
                     .display(Display::Flex)
                     .flex_direction(FlexDirection::Row)
-            })
+                    .align(Align::Center),
+            )
             .control(|field| sapid::checkbox().field(field)),
         sapid::field("checkbox-error")
             .theme(theme.clone())

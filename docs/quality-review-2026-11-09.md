@@ -9,7 +9,7 @@ F01–F11 的修复与回归均已完成，独立 agent 复核未发现剩余阻
 | 项目 | 完成状态 | 修复及回归证据 |
 | --- | --- | --- |
 | F01 | 修复完成 | [ColorInput](../src/color_input.rs)：请求代次、当前许可与值版本守卫；28 项取色测试覆盖延迟结果、同步卸载、Future 析构重入和同值更新 |
-| F02 | 修复完成 | [Tree](../src/tree.rs) 与 [延迟拖放测试](../tests/tree_drag_drop.rs)：原请求 Scope 取消、模型/节点身份复核、allow_drop 重入，3 项回归 |
+| F02 | 修复完成 | [Tree](../src/tree/mod.rs) 与 [延迟拖放测试](../tests/tree_drag_drop.rs)：原请求 Scope 取消、模型/节点身份复核、allow_drop 重入，3 项回归 |
 | F03 | 修复完成 | TOC 随文档 revision 更新；真实连续导航及前进/后退逐项验证当前锚点，目录不可用空集合假通过 |
 | F04 | 修复完成 | 首次 Tab 可见的 skip link 将实际焦点送入 main；CSR/hydration 均验收 |
 | F05 | 修复完成 | 开发 main 与产品 pin 分开；审计三份实际 workspace 锁和实际归档的完整 registry 图，绑定源码、锁及数据库摘要 |

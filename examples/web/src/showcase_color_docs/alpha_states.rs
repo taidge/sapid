@@ -6,10 +6,11 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
             .content("The same transparency over two different surfaces"),
         sapid::box_()
             .theme(theme.clone())
-            .style(Style {
-                background: Some(Color(255, 255, 255, 255)),
-                ..Style::new().padding(Edges::all(16.))
-            })
+            .style(
+                Style::new()
+                    .padding(Edges::all(16.))
+                    .background(Color(255, 255, 255, 255)),
+            )
             .fill(
                 sapid::alpha_slider("opacity-light-surface")
                     .theme(theme.clone())
@@ -20,10 +21,11 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
             ),
         sapid::box_()
             .theme(theme.clone())
-            .style(Style {
-                background: Some(Color(30, 30, 30, 255)),
-                ..Style::new().padding(Edges::all(16.))
-            })
+            .style(
+                Style::new()
+                    .padding(Edges::all(16.))
+                    .background(Color(30, 30, 30, 255)),
+            )
             .fill(
                 sapid::alpha_slider("opacity-dark-surface")
                     .theme(theme.clone())

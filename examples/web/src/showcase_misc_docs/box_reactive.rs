@@ -17,9 +17,11 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .style(emphasized.map({
                         let surface = theme.surface;
                         let accent = theme.accent_soft;
-                        move |v| Style {
-                            background: Some(if *v { accent } else { surface }),
-                            ..Style::new().padding(Edges::all(16.)).radius(8.)
+                        move |v| {
+                            Style::new()
+                                .padding(Edges::all(16.))
+                                .radius(8.)
+                                .background(if *v { accent } else { surface })
                         }
                     }))
                     .fill(sapid::text().theme(theme.clone()).content(TEXT_1)),

@@ -97,7 +97,7 @@ fn measured_local_expansion_preserves_text_and_runs_typed_before_observer() {
                 .descriptor
                 .view()
                 .style
-                .max_height,
+                .get_max_height(),
             Some(cap)
         );
         assert_eq!(find(&app, "sapid-spoiler-text"), text);
@@ -193,8 +193,8 @@ fn empty_text_starts_without_action_and_unstyled_retains_structural_clipping() {
         .view()
         .style
         .clone();
-    assert_eq!(style.max_height, Some(Limit::Px(40.0)));
-    assert_eq!(style.overflow_y, Some(glory::style::Overflow::Hidden));
+    assert_eq!(style.get_max_height(), Some(Limit::Px(40.0)));
+    assert_eq!(style.get_overflow_y(), Some(glory::style::Overflow::Hidden));
     assert_eq!(
         app.tree()
             .node(find(&app, "sapid-spoiler-text"))
@@ -269,7 +269,7 @@ fn shrinking_content_requests_focus_before_its_disclosure_disappears() {
         fn apply(
             &mut self,
             changes: &[Mutation],
-        ) -> std::result::Result<Receipt, glory::render::Error> {
+        ) -> std::result::Result<Receipt, glory::render::ApplyError> {
             self.memory.apply(changes)
         }
         fn request(

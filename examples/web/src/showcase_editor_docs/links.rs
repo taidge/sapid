@@ -1,5 +1,5 @@
 use glory::prelude::*;
-use std::rc::Rc;
+use std::sync::Arc;
 pub fn demo(theme: sapid::Theme) -> impl Widget {
     widget(move |scope| {
         let controller = scope.cage(None::<sapid::EditorController>);
@@ -34,7 +34,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .theme(theme.clone())
                     .name("Link example")
                     .controller_ref(controller)
-                    .default_document(Rc::new(
+                    .default_document(Arc::new(
                         sapid::RichDocument::new(vec![sapid::RichBlock {
                             kind: sapid::RichBlockKind::Paragraph,
                             runs: vec![sapid::RichRun {

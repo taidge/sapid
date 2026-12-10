@@ -244,16 +244,16 @@ fn table_exposes_sticky_spacing_border_and_numeric_presentation() {
             && view
                 .classes
                 .contains(&"sapid-table-tabular-nums".to_owned())
-            && view.style.border_width == Some(glory::style::Edges::all(1.0))
+            && view.style.get_border_width() == Some(glory::style::Edges::all(1.0))
     }));
     let cells = styles_for(&app, "sapid-table-cell");
     let sticky = cells
         .iter()
-        .find(|style| style.position == Some(glory::style::Position::Sticky))
+        .find(|style| style.get_position() == Some(glory::style::Position::Sticky))
         .expect("sticky header cell");
-    assert_eq!(sticky.top, Some(glory::style::Length::Px(60.0)));
+    assert_eq!(sticky.get_top(), Some(glory::style::Length::Px(60.0)));
     assert_eq!(
-        sticky.padding,
+        sticky.get_padding(),
         Some(glory::style::Edges {
             top: 4.0,
             bottom: 4.0,
@@ -262,7 +262,7 @@ fn table_exposes_sticky_spacing_border_and_numeric_presentation() {
         })
     );
     assert_eq!(
-        sticky.border_width,
+        sticky.get_border_width(),
         Some(glory::style::Edges {
             top: 0.0,
             bottom: 1.0,
@@ -274,7 +274,7 @@ fn table_exposes_sticky_spacing_border_and_numeric_presentation() {
     assert_eq!(rows.len(), 3);
     assert!(
         rows.iter()
-            .any(|style| style.background == Some(sapid::Theme::blue_light().accent_soft))
+            .any(|style| style.get_background() == Some(sapid::Theme::blue_light().accent_soft))
     );
 }
 

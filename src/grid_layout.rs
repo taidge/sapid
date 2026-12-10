@@ -1,6 +1,7 @@
 //! Finite passive CSS grid layout, distinct from an interactive data grid.
 use crate::appearance::{Common, merge};
 use glory::render::{NodeId, SemanticId, Semantics};
+use glory::style::StylePatch;
 use glory::style::{
     Align, AspectRatio as Ratio, Display, GridPlacement, GridTrack, GridTracks, Justify, Length,
     Position, Style,
@@ -326,7 +327,7 @@ impl Widget for Grid {
         }
         let places = placements(self.columns.len(), &self.items)?;
         if !self.common.unstyled {
-            base.color = Some(self.common.theme.foreground);
+            base.apply_patch(StylePatch::Color(Some(self.common.theme.foreground)));
         }
         let mut children = Vec::with_capacity(self.items.len());
         for ((mut item, id), place) in self.items.drain(..).zip(ids).zip(places) {
@@ -379,7 +380,7 @@ impl Widget for RenderedItem {
                 span: self.place.row_span,
             });
         if !self.item.common.unstyled {
-            base.color = Some(self.item.common.theme.foreground);
+            base.apply_patch(StylePatch::Color(Some(self.item.common.theme.foreground)));
         }
         configured(&mut self.item.common, scope, "sapid-grid-item", base.into())
             .semantics(Some(Box::new(Semantics {
@@ -436,7 +437,7 @@ impl Widget for AspectRatio {
     fn build(&mut self, scope: &Scope) -> Result {
         let custom = self.common.style.clone();
         self.common.style = crate::composite::validated(scope, &custom, |style| {
-            if style.position == Some(Position::Static) {
+            if style.get_position() == Some(Position::Static) {
                 return Err(invalid("aspect ratio content requires a positioned frame"));
             }
             style
@@ -449,15 +450,15 @@ impl Widget for AspectRatio {
             .width(self.width)
             .min_width(Length::Px(0.0))
             .position(Position::Relative);
-        fixed.height = self.height;
+        fixed.apply_patch(StylePatch::Height(self.height));
         if !self.common.unstyled {
-            fixed.color = Some(self.common.theme.foreground);
+            fixed.apply_patch(StylePatch::Color(Some(self.common.theme.foreground)));
         }
         let initial = self
             .ratio
             .try_with(|value| {
                 let mut style = fixed.clone();
-                style.aspect_ratio = Some(Ratio::Ratio(*value));
+                style.apply_patch(StylePatch::AspectRatio(Some(Ratio::Ratio(*value))));
                 style.validate().map(|()| *value)
             })?
             .map_err(glory::render::Error::InvalidProps)?;
@@ -488,7 +489,7 @@ impl Widget for AspectRatio {
         }
         let value = move || {
             let mut style = fixed.clone();
-            style.aspect_ratio = Some(Ratio::Ratio(ratio.get()));
+            style.apply_patch(StylePatch::AspectRatio(Some(Ratio::Ratio(ratio.get()))));
             style
         };
         let base = if self.ratio.is_reactive() {
@@ -500,10 +501,8 @@ impl Widget for AspectRatio {
             .fill(
                 glory::ui::view()
                     .class("sapid-aspect-ratio-content")
-                    .style(Style {
-                        align: Some(Align::Center),
-                        justify: Some(Justify::Center),
-                        ..Style::new()
+                    .style(
+                        Style::new()
                             .position(Position::Absolute)
                             .top(Length::Px(0.0))
                             .right(Length::Px(0.0))
@@ -512,7 +511,9 @@ impl Widget for AspectRatio {
                             .display(Display::Flex)
                             .min_width(Length::Px(0.0))
                             .min_height(Length::Px(0.0))
-                    })
+                            .align(Align::Center)
+                            .justify(Justify::Center),
+                    )
                     .fill(std::mem::replace(&mut self.children, ().into_children())),
             )
             .show_in(scope)

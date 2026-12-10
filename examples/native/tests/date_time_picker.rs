@@ -336,7 +336,7 @@ fn native_date_time_presets_display_format_and_outer_clear_are_physical_controls
             .descriptor
             .view()
             .style
-            .display,
+            .get_display(),
         Some(glory::style::Display::None)
     );
     let hidden_hit = host.renderer().inspect(|document| {

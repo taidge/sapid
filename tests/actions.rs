@@ -131,8 +131,8 @@ fn icon_action_is_named_native_button_with_real_content_and_square_sizes() {
             .to_owned();
         assert_eq!(d.name.as_deref(), Some("Refresh"));
         assert!(matches!(d.props, Props::Button(_)));
-        assert_eq!(d.style.width, Some(Length::Px(side)));
-        assert_eq!(d.style.height, Some(Length::Px(side)));
+        assert_eq!(d.style.get_width(), Some(Length::Px(side)));
+        assert_eq!(d.style.get_height(), Some(Length::Px(side)));
         assert_eq!(app.tree().len(), 2);
     }
 }
@@ -232,14 +232,20 @@ fn icon_variants_restore_after_disable_and_preserve_explicit_styles() {
                 .view()
                 .style
                 .to_owned();
-            assert_eq!(original.background, Some(background));
-            assert_eq!(original.color, Some(color));
-            assert_eq!(original.border_color, Some(border));
-            assert_eq!(original.padding, Some(Edges::all(0.0)));
+            assert_eq!(original.get_background(), Some(background));
+            assert_eq!(original.get_color(), Some(color));
+            assert_eq!(original.get_border_color(), Some(border));
+            assert_eq!(original.get_padding(), Some(Edges::all(0.0)));
             enabled.revise(|value| *value = false);
             app.flush().unwrap();
             assert_eq!(
-                app.tree().node(id).unwrap().descriptor.view().style.color,
+                app.tree()
+                    .node(id)
+                    .unwrap()
+                    .descriptor
+                    .view()
+                    .style
+                    .get_color(),
                 Some(theme.disabled_text)
             );
             enabled.revise(|value| *value = true);
@@ -250,10 +256,9 @@ fn icon_variants_restore_after_disable_and_preserve_explicit_styles() {
             );
             app.clear().unwrap();
 
-            let explicit = Style {
-                color: Some(Color(12, 34, 56, 255)),
-                ..Style::new().width(Length::Px(22.0))
-            };
+            let explicit = Style::new()
+                .width(Length::Px(22.0))
+                .color(Color(12, 34, 56, 255));
             app.mount(
                 close_button()
                     .theme(theme.clone())
@@ -269,8 +274,8 @@ fn icon_variants_restore_after_disable_and_preserve_explicit_styles() {
                     .descriptor
                     .view()
                     .style
-                    .color,
-                explicit.color
+                    .get_color(),
+                explicit.get_color()
             );
             app.clear().unwrap();
             app.mount(
@@ -502,9 +507,12 @@ fn all_themes_unstyled_and_explicit_overrides_are_portable() {
             .descriptor
             .view()
             .to_owned();
-        assert_eq!(d.style.background, Some(glory::style::Color(0, 0, 0, 0)));
-        assert_eq!(d.style.color, Some(theme.muted));
-        assert_eq!(d.style.radius, Some(0.0));
+        assert_eq!(
+            d.style.get_background(),
+            Some(glory::style::Color(0, 0, 0, 0))
+        );
+        assert_eq!(d.style.get_color(), Some(theme.muted));
+        assert_eq!(d.style.get_radius(), Some(0.0));
     }
     let app = App::memory();
     app.mount(burger().unstyled().style(Style::new().radius(1.0)))
@@ -602,9 +610,9 @@ fn button_group_has_single_outer_border_ordered_buttons_and_directional_separato
         let d = app.tree().node(group).unwrap().descriptor.view().to_owned();
         assert_eq!(d.role, Some(Role::Group));
         assert_eq!(d.name.as_deref(), Some("Document actions"));
-        assert_eq!(d.style.border_width, Some(Edges::all(1.0)));
+        assert_eq!(d.style.get_border_width(), Some(Edges::all(1.0)));
         assert_eq!(
-            d.style.flex_direction,
+            d.style.get_flex_direction(),
             Some(if orientation == Orientation::Horizontal {
                 FlexDirection::Row
             } else {
@@ -617,10 +625,10 @@ fn button_group_has_single_outer_border_ordered_buttons_and_directional_separato
             assert!(
                 matches!(d.props,Props::Button(ref p) if p.label==["Save","Discard","More"][index])
             );
-            assert_eq!(d.style.radius, Some(0.0));
+            assert_eq!(d.style.get_radius(), Some(0.0));
             let separator = if index == 2 { 0.0 } else { 1.0 };
             assert_eq!(
-                d.style.border_width,
+                d.style.get_border_width(),
                 Some(if orientation == Orientation::Horizontal {
                     Edges {
                         top: 0.0,
@@ -696,16 +704,16 @@ fn button_group_preserves_dynamic_explicit_child_style_over_layout_and_shared_th
     let children = app.tree().node(root(&app)).unwrap().children.clone();
     let first = children[0];
     let d = app.tree().node(first).unwrap().descriptor.view().to_owned();
-    assert_eq!(d.style.radius, Some(7.0));
-    assert_eq!(d.style.min_height, Some(Length::Px(30.0)));
-    assert_eq!(d.style.background, Some(Theme::green_dark().accent));
+    assert_eq!(d.style.get_radius(), Some(7.0));
+    assert_eq!(d.style.get_min_height(), Some(Length::Px(30.0)));
+    assert_eq!(d.style.get_background(), Some(Theme::green_dark().accent));
     style.revise(|v| *v = Style::new().padding(Edges::all(2.0)));
     app.flush().unwrap();
     let d = app.tree().node(first).unwrap().descriptor.view().to_owned();
-    assert_eq!(d.style.radius, Some(0.0));
-    assert_eq!(d.style.padding, Some(Edges::all(2.0)));
+    assert_eq!(d.style.get_radius(), Some(0.0));
+    assert_eq!(d.style.get_padding(), Some(Edges::all(2.0)));
     assert_eq!(
-        d.style.border_width,
+        d.style.get_border_width(),
         Some(Edges {
             top: 0.0,
             bottom: 0.0,
@@ -755,7 +763,7 @@ fn unstyled_group_removes_owned_connection_and_button_theme_and_empty_groups_fai
             .descriptor
             .view()
             .style
-            .border_width,
+            .get_border_width(),
         None
     );
 }

@@ -612,14 +612,8 @@ impl Widget for Splitter {
                 }))
                 .style(scope.bond({
                     let axis = axis.clone();
-                    move || Style {
-                        grow: Some(if first {
-                            accepted.get().value
-                        } else {
-                            100.0 - accepted.get().value
-                        }),
-                        shrink: Some(1.0),
-                        ..Style::new()
+                    move || {
+                        Style::new()
                             .width(if axis.get() == Orientation::Horizontal {
                                 Length::Px(0.0)
                             } else {
@@ -635,6 +629,12 @@ impl Widget for Splitter {
                             .margin(Edges::all(0.0))
                             .overflow_x(Overflow::Hidden)
                             .overflow_y(Overflow::Hidden)
+                            .grow(if first {
+                                accepted.get().value
+                            } else {
+                                100.0 - accepted.get().value
+                            })
+                            .shrink(1.0)
                     }
                 }))
                 .on(EventKind::FocusWithin, move |event| {
@@ -698,36 +698,34 @@ impl Splitter {
                 .style(scope.bond(move || {
                     let length = Length::Px(grip_length);
                     let width = Length::Px(grip_width.min(thickness));
-                    Style {
-                        shrink: Some(0.0),
-                        align: Some(Align::Center),
-                        justify: Some(Justify::Center),
-                        ..divider_size(grip_axis.get(), width, length)
-                            .display(if with_grip.get() {
-                                Display::Flex
-                            } else {
-                                Display::None
-                            })
-                            .flex_direction(if grip_axis.get() == Orientation::Horizontal {
-                                FlexDirection::Column
-                            } else {
-                                FlexDirection::Row
-                            })
-                            .gap(2.0)
-                            .pointer_events(PointerEvents::None)
-                    }
+                    divider_size(grip_axis.get(), width, length)
+                        .display(if with_grip.get() {
+                            Display::Flex
+                        } else {
+                            Display::None
+                        })
+                        .flex_direction(if grip_axis.get() == Orientation::Horizontal {
+                            FlexDirection::Column
+                        } else {
+                            FlexDirection::Row
+                        })
+                        .gap(2.0)
+                        .pointer_events(PointerEvents::None)
+                        .shrink(0.0)
+                        .align(Align::Center)
+                        .justify(Justify::Center)
                 }))
                 .fill(
                     (0..3)
                         .map(|_| {
-                            glory::ui::view().style(Style {
-                                background: Some(color),
-                                shrink: Some(0.0),
-                                ..Style::new()
+                            glory::ui::view().style(
+                                Style::new()
                                     .width(Length::Px(2.0))
                                     .height(Length::Px(2.0))
                                     .radius(1.0)
-                            })
+                                    .background(color)
+                                    .shrink(0.0),
+                            )
                         })
                         .collect::<Vec<_>>(),
                 )
@@ -737,32 +735,28 @@ impl Splitter {
             glory::ui::view()
                 .class("sapid-splitter-line")
                 .style(scope.bond(move || {
-                    Style {
-                        background: Some(color),
-                        align: Some(Align::Center),
-                        justify: Some(Justify::Center),
-                        ..divider_size(
-                            line_axis.get(),
-                            Length::Px(line_size.get().min(thickness)),
-                            Length::Percent(100.0),
-                        )
-                        .display(Display::Flex)
-                        .pointer_events(PointerEvents::None)
-                    }
+                    divider_size(
+                        line_axis.get(),
+                        Length::Px(line_size.get().min(thickness)),
+                        Length::Percent(100.0),
+                    )
+                    .display(Display::Flex)
+                    .pointer_events(PointerEvents::None)
+                    .background(color)
+                    .align(Align::Center)
+                    .justify(Justify::Center)
                 }))
                 .fill(grip)
         });
         glory::ui::view()
             .class("sapid-splitter-divider")
             .style(scope.bond(move || {
-                Style {
-                    shrink: Some(0.0),
-                    align: Some(Align::Center),
-                    justify: Some(Justify::Center),
-                    ..divider_size(axis.get(), Length::Px(thickness), Length::Percent(100.0))
-                        .position(Position::Relative)
-                        .display(Display::Flex)
-                }
+                divider_size(axis.get(), Length::Px(thickness), Length::Percent(100.0))
+                    .position(Position::Relative)
+                    .display(Display::Flex)
+                    .shrink(0.0)
+                    .align(Align::Center)
+                    .justify(Justify::Center)
             }))
             .fill((
                 line,

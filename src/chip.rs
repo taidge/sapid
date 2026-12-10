@@ -17,25 +17,23 @@ pub(crate) fn pill_style(
     } else {
         theme.border
     };
-    glory::style::Style {
-        align: Some(glory::style::Align::Center),
-        background: Some(theme.input),
-        ..glory::style::Style::new()
-            .display(glory::style::Display::InlineFlex)
-            .max_width(glory::style::Limit::Percent(100.0))
-            .padding(glory::style::Edges {
-                top: 6.0,
-                bottom: 6.0,
-                left: 12.0,
-                right: 12.0,
-            })
-            .margin(glory::style::Edges::all(0.0))
-            .gap(0.0)
-            .radius(999.0)
-            .border_width(glory::style::Edges::all(1.0))
-            .border_style(glory::style::BorderStyle::Solid)
-            .border_color(border)
-    }
+    glory::style::Style::new()
+        .align(glory::style::Align::Center)
+        .background(theme.input)
+        .display(glory::style::Display::InlineFlex)
+        .max_width(glory::style::Limit::Percent(100.0))
+        .padding(glory::style::Edges {
+            top: 6.0,
+            bottom: 6.0,
+            left: 12.0,
+            right: 12.0,
+        })
+        .margin(glory::style::Edges::all(0.0))
+        .gap(0.0)
+        .radius(999.0)
+        .border_width(glory::style::Edges::all(1.0))
+        .border_style(glory::style::BorderStyle::Solid)
+        .border_color(border)
 }
 
 pub struct Chip {
@@ -336,7 +334,7 @@ impl Widget for ChipGroup {
                         .flex_direction(glory::style::FlexDirection::Row)
                         .gap(8.0);
                     if !unstyled {
-                        base.flex_wrap = Some(glory::style::FlexWrap::Wrap);
+                        base = base.flex_wrap(glory::style::FlexWrap::Wrap);
                     }
                     crate::appearance::merge(base, custom_style.get())
                 });
