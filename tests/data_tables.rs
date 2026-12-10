@@ -439,3 +439,145 @@ fn replacing_data_and_changing_filter_sort_publish_the_current_page_without_stal
     app.flush().unwrap();
     assert!(app.tree().node(named(&app, "Select row d")).is_ok());
 }
+
+#[test]
+fn case_insensitive_ascii_and_unicode_filtering_matches_expected_rows() {
+    let app = App::memory();
+    let query = app.scope().cage(DataTableQuery::default());
+    app.mount(
+        data_table("filter-cases")
+            .columns(columns())
+            .local_rows(vec![
+                DataRecord::new("ascii", ["Ada Lovelace", "Compiler"]),
+                DataRecord::new("umlaut", ["Äpfel", "Obst"]),
+                DataRecord::new("kelvin", ["\u{212A}elvin", "Units"]),
+            ])
+            .query(query),
+    )
+    .unwrap();
+
+    let assert_single_match = |filter: &str, expected_row_key: &str| {
+        query.revise(|q| q.request.filter = filter.into());
+        app.flush().unwrap();
+        assert_eq!(rows(&app).len(), 1, "filter={filter}");
+        assert!(
+            app.tree()
+                .node(named(&app, &format!("Select row {expected_row_key}")))
+                .is_ok(),
+            "filter={filter} expected {expected_row_key}"
+        );
+    };
+
+    assert_single_match("cOmPiLeR", "ascii");
+    query.revise(|q| q.request.filter = "Compiler Extended".into());
+    app.flush().unwrap();
+    assert!(rows(&app).is_empty());
+
+    assert_single_match("äpfel", "umlaut");
+    assert_single_match("ÄPFEL", "umlaut");
+    assert_single_match("kelvin", "kelvin");
+}
+
+#[test]
+fn column_visibility_and_sort_keep_table_coordinates_consistent_across_filter_and_paging() {
+    let app = App::memory();
+    let cols = vec![
+        DataColumn::new("name", "Name"),
+        DataColumn::new("team", "Team"),
+        DataColumn::new("role", "Role"),
+    ];
+    let source = vec![
+        DataRecord::new("a", ["Ada", "Compiler", "Lead"]),
+        DataRecord::new("b", ["Ben", "Runtime", "Staff"]),
+    ];
+    let query = app.scope().cage(DataTableQuery::default());
+    app.mount(
+        data_table("coords")
+            .columns(cols)
+            .local_rows(source)
+            .query(query),
+    )
+    .unwrap();
+
+    let cell_coords = |app: &App| {
+        let tree = app.tree();
+        let mut pending = tree.roots().to_vec();
+        let mut table_cols = None;
+        let mut cells = Vec::new();
+        while let Some(id) = pending.pop() {
+            let n = tree.node(id).unwrap();
+            let d = n.descriptor.view();
+            if let Some(sem) = d.semantics.as_ref() {
+                match sem.table.as_ref() {
+                    Some(TableMetadata::Table { columns, .. }) => table_cols = *columns,
+                    Some(TableMetadata::Cell { row, column, .. }) => {
+                        cells.push((*row, *column, sem.hidden, d.role, sem.sort));
+                    }
+                    _ => {}
+                }
+            }
+            pending.extend(&n.children);
+        }
+        cells.sort_by_key(|c| (c.0, c.1, c.2));
+        (table_cols, cells)
+    };
+
+    let (table_cols, initial_cells) = cell_coords(&app);
+    assert_eq!(table_cols, Some(4));
+    assert_eq!(
+        initial_cells
+            .iter()
+            .filter(|(r, _, hidden, _, _)| *r == 1 && !*hidden)
+            .map(|(_, col, _, _, _)| *col)
+            .collect::<Vec<_>>(),
+        vec![1, 2, 3]
+    );
+
+    query.revise(|q| {
+        q.hidden.insert("team".into());
+        q.request.sort = Some(DataSort {
+            column: "role".into(),
+            descending: true,
+        });
+    });
+    app.flush().unwrap();
+
+    let (table_cols, hidden_cells) = cell_coords(&app);
+    assert_eq!(table_cols, Some(3));
+    assert_eq!(
+        hidden_cells
+            .iter()
+            .filter(|(r, _, hidden, _, _)| *r == 1 && !*hidden)
+            .map(|(_, col, _, _, _)| *col)
+            .collect::<Vec<_>>(),
+        vec![1, 2]
+    );
+    assert!(hidden_cells.iter().any(|(r, col, hidden, role, sort)| {
+        *r == 0
+            && *col == 2
+            && !*hidden
+            && *role == Some(Role::ColumnHeader)
+            && *sort == Some(glory::render::SortDirection::Descending)
+    }));
+
+    query.revise(|q| q.request.filter = "Ada".into());
+    app.flush().unwrap();
+    let (table_cols, filtered_cells) = cell_coords(&app);
+    assert_eq!(table_cols, Some(3));
+    assert_eq!(rows(&app).len(), 1);
+    assert_eq!(
+        filtered_cells
+            .iter()
+            .filter(|(r, _, hidden, _, _)| *r == 1 && !*hidden)
+            .map(|(_, col, _, _, _)| *col)
+            .collect::<Vec<_>>(),
+        vec![1, 2]
+    );
+
+    query.revise(|q| {
+        q.hidden.clear();
+        q.request.filter.clear();
+    });
+    app.flush().unwrap();
+    assert_eq!(cell_coords(&app).0, Some(4));
+}

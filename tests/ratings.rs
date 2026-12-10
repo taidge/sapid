@@ -146,7 +146,7 @@ fn half_values_are_real_radios_with_one_selection_and_zero_gap_between_halves() 
         Some(glory::render::Role::RadioGroup)
     );
     let items = tree.node(group.children[1]).unwrap();
-    assert_eq!(items.descriptor.view().style.gap, Some(0.));
+    assert_eq!(items.descriptor.view().style.get_gap(), Some(0.));
     for (index, id) in members.iter().enumerate() {
         let view = tree.node(*id).unwrap().descriptor.view();
         assert_eq!(
@@ -438,7 +438,7 @@ fn wrapped_members_keep_radio_navigation_and_visible_focus_within_decoration() {
             })
             .unwrap();
         assert_eq!(
-            indicator.descriptor.view().style.border_width,
+            indicator.descriptor.view().style.get_border_width(),
             Some(Edges::all(1.))
         );
     }

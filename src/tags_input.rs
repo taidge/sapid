@@ -6,6 +6,7 @@ use glory::render::{
     Descriptor, Event, EventKind, FormControl, Props, SelectEntry, SelectOption, SelectProps,
     SemanticId, Semantics, TagHostRejection, TagSeparators, TagsCommand,
 };
+use glory::style::StylePatch;
 use glory::style::{Display, Edges, FlexDirection, Length, Limit, Overflow, Style};
 use glory::ui::{Result, Widget};
 use glory::{Cage, Scope, Vary};
@@ -656,8 +657,10 @@ impl Widget for TagsInput {
         });
         let mut base = self.common.theme.control(self.common.size);
         if self.clearable || shows_loading {
-            base.width = Some(Length::Percent(100.));
-            let mut padding = base.padding.unwrap_or_else(|| glory::style::Edges::all(0.));
+            base.apply_patch(StylePatch::Width(Some(Length::Percent(100.))));
+            let mut padding = base
+                .get_padding()
+                .unwrap_or_else(|| glory::style::Edges::all(0.));
             if shows_loading && self.loading_left {
                 padding.left = padding.left.max(38.);
             }
@@ -668,7 +671,7 @@ impl Widget for TagsInput {
                     38.
                 });
             }
-            base.padding = Some(padding);
+            base.apply_patch(StylePatch::Padding(Some(padding)));
         }
         let mut input = configure!(
             self.common,
@@ -752,15 +755,15 @@ impl Widget for TagsInput {
             let row_ref = scope.cage(None);
             glory::ui::view()
                 .class("sapid-tags-input-editor")
-                .style(Style {
-                    grow: Some(1.),
-                    shrink: Some(1.),
-                    ..Style::new()
+                .style(
+                    Style::new()
                         .position(glory::style::Position::Relative)
                         .display(Display::Flex)
                         .width(Length::Px(72.))
                         .min_width(Length::Px(72.))
-                })
+                        .grow(1.)
+                        .shrink(1.),
+                )
                 .node_ref(row_ref)
                 .show_in(&content)?;
             let row = scope.child_in(row_ref.get().ok_or(glory::ui::Error::Gone)?)?;
@@ -938,7 +941,7 @@ impl Widget for TagsInput {
                     glory::ui::select()
                         .configuration(SelectProps {
                             multiple: true,
-                            entries: Rc::new(options),
+                            entries: std::sync::Arc::new(options),
                             ..Default::default()
                         })
                         .selected(selection)
@@ -1407,7 +1410,7 @@ mod tests {
             node.classes
                 .iter()
                 .any(|class| class == "sapid-pill-input-tag")
-                && node.style.radius == Some(999.0)
+                && node.style.get_radius() == Some(999.0)
         }));
         edit(&app, "another", false);
         commit(&app);
@@ -1430,7 +1433,7 @@ mod tests {
             fn apply(
                 &mut self,
                 mutations: &[Mutation],
-            ) -> std::result::Result<Receipt, glory::render::Error> {
+            ) -> std::result::Result<Receipt, glory::render::ApplyError> {
                 self.memory.apply(mutations)
             }
             fn request(

@@ -7,11 +7,11 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
         let appearance = scope.bond(move || {
             let mut style = Style::new().radius(controls::step_radius(radius.get()));
             if variant.get() == "filled" {
-                style.background = Some(palette.disabled);
-                style.border_color = Some(palette.disabled);
+                style = style.background(palette.disabled);
+                style = style.border_color(palette.disabled);
             } else if variant.get() == "unstyled" {
-                style.background = Some(glory::style::Color(0, 0, 0, 0));
-                style.border_color = Some(glory::style::Color(0, 0, 0, 0));
+                style = style.background(glory::style::Color(0, 0, 0, 0));
+                style = style.border_color(glory::style::Color(0, 0, 0, 0));
             }
             style
         });

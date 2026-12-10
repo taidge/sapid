@@ -1,6 +1,7 @@
 use glory::core::Vary;
 use glory::render::{Event, EventKind, FocusMode, NodeId};
 use glory::style::Style;
+use glory::style::{Property, StylePatch};
 use glory::{Cage, Scope};
 
 use crate::{Size, Theme};
@@ -136,12 +137,11 @@ impl Common {
     ) -> (Vary<String>, Vary<Style>) {
         let classes = self.classes(scope, class);
         let base = if self.unstyled { Style::new() } else { base };
-        let custom = self.style.clone();
-        let style_value = move || merge(base.clone(), custom.get());
         let styles = if self.style.is_reactive() {
-            scope.bond(style_value).into()
+            let custom = self.style.clone();
+            scope.bond(move || merge(base.clone(), custom.get())).into()
         } else {
-            style_value().into()
+            merge(base, self.style.get()).into()
         };
         (classes, styles)
     }
@@ -153,80 +153,82 @@ pub(crate) fn action_style(
     overrides: Style,
     contrast: Option<ContrastFn>,
 ) -> Style {
-    let explicit_color = overrides.color.is_some();
+    let explicit_color = overrides.get_color().is_some();
     let mut style = merge(base, overrides);
-    if !explicit_color && let (Some(contrast), Some(background)) = (contrast, style.background) {
-        style.color = Some(contrast(
+    if !explicit_color
+        && let (Some(contrast), Some(background)) = (contrast, style.get_background())
+    {
+        style.apply_patch(StylePatch::Color(Some(contrast(
             theme,
             background,
-            style.color.unwrap_or(theme.foreground),
-        ));
+            style.get_color().unwrap_or(theme.foreground),
+        ))));
     }
     style
 }
 
-// Keep every optional declaration independent; absent overrides preserve tokens.
-// The exhaustive destructure makes new Glory Style fields a compile-time review.
+// Apply explicit overrides independently, preserving unspecified theme declarations.
 pub(crate) fn merge(mut base: Style, overrides: Style) -> Style {
-    macro_rules! fields {
-        ($($field:ident),+ $(,)?) => {
-            let Style { $($field),+ } = overrides;
-            $(if $field.is_some() { base.$field = $field; })+
-        };
+    if base.is_empty() {
+        return overrides;
     }
-    fields!(
-        position,
-        top,
-        left,
-        right,
-        bottom,
-        display,
-        grid_columns,
-        grid_rows,
-        grid_column,
-        grid_row,
-        aspect_ratio,
-        object_fit,
-        pointer_events,
-        flex_direction,
-        flex_wrap,
-        width,
-        height,
-        min_width,
-        min_height,
-        max_width,
-        max_height,
-        gap,
-        padding,
-        margin,
-        grow,
-        shrink,
-        align,
-        justify,
-        overflow_x,
-        overflow_y,
-        scroll_anchor,
-        color,
-        background,
-        background_image,
-        text_gradient,
-        font_size,
-        line_height,
-        letter_spacing,
-        font_family,
-        font_weight,
-        white_space,
-        text_overflow,
-        line_clamp,
-        field_sizing,
-        border_width,
-        border_color,
-        border_style,
-        radius,
-        opacity,
-        box_shadow,
-        caption_side,
-    );
+    base.apply_patches(overrides.properties().map(|property| match property {
+        Property::Position => StylePatch::Position(overrides.get_position()),
+        Property::Top => StylePatch::Top(overrides.get_top()),
+        Property::Left => StylePatch::Left(overrides.get_left()),
+        Property::Right => StylePatch::Right(overrides.get_right()),
+        Property::Bottom => StylePatch::Bottom(overrides.get_bottom()),
+        Property::Display => StylePatch::Display(overrides.get_display()),
+        Property::GridColumns => StylePatch::GridColumns(overrides.get_grid_columns().cloned()),
+        Property::GridRows => StylePatch::GridRows(overrides.get_grid_rows().cloned()),
+        Property::GridColumn => StylePatch::GridColumn(overrides.get_grid_column()),
+        Property::GridRow => StylePatch::GridRow(overrides.get_grid_row()),
+        Property::AspectRatio => StylePatch::AspectRatio(overrides.get_aspect_ratio()),
+        Property::ObjectFit => StylePatch::ObjectFit(overrides.get_object_fit()),
+        Property::PointerEvents => StylePatch::PointerEvents(overrides.get_pointer_events()),
+        Property::Direction => StylePatch::FlexDirection(overrides.get_flex_direction()),
+        Property::FlexWrap => StylePatch::FlexWrap(overrides.get_flex_wrap()),
+        Property::Width => StylePatch::Width(overrides.get_width()),
+        Property::Height => StylePatch::Height(overrides.get_height()),
+        Property::MinWidth => StylePatch::MinWidth(overrides.get_min_width()),
+        Property::MinHeight => StylePatch::MinHeight(overrides.get_min_height()),
+        Property::MaxWidth => StylePatch::MaxWidth(overrides.get_max_width()),
+        Property::MaxHeight => StylePatch::MaxHeight(overrides.get_max_height()),
+        Property::Gap => StylePatch::Gap(overrides.get_gap()),
+        Property::Padding => StylePatch::Padding(overrides.get_padding()),
+        Property::Margin => StylePatch::Margin(overrides.get_margin()),
+        Property::Grow => StylePatch::Grow(overrides.get_grow()),
+        Property::Shrink => StylePatch::Shrink(overrides.get_shrink()),
+        Property::Align => StylePatch::Align(overrides.get_align()),
+        Property::Justify => StylePatch::Justify(overrides.get_justify()),
+        Property::OverflowX => StylePatch::OverflowX(overrides.get_overflow_x()),
+        Property::OverflowY => StylePatch::OverflowY(overrides.get_overflow_y()),
+        Property::ScrollAnchor => StylePatch::ScrollAnchor(overrides.get_scroll_anchor()),
+        Property::Color => StylePatch::Color(overrides.get_color()),
+        Property::Background => StylePatch::Background(overrides.get_background()),
+        Property::BackgroundImage => {
+            StylePatch::BackgroundImage(overrides.get_background_image().cloned())
+        }
+        Property::TextGradient => StylePatch::TextGradient(overrides.get_text_gradient().cloned()),
+        Property::FontSize => StylePatch::FontSize(overrides.get_font_size()),
+        Property::LineHeight => StylePatch::LineHeight(overrides.get_line_height()),
+        Property::LetterSpacing => StylePatch::LetterSpacing(overrides.get_letter_spacing()),
+        Property::FontFamily => {
+            StylePatch::FontFamily(overrides.get_font_family().map(<[_]>::to_vec))
+        }
+        Property::FontWeight => StylePatch::FontWeight(overrides.get_font_weight()),
+        Property::WhiteSpace => StylePatch::WhiteSpace(overrides.get_white_space()),
+        Property::TextOverflow => StylePatch::TextOverflow(overrides.get_text_overflow()),
+        Property::LineClamp => StylePatch::LineClamp(overrides.get_line_clamp()),
+        Property::FieldSizing => StylePatch::FieldSizing(overrides.get_field_sizing()),
+        Property::BorderWidth => StylePatch::BorderWidth(overrides.get_border_width()),
+        Property::BorderColor => StylePatch::BorderColor(overrides.get_border_color()),
+        Property::BorderStyle => StylePatch::BorderStyle(overrides.get_border_style()),
+        Property::Radius => StylePatch::Radius(overrides.get_radius()),
+        Property::Opacity => StylePatch::Opacity(overrides.get_opacity()),
+        Property::BoxShadow => StylePatch::BoxShadow(overrides.get_box_shadow()),
+        Property::CaptionSide => StylePatch::CaptionSide(overrides.get_caption_side()),
+    }));
     base
 }
 

@@ -26,7 +26,7 @@ impl glory::render::Render for MotionHost {
     fn apply(
         &mut self,
         mutations: &[glory::render::Mutation],
-    ) -> std::result::Result<glory::render::Receipt, glory::render::Error> {
+    ) -> std::result::Result<glory::render::Receipt, glory::render::ApplyError> {
         self.0.apply(mutations)
     }
     fn drain(&mut self, out: &mut Vec<glory::render::Input>) {

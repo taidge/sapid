@@ -1,6 +1,7 @@
 use glory::Scope;
 use glory::core::Vary;
 use glory::render::EventKind;
+use glory::style::StylePatch;
 use glory::ui::{Children, IntoChildren, Result, Widget};
 
 use crate::appearance::{Common, common_methods, configure, observe};
@@ -247,8 +248,8 @@ impl Widget for Button {
             let mut structural = glory::style::Style::new()
                 .display(glory::style::Display::InlineFlex)
                 .gap(8.0);
-            structural.align = Some(glory::style::Align::Center);
-            structural.justify = Some(glory::style::Justify::Center);
+            structural.apply_patch(StylePatch::Align(Some(glory::style::Align::Center)));
+            structural.apply_patch(StylePatch::Justify(Some(glory::style::Justify::Center)));
             let own = self.common.style.clone();
             self.common.style = if own.is_reactive() {
                 scope
@@ -264,13 +265,11 @@ impl Widget for Button {
                 .fill(self.body.take().unwrap_or_else(|| ().into_children()));
             if has_loading {
                 let own = self.common.style.clone();
-                let structural = glory::style::Style {
-                    display: Some(glory::style::Display::InlineFlex),
-                    align: Some(glory::style::Align::Center),
-                    justify: Some(glory::style::Justify::Center),
-                    gap: Some(8.),
-                    ..Default::default()
-                };
+                let structural = glory::style::Style::new()
+                    .display(glory::style::Display::InlineFlex)
+                    .align(glory::style::Align::Center)
+                    .justify(glory::style::Justify::Center)
+                    .gap(8.);
                 self.common.style = if own.is_reactive() {
                     scope
                         .bond(move || crate::appearance::merge(structural.clone(), own.get()))
@@ -284,24 +283,28 @@ impl Widget for Button {
         let mut base = self.common.theme.control(self.common.size);
         let class = match self.variant {
             ButtonVariant::Primary => {
-                base.background = Some(self.common.theme.accent);
-                base.color = Some(self.common.theme.on_accent);
-                base.border_color = Some(self.common.theme.accent);
+                base.apply_patch(StylePatch::Background(Some(self.common.theme.accent)));
+                base.apply_patch(StylePatch::Color(Some(self.common.theme.on_accent)));
+                base.apply_patch(StylePatch::BorderColor(Some(self.common.theme.accent)));
                 "sapid-button sapid-button-primary"
             }
             ButtonVariant::Secondary => "sapid-button sapid-button-secondary",
             ButtonVariant::Light | ButtonVariant::Outline | ButtonVariant::Subtle => {
-                base.background = Some(if self.variant == ButtonVariant::Light {
-                    self.common.theme.accent_soft
-                } else {
-                    glory::style::Color(0, 0, 0, 0)
-                });
-                base.color = Some(self.common.theme.accent_text);
-                base.border_color = Some(if self.variant == ButtonVariant::Outline {
-                    self.common.theme.accent
-                } else {
-                    glory::style::Color(0, 0, 0, 0)
-                });
+                base.apply_patch(StylePatch::Background(Some(
+                    if self.variant == ButtonVariant::Light {
+                        self.common.theme.accent_soft
+                    } else {
+                        glory::style::Color(0, 0, 0, 0)
+                    },
+                )));
+                base.apply_patch(StylePatch::Color(Some(self.common.theme.accent_text)));
+                base.apply_patch(StylePatch::BorderColor(Some(
+                    if self.variant == ButtonVariant::Outline {
+                        self.common.theme.accent
+                    } else {
+                        glory::style::Color(0, 0, 0, 0)
+                    },
+                )));
                 match self.variant {
                     ButtonVariant::Light => "sapid-button sapid-button-light",
                     ButtonVariant::Outline => "sapid-button sapid-button-outline",
@@ -309,9 +312,9 @@ impl Widget for Button {
                 }
             }
             ButtonVariant::Danger => {
-                base.background = Some(self.common.theme.danger_fill);
-                base.color = Some(self.common.theme.on_danger);
-                base.border_color = Some(self.common.theme.danger_fill);
+                base.apply_patch(StylePatch::Background(Some(self.common.theme.danger_fill)));
+                base.apply_patch(StylePatch::Color(Some(self.common.theme.on_danger)));
+                base.apply_patch(StylePatch::BorderColor(Some(self.common.theme.danger_fill)));
                 "sapid-button sapid-button-danger"
             }
         };
@@ -343,17 +346,19 @@ impl Widget for Button {
                 base.clone()
             };
             if !unstyled && compact.get() {
-                base.min_height = Some(glory::style::Length::Px(
+                base.apply_patch(StylePatch::MinHeight(Some(glory::style::Length::Px(
                     (control.min_height - 8.0).max(0.0),
-                ));
-                base.padding = base.padding.map(|mut padding| {
-                    padding.top = control.padding_y / 2.0;
-                    padding.bottom = control.padding_y / 2.0;
-                    padding
-                });
+                ))));
+                base.apply_patch(StylePatch::Padding(base.get_padding().map(
+                    |mut padding| {
+                        padding.top = control.padding_y / 2.0;
+                        padding.bottom = control.padding_y / 2.0;
+                        padding
+                    },
+                )));
             }
             if !unstyled && pressed.as_ref().is_some_and(|value| value.get()) {
-                base.font_weight = Some(600.);
+                base.apply_patch(StylePatch::FontWeight(Some(600.)));
                 if matches!(
                     variant,
                     ButtonVariant::Subtle
@@ -361,15 +366,15 @@ impl Widget for Button {
                         | ButtonVariant::Outline
                         | ButtonVariant::Light
                 ) {
-                    base.background = Some(theme.accent_soft);
-                    base.color = Some(theme.accent_text);
-                    base.border_color = Some(theme.accent);
+                    base.apply_patch(StylePatch::Background(Some(theme.accent_soft)));
+                    base.apply_patch(StylePatch::Color(Some(theme.accent_text)));
+                    base.apply_patch(StylePatch::BorderColor(Some(theme.accent)));
                 }
             }
             if !unstyled && !style_enabled.get() {
-                base.background = Some(theme.disabled);
-                base.color = Some(theme.disabled_text);
-                base.border_color = Some(theme.border);
+                base.apply_patch(StylePatch::Background(Some(theme.disabled)));
+                base.apply_patch(StylePatch::Color(Some(theme.disabled_text)));
+                base.apply_patch(StylePatch::BorderColor(Some(theme.border)));
             }
             crate::appearance::action_style(
                 &theme,

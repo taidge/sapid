@@ -657,7 +657,10 @@ fn keyboard_focus_and_reveal_follow_visibility_and_exit_retires_older_focus_inte
                 ..Default::default()
             }
         }
-        fn apply(&mut self, m: &[Mutation]) -> std::result::Result<Receipt, glory::render::Error> {
+        fn apply(
+            &mut self,
+            m: &[Mutation],
+        ) -> std::result::Result<Receipt, glory::render::ApplyError> {
             self.memory.apply(m)
         }
         fn request(

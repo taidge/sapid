@@ -1,5 +1,6 @@
 use crate::appearance::{Common, configure};
 use glory::render::{Orientation, Role, Semantics};
+use glory::style::StylePatch;
 use glory::style::{Align, BorderStyle, Display, Edges, Length, Style};
 use glory::ui::{Result, Widget};
 use glory::{Scope, Vary};
@@ -105,15 +106,15 @@ fn line_style(
     let mut style = Style::new();
     if let Some(color) = color {
         if variant == SeparatorVariant::Solid {
-            style.background = Some(color);
+            style.apply_patch(StylePatch::Background(Some(color)));
         } else {
-            style.border_style = Some(match variant {
+            style.apply_patch(StylePatch::BorderStyle(Some(match variant {
                 SeparatorVariant::Dashed => BorderStyle::Dashed,
                 SeparatorVariant::Dotted => BorderStyle::Dotted,
                 SeparatorVariant::Solid => unreachable!(),
-            });
-            style.border_color = Some(color);
-            style.border_width = Some(match axis {
+            })));
+            style.apply_patch(StylePatch::BorderColor(Some(color)));
+            style.apply_patch(StylePatch::BorderWidth(Some(match axis {
                 Orientation::Horizontal => Edges {
                     top: thickness,
                     right: 0.,
@@ -126,7 +127,7 @@ fn line_style(
                     bottom: 0.,
                     left: thickness,
                 },
-            });
+            })));
         }
     }
     style
@@ -159,10 +160,7 @@ impl Widget for Separator {
             Orientation::Horizontal => (length, Length::Px(self.thickness)),
             Orientation::Vertical => (Length::Px(self.thickness), length),
         };
-        let mut base = Style {
-            shrink: Some(0.0),
-            ..Style::new().width(width).height(height)
-        };
+        let mut base = Style::new().width(width).height(height).shrink(0.0);
         let paint = line_style(
             self.axis,
             self.thickness,
@@ -190,15 +188,13 @@ impl Widget for Separator {
             let reactive = explicit.is_reactive();
             let geometry = move || {
                 crate::appearance::merge(
-                    Style {
-                        align: Some(Align::Center),
-                        shrink: Some(0.),
-                        ..Style::new()
-                            .display(Display::Flex)
-                            .width(length)
-                            .min_width(Length::Px(0.))
-                            .gap(12.)
-                    },
+                    Style::new()
+                        .display(Display::Flex)
+                        .width(length)
+                        .min_width(Length::Px(0.))
+                        .gap(12.)
+                        .align(Align::Center)
+                        .shrink(0.),
                     explicit.get(),
                 )
             };
@@ -214,14 +210,12 @@ impl Widget for Separator {
                 glory::ui::view()
                     .class("sapid-separator-line")
                     .style(crate::appearance::merge(
-                        Style {
-                            grow: Some(1.),
-                            shrink: Some(1.),
-                            ..Style::new()
-                                .width(Length::Px(0.))
-                                .min_width(Length::Px(12.))
-                                .height(Length::Px(thickness))
-                        },
+                        Style::new()
+                            .width(Length::Px(0.))
+                            .min_width(Length::Px(12.))
+                            .height(Length::Px(thickness))
+                            .grow(1.)
+                            .shrink(1.),
                         line_style(Orientation::Horizontal, thickness, variant, color),
                     ))
             };
@@ -241,12 +235,12 @@ impl Widget for Separator {
                 glory::ui::text()
                     .class("sapid-separator-label")
                     .content(label)
-                    .style(Style {
-                        shrink: Some(1.),
-                        ..Style::new()
+                    .style(
+                        Style::new()
                             .min_width(Length::Px(0.))
                             .overflow_x(glory::style::Overflow::Hidden)
-                    }),
+                            .shrink(1.),
+                    ),
             );
             if self.label_position != SeparatorLabelPosition::End {
                 root = root.fill(line());

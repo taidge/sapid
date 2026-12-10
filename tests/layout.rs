@@ -28,9 +28,9 @@ fn layout_group_is_a_box_while_glory_group_stays_boxless() {
     let tree = app.tree();
     let root = tree.node(id).unwrap().descriptor.view();
     assert!(matches!(root.props, Props::View));
-    assert_eq!(root.style.display, Some(Display::Flex));
-    assert_eq!(root.style.flex_wrap, Some(FlexWrap::Wrap));
-    assert_eq!(root.style.align, Some(Align::Center));
+    assert_eq!(root.style.get_display(), Some(Display::Flex));
+    assert_eq!(root.style.get_flex_wrap(), Some(FlexWrap::Wrap));
+    assert_eq!(root.style.get_align(), Some(Align::Center));
     assert_eq!(root.effective_role(), None);
     assert!(matches!(
         tree.node(tree.node(id).unwrap().children[0])
@@ -61,16 +61,19 @@ fn flex_stack_gap_direction_and_explicit_overrides_are_independent() {
     .unwrap();
     let id = reference.get().unwrap();
     let descriptor = app.tree().node(id).unwrap().descriptor.view().to_owned();
-    assert_eq!(descriptor.style.gap, Some(7.0));
-    assert_eq!(descriptor.style.justify, Some(Justify::Between));
-    assert_eq!(descriptor.style.flex_direction, Some(FlexDirection::Column));
-    assert_eq!(descriptor.style.padding, Some(Edges::all(4.0)));
+    assert_eq!(descriptor.style.get_gap(), Some(7.0));
+    assert_eq!(descriptor.style.get_justify(), Some(Justify::Between));
+    assert_eq!(
+        descriptor.style.get_flex_direction(),
+        Some(FlexDirection::Column)
+    );
+    assert_eq!(descriptor.style.get_padding(), Some(Edges::all(4.0)));
     custom.revise(|style| *style = Style::new().height(Length::Px(40.0)));
     app.flush().unwrap();
     let style = app.tree().node(id).unwrap().descriptor.view().style.clone();
-    assert_eq!(style.gap, Some(7.0));
-    assert_eq!(style.padding, None);
-    assert_eq!(style.height, Some(Length::Px(40.0)));
+    assert_eq!(style.get_gap(), Some(7.0));
+    assert_eq!(style.get_padding(), None);
+    assert_eq!(style.get_height(), Some(Length::Px(40.0)));
     assert_eq!(reference.get(), Some(id));
     assert_eq!(
         app.tree()
@@ -79,7 +82,7 @@ fn flex_stack_gap_direction_and_explicit_overrides_are_independent() {
             .descriptor
             .view()
             .style
-            .flex_direction,
+            .get_flex_direction(),
         Some(FlexDirection::Column)
     );
     app.clear().unwrap();
@@ -102,22 +105,22 @@ fn unstyled_preserves_layout_and_explicit_padding_removes_container_cosmetics() 
         .descriptor
         .view()
         .to_owned();
-    assert_eq!(outer.style.padding, None);
-    assert_eq!(outer.style.display, Some(Display::Flex));
+    assert_eq!(outer.style.get_padding(), None);
+    assert_eq!(outer.style.get_display(), Some(Display::Flex));
     let inner = tree
         .node(find(&app, "sapid-container-content"))
         .unwrap()
         .descriptor
         .view()
         .to_owned();
-    assert_eq!(inner.style.max_width, Some(Limit::Px(480.0)));
+    assert_eq!(inner.style.get_max_width(), Some(Limit::Px(480.0)));
     assert_eq!(
         tree.node(find(&app, "sapid-group"))
             .unwrap()
             .descriptor
             .view()
             .style
-            .gap,
+            .get_gap(),
         Some(9.0)
     );
 }
@@ -166,7 +169,7 @@ fn center_inline_uses_inline_flex_and_can_restore_the_default() {
             .descriptor
             .view()
             .style
-            .display,
+            .get_display(),
         Some(Display::InlineFlex)
     );
     let app = App::memory();
@@ -178,7 +181,7 @@ fn center_inline_uses_inline_flex_and_can_restore_the_default() {
             .descriptor
             .view()
             .style
-            .display,
+            .get_display(),
         Some(Display::Flex)
     );
 }

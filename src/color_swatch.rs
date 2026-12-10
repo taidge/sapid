@@ -5,6 +5,7 @@ use glory::render::{
     Event, EventKind, GraphicPoint as Point, GraphicProps, GraphicStroke, PathCommand as Path,
     Semantics, StrokeCap,
 };
+use glory::style::StylePatch;
 use glory::style::{BorderStyle, Color, Display, Edges, Length, Overflow, Position, Style};
 use glory::ui::{Result, Widget};
 use glory::{Scope, Vary};
@@ -249,8 +250,10 @@ impl Widget for ColorSwatch {
             .border_width(Edges::all(1.))
             .border_style(BorderStyle::Solid)
             .border_color(self.common.theme.border);
-        base.background = Some(self.common.theme.checker_light);
-        base.shrink = Some(0.);
+        base.apply_patch(StylePatch::Background(Some(
+            self.common.theme.checker_light,
+        )));
+        base.apply_patch(StylePatch::Shrink(Some(0.)));
         // Structural geometry remains in unstyled mode; the preview is the content.
         let mut structural = Style::new()
             .position(Position::Relative)
@@ -260,9 +263,11 @@ impl Widget for ColorSwatch {
             .padding(Edges::all(0.))
             .overflow_x(Overflow::Hidden)
             .overflow_y(Overflow::Hidden);
-        structural.background = Some(self.common.theme.checker_light);
+        structural.apply_patch(StylePatch::Background(Some(
+            self.common.theme.checker_light,
+        )));
         if self.round {
-            structural.radius = Some(side / 2.)
+            structural.apply_patch(StylePatch::Radius(Some(side / 2.)));
         }
         let custom = self.common.style.clone();
         self.common.style = scope

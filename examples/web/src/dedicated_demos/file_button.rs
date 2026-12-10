@@ -10,12 +10,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
             .fill((
                 sapid::file_button()
                     .theme(theme.clone())
-                    .style(Style {
-                        background: Some(theme.accent),
-                        color: Some(theme.on_accent),
-                        border_color: Some(theme.accent),
-                        ..Style::new().radius(4.)
-                    })
+                    .style(Style::new().radius(4.).background(theme.accent).color(theme.on_accent).border_color(theme.accent))
                     .name("Upload profile image")
                     .label("Upload image")
                     .configuration(glory::render::FileConfig {

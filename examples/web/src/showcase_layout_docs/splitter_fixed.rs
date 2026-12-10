@@ -7,14 +7,14 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
         .fill((
             sapid::box_()
                 .theme(theme.clone())
-                .style(Style {
-                    shrink: Some(0.),
-                    background: Some(theme.accent_soft),
-                    ..Style::new()
+                .style(
+                    Style::new()
                         .width(Length::Px(140.))
                         .max_width(Limit::Percent(35.))
                         .padding(Edges::all(10.))
-                })
+                        .shrink(0.)
+                        .background(theme.accent_soft),
+                )
                 .fill(
                     sapid::text()
                         .theme(theme.clone())
@@ -25,12 +25,12 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                 .name("Resize flexible workspaces")
                 .min(20.)
                 .max(80.)
-                .style(Style {
-                    grow: Some(1.),
-                    ..Style::new()
+                .style(
+                    Style::new()
                         .min_width(Length::Px(0.))
                         .height(Length::Percent(100.))
-                })
+                        .grow(1.),
+                )
                 .first({
                     let theme = theme.clone();
                     move || sapid::text().theme(theme.clone()).content("Editor")

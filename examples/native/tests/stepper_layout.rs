@@ -149,7 +149,7 @@ fn five_sizes_keep_real_circular_markers_and_joined_tracks_in_both_orientations(
                         .descriptor
                         .view()
                         .style
-                        .background,
+                        .get_background(),
                     Some(theme.accent)
                 );
             }

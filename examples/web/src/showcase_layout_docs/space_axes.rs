@@ -11,10 +11,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                 sapid::space()
                     .theme(theme.clone())
                     .width(Length::Px(32.))
-                    .style(Style {
-                        shrink: Some(0.),
-                        ..Style::new()
-                    }),
+                    .style(Style::new().shrink(0.)),
                 sapid::badge().theme(theme.clone()).content("After"),
             )),
         sapid::stack()

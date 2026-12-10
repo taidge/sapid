@@ -415,15 +415,13 @@ impl Widget for MarkdownEditor {
         let (classes, styles) = self.common.appearance(
             scope,
             "sapid-markdown-editor",
-            Style {
-                background: Some(theme.surface),
-                color: Some(theme.foreground),
-                ..Style::new()
-                    .border_style(BorderStyle::Solid)
-                    .border_width(Edges::all(1.))
-                    .border_color(theme.border)
-                    .radius(8.)
-            },
+            Style::new()
+                .border_style(BorderStyle::Solid)
+                .border_width(Edges::all(1.))
+                .border_color(theme.border)
+                .radius(8.)
+                .background(theme.surface)
+                .color(theme.foreground),
         );
         glory::ui::view()
             .class(classes)
@@ -487,10 +485,7 @@ impl Widget for MarkdownEditor {
         let edit_ref = body_scope.cage(None);
         glory::ui::view()
             .class("sapid-markdown-source-pane")
-            .style(Style {
-                grow: Some(1.),
-                ..Style::new().min_width(Length::Px(0.))
-            })
+            .style(Style::new().min_width(Length::Px(0.)).grow(1.))
             .semantics(hidden)
             .node_ref(edit_ref)
             .show_in(&body_scope)?;
@@ -509,13 +504,11 @@ impl Widget for MarkdownEditor {
             .style(if unstyled {
                 Style::new()
             } else {
-                Style {
-                    background: Some(theme.input),
-                    color: Some(theme.foreground),
-                    ..Style::new()
-                        .padding(Edges::all(16.))
-                        .border_width(Edges::all(0.))
-                }
+                Style::new()
+                    .padding(Edges::all(16.))
+                    .border_width(Edges::all(0.))
+                    .background(theme.input)
+                    .color(theme.foreground)
             })
             .placeholder(self.placeholder.clone())
             .enabled(self.common.enabled.clone())
@@ -539,12 +532,12 @@ impl Widget for MarkdownEditor {
         let preview_ref = body_scope.cage(None);
         glory::ui::view()
             .class("sapid-markdown-preview-pane")
-            .style(Style {
-                grow: Some(1.),
-                ..Style::new()
+            .style(
+                Style::new()
                     .padding(Edges::all(16.))
                     .min_width(Length::Px(0.))
-            })
+                    .grow(1.),
+            )
             .semantics(hidden)
             .node_ref(preview_ref)
             .show_in(&body_scope)?;

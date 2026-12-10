@@ -209,7 +209,8 @@ fn document_shell_refreshes_its_toc_and_exposes_main_and_mobile_destinations() {
 #[test]
 fn search_dismissal_keeps_query_and_focus_reopens_the_shared_layer() {
     use glory::render::{
-        Capabilities, DismissReason, Error, Input, Mutation, Query, QueryToken, Receipt, Render,
+        ApplyError, Capabilities, DismissReason, Error, Input, Mutation, Query, QueryToken,
+        Receipt, Render,
     };
     use std::{cell::RefCell, rc::Rc};
     struct Queued {
@@ -223,7 +224,7 @@ fn search_dismissal_keeps_query_and_focus_reopens_the_shared_layer() {
         fn capabilities(&self) -> Capabilities {
             Capabilities::default()
         }
-        fn apply(&mut self, mutations: &[Mutation]) -> Result<Receipt, Error> {
+        fn apply(&mut self, mutations: &[Mutation]) -> Result<Receipt, ApplyError> {
             self.memory.apply(mutations)
         }
         fn request(&mut self, query: Query, token: QueryToken) -> Result<(), Error> {
@@ -456,7 +457,8 @@ fn every_displayed_source_builds_its_preview_and_fits_the_highlighter() {
                 let descriptor = tree.node(id).unwrap().descriptor.view();
                 if matches!(descriptor.props, Props::Button(_)) {
                     assert!(
-                        descriptor.style.color.is_some() && descriptor.style.font_family.is_some(),
+                        descriptor.style.get_color().is_some()
+                            && descriptor.style.get_font_family().is_some(),
                         "{} has an unthemed adapted button",
                         entry.id
                     );

@@ -8,6 +8,7 @@ use crate::{
 use glory::render::{
     Direction, DragCapture, Event, EventKind, FormControl, NodeId, Role, Semantics,
 };
+use glory::style::StylePatch;
 use glory::style::{Color, Display, Length, LinearGradient, PointerEvents, Position, Style};
 use glory::ui::{Result, Widget};
 use glory::{Cage, Scope, Vary};
@@ -266,10 +267,7 @@ impl ColorPicker {
     }
 }
 fn surface(color: Color) -> Style {
-    Style {
-        background: Some(color),
-        ..Style::new()
-    }
+    Style::new().background(color)
 }
 fn channel(state: Rc<PickerState>, scope: &Scope, index: u8) -> Vary<f64> {
     scope
@@ -372,12 +370,12 @@ impl Widget for ColorPicker {
         let full_width = self.full_width;
         let style = scope.bond(move || {
             let mut value = style.get();
-            if value.width.is_none() {
-                value.width = Some(if full_width {
+            if value.get_width().is_none() {
+                value.apply_patch(StylePatch::Width(Some(if full_width {
                     Length::Percent(100.)
                 } else {
                     Length::Px(side)
-                });
+                })));
             }
             crate::appearance::merge(composite::column(8.), value)
         });
@@ -627,29 +625,29 @@ impl Widget for ColorPicker {
         glory::ui::view()
             .class("sapid-color-picker-body")
             .node_ref(body_node)
-            .style(Style {
-                align: Some(glory::style::Align::Center),
-                ..Style::new()
+            .style(
+                Style::new()
                     .display(Display::Flex)
                     .flex_direction(glory::style::FlexDirection::Row)
                     .width(Length::Percent(100.))
                     .gap(10.)
-            })
+                    .align(glory::style::Align::Center),
+            )
             .show_in(&parent)?;
         let body = scope.child_in(body_node.get().ok_or(glory::ui::Error::Gone)?)?;
         let sliders_node = scope.cage(None);
         glory::ui::view()
             .class("sapid-color-picker-sliders")
             .node_ref(sliders_node)
-            .style(Style {
-                grow: Some(1.),
-                shrink: Some(1.),
-                ..Style::new()
+            .style(
+                Style::new()
                     .display(Display::Flex)
                     .flex_direction(glory::style::FlexDirection::Column)
                     .min_width(Length::Px(0.))
                     .gap(4.)
-            })
+                    .grow(1.)
+                    .shrink(1.),
+            )
             .show_in(&body)?;
         let sliders = scope.child_in(sliders_node.get().ok_or(glory::ui::Error::Gone)?)?;
         let mut hue = crate::hue_slider(format!("{}-h", self.key))

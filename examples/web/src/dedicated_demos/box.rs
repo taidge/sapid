@@ -2,10 +2,7 @@ use glory::prelude::*;
 pub fn demo(theme: sapid::Theme) -> impl Widget {
     sapid::box_()
         .theme(theme.clone())
-        .style(Style {
-            background: Some(theme.accent_soft),
-            ..Style::new().padding(Edges::all(20.)).radius(8.)
-        })
+        .style(Style::new().padding(Edges::all(20.)).radius(8.).background(theme.accent_soft))
         .fill(
             sapid::stack().theme(theme.clone()).gap(10.).fill((
                 sapid::title(3)

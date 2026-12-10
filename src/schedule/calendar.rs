@@ -1,6 +1,7 @@
 use super::*;
 use crate::{CivilDate, CivilYear, MonthGrid, Weekday};
 use glory::render::{Direction, FocusMode, GridCommand, TableMetadata};
+use glory::style::StylePatch;
 use glory::style::{Align, Limit, Overflow};
 pub(super) fn window(
     view: ScheduleView,
@@ -398,12 +399,12 @@ pub(super) fn build(scope: &Scope, root: Rc<Controller>, config: Config) -> Resu
                 ..Default::default()
             })))
             .node_ref(r)
-            .style(Style {
-                align: Some(Align::Stretch),
-                ..Style::new()
+            .style(
+                Style::new()
                     .display(Display::Flex)
                     .flex_direction(FlexDirection::Row)
-            })
+                    .align(Align::Stretch),
+            )
             .show_in(&grid_scope)?;
         let row_scope = child(scope, r)?;
         for physical in 0..columns {
@@ -534,23 +535,21 @@ impl Widget for CalendarCell {
         let physical = state.physical;
         let reference = state.refs[index];
         let cell = scope.cage(None);
-        let mut cell_style = Style {
-            min_width: Some(Length::Px(0.)),
-            ..Style::new()
-                .width(Length::Percent(if view == ScheduleView::Year {
-                    100. / 3.
-                } else {
-                    100. / 7.
-                }))
-                .min_height(Length::Px(if view == ScheduleView::MobileMonth {
-                    48.
-                } else {
-                    140.
-                }))
-                .overflow_x(Overflow::Hidden)
-                .display(Display::Flex)
-                .flex_direction(FlexDirection::Column)
-        };
+        let mut cell_style = Style::new()
+            .width(Length::Percent(if view == ScheduleView::Year {
+                100. / 3.
+            } else {
+                100. / 7.
+            }))
+            .min_height(Length::Px(if view == ScheduleView::MobileMonth {
+                48.
+            } else {
+                140.
+            }))
+            .overflow_x(Overflow::Hidden)
+            .display(Display::Flex)
+            .flex_direction(FlexDirection::Column)
+            .min_width(Length::Px(0.));
         if !unstyled {
             cell_style = cell_style
                 .border_width(Edges::all(1.))
@@ -611,7 +610,7 @@ impl Widget for CalendarCell {
         glory::ui::button().class("sapid-schedule-period-slot").label(labels).name(names).node_ref(reference)
             .enabled(scope.bond(move||flags.with(|f|f.enabled)&&p.with(|p|p.cells[index].span.is_some())))
             .focus(scope.bond(move||if focused.get()==index{FocusMode::TabStop}else{FocusMode::Programmatic}))
-            .style(scope.bond(move||{let mut style=Style::new().width(Length::Percent(100.)).height(Length::Px(if view==ScheduleView::MobileMonth{48.}else{36.})).padding(Edges::all(2.));if !unstyled{let active=chosen.with(|v|matches!(v,Some(ScheduleSelection::Slot{interval,resource:None})if p.with(|p|p.cells[index].span==Some(*interval))));let is_today=today.is_some_and(|today|p.with(|p|p.cells[index].date==Some(today)));style.background=Some(if active{t.accent_soft}else if is_today{t.input}else{t.surface});style.color=Some(if !p.with(|p|p.cells[index].span.is_some()) || !flags.with(|f|f.enabled) {t.disabled_text}else if active{t.accent_text}else{t.foreground});style=style.border_width(Edges::all(if is_today{2.}else{1.})).border_style(BorderStyle::Solid).border_color(if reference.get().is_some_and(|id|physical.get()==Some(id))||is_today{t.accent}else{t.border});}style}))
+            .style(scope.bond(move||{let mut style=Style::new().width(Length::Percent(100.)).height(Length::Px(if view==ScheduleView::MobileMonth{48.}else{36.})).padding(Edges::all(2.));if !unstyled{let active=chosen.with(|v|matches!(v,Some(ScheduleSelection::Slot{interval,resource:None})if p.with(|p|p.cells[index].span==Some(*interval))));let is_today=today.is_some_and(|today|p.with(|p|p.cells[index].date==Some(today)));style.apply_patch(StylePatch::Background(Some(if active{t.accent_soft}else if is_today{t.input}else{t.surface})));style.apply_patch(StylePatch::Color(Some(if !p.with(|p|p.cells[index].span.is_some()) || !flags.with(|f|f.enabled) {t.disabled_text}else if active{t.accent_text}else{t.foreground})));style=style.border_width(Edges::all(if is_today{2.}else{1.})).border_style(BorderStyle::Solid).border_color(if reference.get().is_some_and(|id|physical.get()==Some(id))||is_today{t.accent}else{t.border});}style}))
             .on(EventKind::Activate,move|e|{s.report(s.activate(index));s.root.activated.emit(s.root.owner,e);})
             .on(EventKind::FocusChanged,move|e|{if let Event::FocusChanged(active)=e{f.report(f.focus(index,active));}}).show_in(&content)?;
         if view == ScheduleView::Year {
@@ -632,10 +631,7 @@ impl Widget for CalendarCell {
                     })
                 }))
                 .class("sapid-schedule-period-count")
-                .style(Style {
-                    font_size: Some(11.),
-                    ..Style::new()
-                })
+                .style(Style::new().font_size(11.))
                 .show_in(&content)?;
         }
         if view != ScheduleView::MobileMonth {
@@ -702,8 +698,8 @@ impl Widget for CalendarCell {
                     .border_width(Edges::all(1.))
                     .border_style(BorderStyle::Solid)
                     .border_color(theme.border);
-                more_style.color = Some(theme.foreground);
-                more_style.background = Some(theme.input);
+                more_style.apply_patch(StylePatch::Color(Some(theme.foreground)));
+                more_style.apply_patch(StylePatch::Background(Some(theme.input)));
             }
             glory::ui::when(has_more, move || {
                 let state = s.clone();
@@ -766,7 +762,7 @@ impl Widget for PeriodEventWidget {
         glory::ui::button().class("sapid-schedule-period-event-button").label(row.map(|r|r.title.clone()))
             .name(row.map(|r|format!("{} · {} — {}",r.title,crate::format_local_date_time(r.interval.start()),crate::format_local_date_time(r.interval.end()))))
             .enabled(scope.bond(move||flags.with(|f|f.enabled&&!f.readonly)&&row.with(|r|r.selectable)))
-            .style(scope.bond(move||{let mut style=Style::new().width(Length::Percent(100.)).height(Length::Px(28.)).padding(Edges::all(1.)).overflow_x(Overflow::Hidden).overflow_y(Overflow::Hidden);if !unstyled{let chosen=selected.with(|v|matches!(v,Some(ScheduleSelection::Event{key,candidate,interval})if row.with(|r|*key==r.key&&*candidate==r.candidate&&*interval==r.interval)));style.background=Some(if chosen{theme.accent}else{theme.accent_soft});style.color=Some(if chosen{theme.on_accent}else{theme.accent_text});style.font_size=Some(11.);style=style.border_width(Edges::all(1.)).border_style(BorderStyle::Solid).border_color(theme.accent);}style}))
+            .style(scope.bond(move||{let mut style=Style::new().width(Length::Percent(100.)).height(Length::Px(28.)).padding(Edges::all(1.)).overflow_x(Overflow::Hidden).overflow_y(Overflow::Hidden);if !unstyled{let chosen=selected.with(|v|matches!(v,Some(ScheduleSelection::Event{key,candidate,interval})if row.with(|r|*key==r.key&&*candidate==r.candidate&&*interval==r.interval)));style.apply_patch(StylePatch::Background(Some(if chosen{theme.accent}else{theme.accent_soft})));style.apply_patch(StylePatch::Color(Some(if chosen{theme.on_accent}else{theme.accent_text})));style.apply_patch(StylePatch::FontSize(Some(11.)));style=style.border_width(Edges::all(1.)).border_style(BorderStyle::Solid).border_color(theme.accent);}style}))
             .on(EventKind::Activate,move|e|{let r=row.with(|r|r.clone());state.report(state.event(&r));state.activated.emit(state.owner,e);}).show_in(&content)?;
         scope.retain(content)
     }
@@ -850,9 +846,9 @@ impl CalendarCell {
                     let mut style=Style::new().width(Length::Percent(100./7.)).height(Length::Px(25.));
                     if !unstyled {
                         let active=date.get().is_some_and(|d|selected.with(|s|matches!(s,Some(ScheduleSelection::Slot{interval, resource:None}) if interval.start().date()==d && interval.end().date()==d.checked_add_days(1).unwrap_or(d))));
-                        style.background=Some(if active || marked.get(){palette.accent_soft}else{palette.surface});
-                        style.color=Some(if active || marked.get(){palette.accent_text}else{palette.foreground});
-                        style.font_size=Some(12.);
+                        style.apply_patch(StylePatch::Background(Some(if active || marked.get(){palette.accent_soft}else{palette.surface})));
+                        style.apply_patch(StylePatch::Color(Some(if active || marked.get(){palette.accent_text}else{palette.foreground})));
+                        style.apply_patch(StylePatch::FontSize(Some(12.)));
                         style=style.border_width(Edges::all(0.)).padding(Edges::all(0.));
                     }
                     style

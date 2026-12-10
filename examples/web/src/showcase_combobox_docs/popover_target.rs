@@ -4,11 +4,12 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
         .theme(theme.clone())
         .name("Choose a framework")
         .placeholder("Select a framework")
-        .style(Style {
-            background: Some(theme.accent_soft),
-            color: Some(theme.accent_text),
-            ..Style::new().gap(8.)
-        })
+        .style(
+            Style::new()
+                .gap(8.)
+                .background(theme.accent_soft)
+                .color(theme.accent_text),
+        )
         .options([
             sapid::select_option("glory", "Glory"),
             sapid::select_option("dioxus", "Dioxus"),

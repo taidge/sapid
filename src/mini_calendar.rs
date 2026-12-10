@@ -7,6 +7,7 @@ use glory::render::{
     Current, Direction, Event, EventKind, FocusMode, GridCommand, NodeId, Role, Semantics,
     TableMetadata,
 };
+use glory::style::StylePatch;
 use glory::style::{
     Align, BorderStyle, Display, Edges, FlexDirection, GridPlacement, GridTrack, GridTracks,
     Length, Limit, Overflow, Style,
@@ -414,20 +415,18 @@ impl Widget for MiniCalendar {
         })?;
         let theme = self.common.theme.clone();
         let themed = !self.common.unstyled;
-        let width = match theme.control(self.common.size).min_height {
+        let width = match theme.control(self.common.size).get_min_height() {
             Some(Length::Px(v)) => v.max(28.),
             _ => 36.,
         };
-        let base = Style {
-            align: Some(Align::Center),
-            ..Style::new()
-        }
-        .display(Display::Flex)
-        .gap(4.)
-        .width(Length::Percent(100.))
-        .max_width(Limit::Px((count as f64 + 2.) * (width + 4.)))
-        .min_width(Length::Px(0.))
-        .overflow_x(Overflow::Auto);
+        let base = Style::new()
+            .align(Align::Center)
+            .display(Display::Flex)
+            .gap(4.)
+            .width(Length::Percent(100.))
+            .max_width(Limit::Px((count as f64 + 2.) * (width + 4.)))
+            .min_width(Length::Px(0.))
+            .overflow_x(Overflow::Auto);
         let outer = scope.cage(None);
         let layout = base.clone();
         let (classes, appearance) = self.common.appearance(scope, "sapid-mini-calendar", base);
@@ -479,12 +478,10 @@ impl Widget for MiniCalendar {
             .focus(self.common.focus)
             .node_ref(root)
             .style(
-                Style {
-                    grow: Some(1.),
-                    shrink: Some(1.),
-                    ..Style::new()
-                }
-                .min_width(Length::Px(count as f64 * 30.)),
+                Style::new()
+                    .grow(1.)
+                    .shrink(1.)
+                    .min_width(Length::Px(count as f64 * 30.)),
             )
             .semantics(scope.bond(move || {
                 composite::metadata(Semantics {
@@ -655,17 +652,17 @@ fn control(
         .on(EventKind::Activate, move |_| {
             action.report(action.page(delta))
         });
-    let mut style = Style {
-        shrink: Some(0.),
-        align: Some(Align::Center),
-        ..Style::new()
-    }
-    .width(Length::Px(width.min(28.)))
-    .height(Length::Px(width.min(32.)))
-    .padding(Edges::all(0.));
+    let mut style = Style::new()
+        .shrink(0.)
+        .align(Align::Center)
+        .width(Length::Px(width.min(28.)))
+        .height(Length::Px(width.min(32.)))
+        .padding(Edges::all(0.));
     if themed {
-        style.background = Some(glory::style::Color(0, 0, 0, 0));
-        style.color = Some(theme.foreground);
+        style.apply_patch(StylePatch::Background(Some(glory::style::Color(
+            0, 0, 0, 0,
+        ))));
+        style.apply_patch(StylePatch::Color(Some(theme.foreground)));
         style = style
             .radius(theme.radius)
             .border_width(Edges::all(0.))
@@ -745,14 +742,18 @@ impl Widget for Day {
                         .border_width(Edges::all(1.))
                         .border_style(BorderStyle::Solid)
                         .border_color(if active { theme.accent } else { theme.border });
-                    style.background = Some(if chosen { theme.accent } else { theme.surface });
-                    style.color = Some(if !styling.allowed(snap, day) {
+                    style.apply_patch(StylePatch::Background(Some(if chosen {
+                        theme.accent
+                    } else {
+                        theme.surface
+                    })));
+                    style.apply_patch(StylePatch::Color(Some(if !styling.allowed(snap, day) {
                         theme.disabled_text
                     } else if chosen {
                         theme.on_accent
                     } else {
                         theme.foreground
-                    });
+                    })));
                 }
                 if let Some(custom) = &custom {
                     style = crate::appearance::merge(style, custom(day));
@@ -774,16 +775,10 @@ impl Widget for Day {
                                 }
                             })
                         }))
-                        .style(Style {
-                            font_size: Some(if width < 30. { 10. } else { 11. }),
-                            ..Style::new()
-                        }),
+                        .style(Style::new().font_size(if width < 30. { 10. } else { 11. })),
                     glory::ui::text()
                         .content(scope.bond(move || date.get().day().to_string()))
-                        .style(Style {
-                            font_size: Some(if width < 30. { 14. } else { 16. }),
-                            ..Style::new()
-                        }),
+                        .style(Style::new().font_size(if width < 30. { 14. } else { 16. })),
                 )),
             )
             .on(EventKind::Activate, move |e| {

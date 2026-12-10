@@ -10,7 +10,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
             let theme = controls::accent(palette.clone(), &color.get());
             let c = theme.accent;
             sapid::blockquote().theme(theme.clone()).icon(sapid::Icon::Info).icon_size(icon_size)
-                .style(radius.map(move |r| Style {background:Some(glory::style::Color(c.0,c.1,c.2,24)),..Style::new().radius(*r).padding(glory::style::Edges::all(28.))}))
+                .style(radius.map(move |r| Style::new().radius(*r).padding(glory::style::Edges::all(28.)).background(glory::style::Color(c.0,c.1,c.2,24))))
                 .fill(sapid::text().theme(theme.clone()).content("Good design gives people room to focus on what matters. Leave enough space around the work for the idea to be heard."))
                 .citation(sapid::text().theme(theme).variant(sapid::TextVariant::Small).content("— Ava Patel, Mountain studio design notes"))
         });

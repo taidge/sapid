@@ -18,7 +18,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
             "Carol Miller",
             "One of the richest people on Earth",
             "Carol runs a robotics company and is known to the public as Mom.",
-            "team-member-photo.png",
+            "team-member-photo.webp",
         ),
         (
             "homer",
@@ -48,11 +48,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                         text()
                             .class("site-character-description")
                             .content(description)
-                            .style(Style {
-                                color: Some(muted),
-                                font_size: Some(14.),
-                                ..Style::new()
-                            }),
+                            .style(Style::new().color(muted).font_size(14.)),
                     ))
                 })
                 .content(move || text().content(body)),

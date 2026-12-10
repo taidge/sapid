@@ -5,11 +5,11 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
             let theme = theme.clone();
             move |scope| {
                 let column = Style::new().flex_direction(FlexDirection::Column).gap(12.);
-                let row = Style {
-                    align: Some(Align::Center),
-                    justify: Some(Justify::Between),
-                    ..Style::new().flex_direction(FlexDirection::Row).gap(24.)
-                };
+                let row = Style::new()
+                    .flex_direction(FlexDirection::Row)
+                    .gap(24.)
+                    .align(Align::Center)
+                    .justify(Justify::Between);
                 let style = context.styles(sapid::ResponsiveValues::new(
                     column.clone(),
                     row.clone(),

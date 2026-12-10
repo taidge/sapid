@@ -71,6 +71,15 @@ impl Observers {
     }
 }
 
+fn push_bounded_len(out: &mut String, len: usize) {
+    debug_assert!(len <= 64);
+    if len >= 10 {
+        out.push(char::from(b'0' + (len / 10) as u8));
+    }
+    out.push(char::from(b'0' + (len % 10) as u8));
+}
+
+#[inline(never)]
 pub(crate) fn id(kind: &str, namespace: &str, part: &str, item: &str) -> Result<SemanticId> {
     for key in [namespace, item] {
         if key.len() > 64 {
@@ -80,11 +89,22 @@ pub(crate) fn id(kind: &str, namespace: &str, part: &str, item: &str) -> Result<
         }
         SemanticId::new(key)?;
     }
-    Ok(SemanticId::new(format!(
-        "sapid-{kind}-{}_{namespace}-{part}-{}_{item}",
-        namespace.len(),
-        item.len()
-    ))?)
+    let mut raw = String::with_capacity(
+        "sapid--_--_".len() + 4 + kind.len() + namespace.len() + part.len() + item.len(),
+    );
+    raw.push_str("sapid-");
+    raw.push_str(kind);
+    raw.push('-');
+    push_bounded_len(&mut raw, namespace.len());
+    raw.push('_');
+    raw.push_str(namespace);
+    raw.push('-');
+    raw.push_str(part);
+    raw.push('-');
+    push_bounded_len(&mut raw, item.len());
+    raw.push('_');
+    raw.push_str(item);
+    Ok(SemanticId::new(raw)?)
 }
 
 pub(crate) fn metadata(value: Semantics) -> Option<Box<Semantics>> {
@@ -118,8 +138,9 @@ pub(crate) fn column(gap: f64) -> Style {
         .gap(gap)
 }
 
+#[inline(never)]
 pub(crate) fn validate_keys(keys: &[String]) -> Result {
-    let mut seen = HashSet::new();
+    let mut seen = HashSet::with_capacity(keys.len());
     for key in keys {
         if key.len() > 64 || !seen.insert(key) {
             return Err(glory::render::Error::InvalidProps(
@@ -130,6 +151,17 @@ pub(crate) fn validate_keys(keys: &[String]) -> Result {
         SemanticId::new(key)?;
     }
     Ok(())
+}
+
+#[inline(never)]
+fn register_validated_sync(scope: &Scope, mut step: Box<dyn FnMut() -> Result + 'static>) {
+    let weak = scope.downgrade();
+    scope.structural(move || {
+        let Some(scope) = weak.upgrade() else { return };
+        if let Err(error) = step() {
+            scope.report_error(error);
+        }
+    });
 }
 
 /// Validate external state before publishing it to any child binding. Retain
@@ -151,10 +183,9 @@ pub(crate) fn validated<T: Clone + PartialEq + 'static>(
     // Vary::Value owns T directly. Clone its source only after validation,
     // otherwise even entering this helper could duplicate an oversized value.
     let source = source.clone();
-    let weak = scope.downgrade();
-    scope.structural(move || {
-        let Some(scope) = weak.upgrade() else { return };
-        let result = (|| -> Result {
+    register_validated_sync(
+        scope,
+        Box::new(move || {
             let next = source.try_with(|value| {
                 check(value)?;
                 Ok::<T, glory::ui::Error>(value.clone())
@@ -163,11 +194,8 @@ pub(crate) fn validated<T: Clone + PartialEq + 'static>(
                 current.try_revise(|old| *old = next)?;
             }
             Ok(())
-        })();
-        if let Err(error) = result {
-            scope.report_error(error);
-        }
-    });
+        }),
+    );
     Ok(current)
 }
 

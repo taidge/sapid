@@ -1,4 +1,5 @@
 //! Controlled native radio groups. Members are explicit, stable, mounted values.
+use glory::style::StylePatch;
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -402,15 +403,25 @@ impl Widget for RadioGroup {
                     .bond(move || {
                         let mut base = glory::style::Style::new();
                         if stretch.get() {
-                            base.display = Some(glory::style::Display::Flex);
-                            base.min_width = Some(glory::style::Length::Px(0.));
-                            base.justify = Some(glory::style::Justify::Center);
+                            base.apply_patch(StylePatch::Display(Some(
+                                glory::style::Display::Flex,
+                            )));
+                            base.apply_patch(StylePatch::MinWidth(Some(glory::style::Length::Px(
+                                0.,
+                            ))));
+                            base.apply_patch(StylePatch::Justify(Some(
+                                glory::style::Justify::Center,
+                            )));
                             if horizontal {
-                                base.width = Some(glory::style::Length::Px(0.));
-                                base.grow = Some(1.);
-                                base.shrink = Some(1.);
+                                base.apply_patch(StylePatch::Width(Some(
+                                    glory::style::Length::Px(0.),
+                                )));
+                                base.apply_patch(StylePatch::Grow(Some(1.)));
+                                base.apply_patch(StylePatch::Shrink(Some(1.)));
                             } else {
-                                base.width = Some(glory::style::Length::Percent(100.));
+                                base.apply_patch(StylePatch::Width(Some(
+                                    glory::style::Length::Percent(100.),
+                                )));
                             }
                         }
                         crate::appearance::merge(base, custom.get())
@@ -499,15 +510,15 @@ impl Widget for RadioGroup {
             let custom = self.common.style.clone();
             self.common.style = scope
                 .bond(move || {
-                    let base = glory::style::Style {
-                        width: stretch.get().then_some(glory::style::Length::Percent(100.)),
-                        align: Some(if stretch.get() {
+                    let base = glory::style::Style::new()
+                        .with_patch(StylePatch::Width(
+                            stretch.get().then_some(glory::style::Length::Percent(100.)),
+                        ))
+                        .align(if stretch.get() {
                             glory::style::Align::Stretch
                         } else {
                             glory::style::Align::Start
-                        }),
-                        ..Default::default()
-                    };
+                        });
                     crate::appearance::merge(base, custom.get())
                 })
                 .into();
@@ -526,19 +537,21 @@ impl Widget for RadioGroup {
                 scope
                     .bond(move || {
                         let mut style = items_base.clone();
-                        style.radius = radius.as_ref().map(Vary::get);
-                        style.width = Some(if stretch.get() {
+                        style.apply_patch(StylePatch::Radius(radius.as_ref().map(Vary::get)));
+                        style.apply_patch(StylePatch::Width(Some(if stretch.get() {
                             glory::style::Length::Percent(100.)
                         } else {
                             glory::style::Length::Auto
-                        });
-                        style.max_width = Some(glory::style::Limit::Percent(100.));
-                        style.flex_wrap = Some(if stretch.get() {
+                        })));
+                        style.apply_patch(StylePatch::MaxWidth(Some(
+                            glory::style::Limit::Percent(100.),
+                        )));
+                        style.apply_patch(StylePatch::FlexWrap(Some(if stretch.get() {
                             glory::style::FlexWrap::NoWrap
                         } else {
                             glory::style::FlexWrap::Wrap
-                        });
-                        style.align = Some(glory::style::Align::Stretch);
+                        })));
+                        style.apply_patch(StylePatch::Align(Some(glory::style::Align::Stretch)));
                         style
                     })
                     .into()

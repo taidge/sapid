@@ -212,8 +212,8 @@ fn explicit_styles_names_and_owner_retirement_preserve_the_common_contract() {
         let d = tree.node(root).unwrap().descriptor.view();
         assert_eq!(d.name.as_deref(), Some("Explicit message"));
         assert!(d.semantics.as_ref().unwrap().labelled_by.is_none());
-        assert_eq!(d.style.padding, Some(Edges::all(7.0)));
-        assert_eq!(d.style.background, None);
+        assert_eq!(d.style.get_padding(), Some(Edges::all(7.0)));
+        assert_eq!(d.style.get_background(), None);
         assert!(d.classes.iter().any(|value| value == "sapid-alert"));
     }
     drop(mounted);
@@ -249,9 +249,9 @@ fn variants_keep_message_relations_and_compact_close_action() {
         let close = find(&app, "sapid-alert-close");
         let tree = app.tree();
         let root = tree.node(root).unwrap().descriptor.view();
-        assert_eq!(root.style.padding, Some(Edges::all(16.0)));
+        assert_eq!(root.style.get_padding(), Some(Edges::all(16.0)));
         assert_eq!(
-            root.style.border_width,
+            root.style.get_border_width(),
             Some(Edges::all(if variant == AlertVariant::Outline {
                 1.0
             } else {
@@ -301,7 +301,7 @@ fn filled_messages_choose_readable_text_for_bright_and_dark_custom_colors() {
                         .descriptor
                         .view()
                         .style
-                        .color,
+                        .get_color(),
                     Some(foreground)
                 );
             }
@@ -313,7 +313,7 @@ fn filled_messages_choose_readable_text_for_bright_and_dark_custom_colors() {
                     .descriptor
                     .view()
                     .style
-                    .width,
+                    .get_width(),
                 Some(Length::Px(20.))
             );
         }

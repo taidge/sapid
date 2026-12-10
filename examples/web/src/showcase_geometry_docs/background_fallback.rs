@@ -31,12 +31,12 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .height(Length::Px(170.))
                     .fill(
                         glory::ui::view()
-                            .style(Style {
-                                background: Some(Color(0, 12, 24, 130)),
-                                ..Style::new()
+                            .style(
+                                Style::new()
                                     .height(Length::Px(170.))
                                     .padding(Edges::all(24.))
-                            })
+                                    .background(Color(0, 12, 24, 130)),
+                            )
                             .fill(
                                 sapid::button()
                                     .theme(theme.clone())

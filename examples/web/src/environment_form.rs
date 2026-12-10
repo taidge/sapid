@@ -58,12 +58,12 @@ pub fn environment_form(theme: Theme) -> impl Widget {
                 });
             let row = glory::ui::view()
                 .class("environment-row")
-                .style(Style {
-                    display: Some(Display::Flex),
-                    flex_direction: Some(FlexDirection::Row),
-                    gap: Some(context.spacing(Size::Medium)),
-                    ..Default::default()
-                })
+                .style(
+                    Style::new()
+                        .display(Display::Flex)
+                        .flex_direction(FlexDirection::Row)
+                        .gap(context.spacing(Size::Medium)),
+                )
                 .fill((
                     sapid::button()
                         .theme(theme.clone())

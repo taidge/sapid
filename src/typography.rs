@@ -1,5 +1,6 @@
 //! Typed paragraphs, headings and explicitly themed rich content.
 use glory::render::{EventKind, NodeId, TextKind};
+use glory::style::StylePatch;
 use glory::style::{
     Color, Display, Edges, Family, LinearGradient, Overflow, Style, TextOverflow, WhiteSpace,
 };
@@ -30,28 +31,28 @@ struct Metrics {
 impl Metrics {
     fn apply(&self, mut style: Style) -> Style {
         if let Some(value) = self.font_size {
-            style.font_size = Some(value);
+            style.apply_patch(StylePatch::FontSize(Some(value)));
         }
         if let Some(value) = self.line_height {
-            style.line_height = Some(value);
+            style.apply_patch(StylePatch::LineHeight(Some(value)));
         }
         if let Some(value) = self.weight {
-            style.font_weight = Some(value);
+            style.apply_patch(StylePatch::FontWeight(Some(value)));
         }
         if let Some(value) = self.color {
-            style.color = Some(value);
+            style.apply_patch(StylePatch::Color(Some(value)));
         }
         if self.truncate {
-            style.display = Some(Display::Block);
-            style.overflow_x = Some(Overflow::Hidden);
-            style.white_space = Some(WhiteSpace::NoWrap);
-            style.text_overflow = Some(TextOverflow::Ellipsis);
+            style.apply_patch(StylePatch::Display(Some(Display::Block)));
+            style.apply_patch(StylePatch::OverflowX(Some(Overflow::Hidden)));
+            style.apply_patch(StylePatch::WhiteSpace(Some(WhiteSpace::NoWrap)));
+            style.apply_patch(StylePatch::TextOverflow(Some(TextOverflow::Ellipsis)));
         }
         if let Some(lines) = self.line_clamp {
-            style.line_clamp = Some(lines);
+            style.apply_patch(StylePatch::LineClamp(Some(lines)));
         }
         if let Some(gradient) = &self.gradient {
-            style.text_gradient = Some(gradient.clone());
+            style.apply_patch(StylePatch::TextGradient(Some(gradient.clone())));
         }
         style
     }
@@ -184,20 +185,19 @@ fn body(common: &Common, variant: TextVariant) -> Style {
         TextVariant::Caption => crate::TypographyRole::Caption,
     };
     let metrics = common.theme.typography(role, common.size);
-    Style {
-        font_size: Some(metrics.font_size),
-        line_height: Some(metrics.line_height),
-        font_weight: metrics.weight,
-        color: Some(
+    Style::new()
+        .font_family([Family::System])
+        .font_size(metrics.font_size)
+        .line_height(metrics.line_height)
+        .with_patch(StylePatch::FontWeight(metrics.weight))
+        .color(
             if matches!(variant, TextVariant::Muted | TextVariant::Caption) {
                 common.theme.muted
             } else {
                 common.theme.foreground
             },
-        ),
-        margin: Some(Edges::all(0.0)),
-        ..Style::new().font_family([Family::System])
-    }
+        )
+        .margin(Edges::all(0.0))
 }
 impl Widget for Text {
     fn build(&mut self, scope: &Scope) -> Result {
@@ -251,14 +251,13 @@ impl Widget for Title {
             self.common.size,
         );
         apply_metrics(&mut self.common, scope, &self.metrics);
-        let style = Style {
-            font_size: Some(metrics.font_size),
-            line_height: Some(metrics.line_height),
-            font_weight: metrics.weight,
-            color: Some(self.common.theme.foreground),
-            margin: Some(Edges::all(0.0)),
-            ..Style::new().font_family([Family::System])
-        };
+        let style = Style::new()
+            .font_family([Family::System])
+            .font_size(metrics.font_size)
+            .line_height(metrics.line_height)
+            .with_patch(StylePatch::FontWeight(metrics.weight))
+            .color(self.common.theme.foreground)
+            .margin(Edges::all(0.0));
         let mut widget = configure!(self.common, glory::ui::text(), scope, "sapid-title", style)
             .kind(TextKind::Heading(self.level))
             .content(self.content.clone())
@@ -357,9 +356,11 @@ impl Widget for Typography {
             unstyled: self.common.unstyled,
         };
         let mut style = body(&self.common, TextVariant::Body);
-        style.display = Some(Display::Flex);
-        style.flex_direction = Some(glory::style::FlexDirection::Column);
-        style.gap = Some(16.0);
+        style.apply_patch(StylePatch::Display(Some(Display::Flex)));
+        style.apply_patch(StylePatch::FlexDirection(Some(
+            glory::style::FlexDirection::Column,
+        )));
+        style.apply_patch(StylePatch::Gap(Some(16.0)));
         let mut root = configure!(
             self.common,
             glory::ui::view(),

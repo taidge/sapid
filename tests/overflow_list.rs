@@ -122,7 +122,7 @@ impl Render for Host {
             ..Default::default()
         }
     }
-    fn apply(&mut self, mutations: &[Mutation]) -> Result<Receipt, Error> {
+    fn apply(&mut self, mutations: &[Mutation]) -> Result<Receipt, glory::render::ApplyError> {
         self.memory.apply(mutations)
     }
     fn request(&mut self, query: Query, token: QueryToken) -> Result<(), Error> {
@@ -147,7 +147,7 @@ impl Render for Host {
                 {
                     self.wire.width.get()
                 } else if let Some(glory::style::Length::Px(width)) =
-                    node.descriptor.view().style.width
+                    node.descriptor.view().style.get_width()
                 {
                     width
                 } else {
@@ -400,15 +400,15 @@ fn unstyled_keeps_measurement_structure_and_independent_explicit_root_overrides(
         .descriptor
         .view();
     assert!(root.classes.iter().any(|value| value == "custom-overflow"));
-    assert_eq!(root.style.width, Some(glory::style::Length::Px(320.)));
-    assert_eq!(root.style.gap, Some(17.));
-    assert_eq!(root.style.background, None);
+    assert_eq!(root.style.get_width(), Some(glory::style::Length::Px(320.)));
+    assert_eq!(root.style.get_gap(), Some(17.));
+    assert_eq!(root.style.get_background(), None);
     let line = tree
         .node(nodes(&app, "sapid-overflow-line")[0])
         .unwrap()
         .descriptor
         .view();
-    assert_eq!(line.style.display, Some(glory::style::Display::Flex));
+    assert_eq!(line.style.get_display(), Some(glory::style::Display::Flex));
     let lane = tree
         .node(nodes(&app, "sapid-overflow-measure")[0])
         .unwrap()
@@ -416,7 +416,7 @@ fn unstyled_keeps_measurement_structure_and_independent_explicit_root_overrides(
         .view();
     assert!(lane.semantics.as_ref().unwrap().inert);
     assert!(!lane.semantics.as_ref().unwrap().hidden);
-    assert_eq!(lane.style.opacity, Some(0.));
+    assert_eq!(lane.style.get_opacity(), Some(0.));
 }
 
 #[test]
@@ -437,13 +437,25 @@ fn rejected_dimensions_and_memberships_retain_the_accepted_widget_without_rewrit
     assert!(app.flush().is_err());
     assert!(width.get().is_nan());
     assert_eq!(
-        app.tree().node(row).unwrap().descriptor.view().style.width,
+        app.tree()
+            .node(row)
+            .unwrap()
+            .descriptor
+            .view()
+            .style
+            .get_width(),
         Some(glory::style::Length::Px(60.))
     );
     width.revise(|value| *value = 90.);
     app.flush().unwrap();
     assert_eq!(
-        app.tree().node(row).unwrap().descriptor.view().style.width,
+        app.tree()
+            .node(row)
+            .unwrap()
+            .descriptor
+            .view()
+            .style
+            .get_width(),
         Some(glory::style::Length::Px(90.))
     );
     members.revise(|keys| keys.push("a".into()));

@@ -2,6 +2,7 @@
 //! is no ambient global registry or automatic mutation of existing controls.
 use crate::{Size, Theme, TypographyContext, TypographyRole};
 use glory::render::{Direction, Environment, LanguageTag, MotionPreference, NodeId, Semantics};
+use glory::style::StylePatch;
 use glory::style::{Family, Style};
 use glory::ui::{Children, IntoChildren, Result, Widget};
 use glory::{Cage, Scope, Vary};
@@ -330,14 +331,13 @@ impl Widget for ThemeProvider {
                 .context
                 .theme
                 .typography(TypographyRole::Body, Size::Medium);
-            base = Style {
-                background: Some(self.context.theme.canvas),
-                color: Some(self.context.theme.foreground),
-                font_size: Some(metrics.font_size),
-                line_height: Some(metrics.line_height),
-                font_weight: metrics.weight,
-                ..Style::new().font_family([Family::System])
-            };
+            base = Style::new()
+                .font_family([Family::System])
+                .background(self.context.theme.canvas)
+                .color(self.context.theme.foreground)
+                .font_size(metrics.font_size)
+                .line_height(metrics.line_height)
+                .with_patch(StylePatch::FontWeight(metrics.weight));
         }
         let custom = crate::composite::validated(scope, &self.style, |style| {
             style

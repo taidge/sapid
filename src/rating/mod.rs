@@ -7,6 +7,7 @@ use glory::render::{
     Direction, Event, EventKind, FocusMode, GraphicPoint, GraphicProps, GraphicStroke, Orientation,
     PathCommand, PointerPhase,
 };
+use glory::style::StylePatch;
 use glory::style::{BorderStyle, Edges, Length, Overflow, PointerEvents, Position, Style};
 use glory::ui::{Result, Widget};
 use glory::{Scope, Vary};
@@ -436,11 +437,11 @@ impl Widget for Rating {
                                 }
                             });
                         if clear {
-                            wrapper = wrapper.fill(glory::ui::text().content("×").style(Style {
-                                color: Some(foreground),
-                                font_size: Some(side * 0.8),
-                                ..Default::default()
-                            }));
+                            wrapper = wrapper.fill(
+                                glory::ui::text()
+                                    .content("×")
+                                    .style(Style::new().color(foreground).font_size(side * 0.8)),
+                            );
                         } else {
                             let theme = theme.clone();
                             wrapper = wrapper.fill(
@@ -555,11 +556,15 @@ impl Rating {
         let enabled = self.common.enabled.clone();
         let geometry = scope.bond(move || {
             let mut style = styles.get();
-            style.display.get_or_insert(Display::Flex);
-            style.flex_direction.get_or_insert(FlexDirection::Row);
-            style.gap.get_or_insert(0.);
+            style.apply_patch(StylePatch::Display(
+                style.get_display().or(Some(Display::Flex)),
+            ));
+            style.apply_patch(StylePatch::FlexDirection(
+                style.get_flex_direction().or(Some(FlexDirection::Row)),
+            ));
+            style.apply_patch(StylePatch::Gap(style.get_gap().or(Some(0.))));
             style
-                .opacity
+                .get_opacity()
                 .get_or_insert(if enabled.get() { 1. } else { 0.45 });
             style
         });

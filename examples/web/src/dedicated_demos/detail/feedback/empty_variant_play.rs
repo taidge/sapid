@@ -22,18 +22,15 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                     .illustration(
                         glory::ui::graphic()
                             .drawing(sapid::Icon::Info.drawing(ink))
-                            .style(Style {
-                                background: Some(if filled {
-                                    accent
-                                } else {
-                                    Color(accent.0, accent.1, accent.2, 32)
-                                }),
-                                ..Style::new()
+                            .style(Style::new()
                                     .width(Length::Px(48.))
                                     .height(Length::Px(48.))
                                     .padding(Edges::all(12.))
-                                    .radius(24.)
-                            }),
+                                    .radius(24.).background(if filled {
+                                    accent
+                                } else {
+                                    Color(accent.0, accent.1, accent.2, 32)
+                                })),
                     )
             });
         view()

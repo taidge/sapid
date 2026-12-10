@@ -3,6 +3,7 @@ use crate::appearance::{Common, configure, merge, observe};
 use crate::composite;
 use glory::core::InstanceId;
 use glory::render::{Event, EventKind, FocusMode, NodeId, Semantics};
+use glory::style::StylePatch;
 use glory::style::{Length, Overflow, Position, Style};
 use glory::ui::{IntoChildren, Result, Widget};
 use glory::{Cage, Scope, Vary};
@@ -51,19 +52,19 @@ impl AffixOffset {
         }
     }
     fn apply(self, mut style: Style, position: Position) -> Style {
-        style.position = Some(position);
-        style.top = None;
-        style.right = None;
-        style.bottom = None;
-        style.left = None;
+        style.apply_patch(StylePatch::Position(Some(position)));
+        style.apply_patch(StylePatch::Top(None));
+        style.apply_patch(StylePatch::Right(None));
+        style.apply_patch(StylePatch::Bottom(None));
+        style.apply_patch(StylePatch::Left(None));
         match self.horizontal {
-            AffixHorizontal::Left(v) => style.left = Some(Length::Px(v)),
-            AffixHorizontal::Right(v) => style.right = Some(Length::Px(v)),
-        }
+            AffixHorizontal::Left(v) => style.apply_patch(StylePatch::Left(Some(Length::Px(v)))),
+            AffixHorizontal::Right(v) => style.apply_patch(StylePatch::Right(Some(Length::Px(v)))),
+        };
         match self.vertical {
-            AffixVertical::Top(v) => style.top = Some(Length::Px(v)),
-            AffixVertical::Bottom(v) => style.bottom = Some(Length::Px(v)),
-        }
+            AffixVertical::Top(v) => style.apply_patch(StylePatch::Top(Some(Length::Px(v)))),
+            AffixVertical::Bottom(v) => style.apply_patch(StylePatch::Bottom(Some(Length::Px(v)))),
+        };
         style
     }
 }
@@ -302,7 +303,7 @@ impl Widget for AffixContainer {
                     .overflow_y(Overflow::Auto),
                 custom.get(),
             );
-            style.position = Some(Position::Relative);
+            style.apply_patch(StylePatch::Position(Some(Position::Relative)));
             style
         }))
         .semantics(composite::metadata(Semantics {

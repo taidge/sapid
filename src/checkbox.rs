@@ -1,6 +1,7 @@
 use glory::Scope;
 use glory::core::Vary;
 use glory::render::{Change, Event, EventKind, Patch};
+use glory::style::StylePatch;
 use glory::ui::{Result, Widget};
 
 use crate::appearance::{Common, common_methods, configure, observe};
@@ -102,7 +103,7 @@ impl Widget for Checkbox {
                 .bond(move || {
                     let mut style = own.get();
                     if !active.get() {
-                        style.color.get_or_insert(color);
+                        style.apply_patch(StylePatch::Color(style.get_color().or(Some(color))));
                     }
                     style
                 })

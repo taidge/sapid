@@ -29,10 +29,13 @@ fn unstyled_keeps_physical_columns_and_viewport_cap_without_cosmetic_border() {
     .unwrap();
     let t = app.tree();
     let style = &t.node(root(&app)).unwrap().descriptor.view().style;
-    assert_eq!(style.display, Some(Display::Grid));
-    assert_eq!(style.max_width, Some(glory::style::Limit::Percent(95.)));
-    assert!(style.border_color.is_none());
-    assert!(style.border_style.is_none());
+    assert_eq!(style.get_display(), Some(Display::Grid));
+    assert_eq!(
+        style.get_max_width(),
+        Some(glory::style::Limit::Percent(95.))
+    );
+    assert!(style.get_border_color().is_none());
+    assert!(style.get_border_style().is_none());
 }
 fn all(app: &App) -> Vec<NodeId> {
     let t = app.tree();
@@ -100,7 +103,7 @@ fn selecting_branches_opens_one_chain_and_children_keep_real_grid_positions() {
     let tree = app.tree();
     let d = tree.node(alpha).unwrap().descriptor.view();
     assert_eq!(
-        d.style.grid_column,
+        d.style.get_grid_column(),
         Some(GridPlacement::At { start: 2, span: 1 })
     );
     drop(tree);
@@ -117,7 +120,7 @@ fn selecting_branches_opens_one_chain_and_children_keep_real_grid_positions() {
             .descriptor
             .view()
             .style
-            .display,
+            .get_display(),
         Some(Display::Grid)
     );
 }
@@ -233,7 +236,7 @@ fn lazy_requests_are_explicit_and_source_publication_mounts_only_current_column(
             .descriptor
             .view()
             .style
-            .grid_column,
+            .get_grid_column(),
         Some(GridPlacement::At { start: 2, span: 1 })
     );
     app.clear().unwrap();
