@@ -840,7 +840,7 @@ Implementation:
 - `docs/choices-implementation.md`
 - `../glory/crates/render/src/props.rs (CheckMode)`
 - `../glory/crates/html/src/patch.rs`
-- `../glory/crates/web/src/stream.js`
+- `../glory/crates/html/src/stream.js`
 
 Tests:
 
@@ -869,7 +869,7 @@ Implementation:
 - `docs/choices-implementation.md`
 - `../glory/crates/render/src/props.rs (CheckMode)`
 - `../glory/crates/html/src/patch.rs`
-- `../glory/crates/web/src/stream.js`
+- `../glory/crates/html/src/stream.js`
 - `src/switch/visual.rs`
 - `docs/choice-inputs.md`
 - `examples/web/src/showcase_choice_docs/`
@@ -904,7 +904,7 @@ Implementation:
 - `docs/choices-implementation.md`
 - `../glory/crates/render/src/props.rs (CheckMode)`
 - `../glory/crates/html/src/patch.rs`
-- `../glory/crates/web/src/stream.js`
+- `../glory/crates/html/src/stream.js`
 - `docs/choice-inputs.md`
 - `examples/web/src/showcase_choice_docs (four pages, ten complete compiled examples)`
 
@@ -964,7 +964,7 @@ Implementation:
 - `docs/choices-implementation.md`
 - `../glory/crates/render/src/props.rs (CheckMode)`
 - `../glory/crates/html/src/patch.rs`
-- `../glory/crates/web/src/stream.js`
+- `../glory/crates/html/src/stream.js`
 - `examples/web/src/showcase_slider_docs (5 complete compiled examples)`
 - `examples/web/src/showcase_range_slider_docs (8 complete compiled examples)`
 - `examples/web/src/showcase_choice_docs (five SegmentedControl examples, including form submission and motion settings)`
@@ -1239,7 +1239,7 @@ Implementation:
 - `docs/document-widgets.md`
 - `../glory/crates/render/src/document.rs`
 - `../glory/crates/html/src/mapping.rs`
-- `../glory/crates/web/src/stream.js`
+- `../glory/crates/html/src/stream.js`
 - `../glory/crates/apace/src/accessibility.rs`
 
 Tests:
@@ -1266,7 +1266,7 @@ Implementation:
 - `docs/document-widgets.md`
 - `../glory/crates/render/src/document.rs`
 - `../glory/crates/html/src/mapping.rs`
-- `../glory/crates/web/src/stream.js`
+- `../glory/crates/html/src/stream.js`
 - `../glory/crates/apace/src/accessibility.rs`
 
 Tests:
@@ -1294,7 +1294,7 @@ Implementation:
 - `docs/document-widgets.md`
 - `../glory/crates/render/src/document.rs`
 - `../glory/crates/html/src/mapping.rs`
-- `../glory/crates/web/src/stream.js`
+- `../glory/crates/html/src/stream.js`
 - `../glory/crates/apace/src/accessibility.rs`
 
 Tests:
@@ -1496,7 +1496,7 @@ Implementation:
 - `docs/document-widgets.md`
 - `../glory/crates/render/src/document.rs`
 - `../glory/crates/html/src/mapping.rs`
-- `../glory/crates/web/src/stream.js`
+- `../glory/crates/html/src/stream.js`
 - `../glory/crates/apace/src/accessibility.rs`
 
 Tests:
@@ -1549,7 +1549,7 @@ Implementation:
 - `docs/document-widgets.md`
 - `../glory/crates/render/src/document.rs`
 - `../glory/crates/html/src/mapping.rs`
-- `../glory/crates/web/src/stream.js`
+- `../glory/crates/html/src/stream.js`
 - `../glory/crates/apace/src/accessibility.rs`
 
 Tests:

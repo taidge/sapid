@@ -85,7 +85,7 @@ try {
         foreach ($entry in Get-ChildItem -LiteralPath examples/web -File -Filter '*.html') {
             Copy-Item -LiteralPath $entry.FullName -Destination "$taskBuild/web/$($entry.Name)"
         }
-        Copy-Item -LiteralPath ../glory/crates/web/src/stream.js -Destination "$taskBuild/web/glory-stream.js"
+        Copy-Item -LiteralPath ../glory/crates/html/src/stream.js -Destination "$taskBuild/web/glory-stream.js"
         New-Item -ItemType Directory -Force -Path "$taskBuild/web/assets" | Out-Null
         Copy-Item -Path examples/web/assets/* -Destination "$taskBuild/web/assets"
         Copy-Item -LiteralPath examples/web/showcase.css -Destination "$taskBuild/web/showcase.css"
