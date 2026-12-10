@@ -18,7 +18,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
             "Carol Miller",
             "One of the richest people on Earth",
             "Carol runs a robotics company and is known to the public as Mom.",
-            "team-member-photo.png",
+            "team-member-photo.webp",
         ),
         (
             "homer",

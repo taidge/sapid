@@ -39,7 +39,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                         }));
                     if photo.get() {
                         avatar.source(format!(
-                            "{}/team-member-photo.png",
+                            "{}/team-member-photo.webp",
                             option_env!("SAPID_SHOWCASE_MEDIA").unwrap_or("/assets")
                         ))
                     } else {

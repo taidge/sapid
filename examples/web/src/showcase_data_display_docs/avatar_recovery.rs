@@ -1,7 +1,7 @@
 use glory::prelude::*;
 pub fn demo(theme: sapid::Theme) -> impl Widget {
     widget(move |scope| {
-        let source = scope.cage(media("team-member-photo.png"));
+        let source = scope.cage(media("team-member-photo.webp"));
         sapid::stack()
             .theme(theme.clone())
             .gap(12.)
@@ -17,7 +17,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                 sapid::button()
                     .theme(theme.clone())
                     .label("Restore avatar photo")
-                    .on_press(move || source.revise(|s| *s = media("team-member-photo.png"))),
+                    .on_press(move || source.revise(|s| *s = media("team-member-photo.webp"))),
             ))
             .show_in(scope)
     })

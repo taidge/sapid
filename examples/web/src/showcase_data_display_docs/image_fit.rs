@@ -11,7 +11,7 @@ pub fn demo(theme: sapid::Theme) -> impl Widget {
                 sapid::text()
                     .theme(theme.clone())
                     .content(format!("{fit:?}")),
-                sapid::image(media("alpine-lake-photo.png"))
+                sapid::image(media("alpine-lake-photo.webp"))
                     .theme(theme.clone())
                     .alt(format!("Alpine lake, {fit:?} fit"))
                     .fit(fit)

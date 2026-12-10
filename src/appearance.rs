@@ -67,12 +67,11 @@ impl Common {
     ) -> (Vary<String>, Vary<Style>) {
         let classes = self.classes(scope, class);
         let base = if self.unstyled { Style::new() } else { base };
-        let custom = self.style.clone();
-        let style_value = move || merge(base.clone(), custom.get());
         let styles = if self.style.is_reactive() {
-            scope.bond(style_value).into()
+            let custom = self.style.clone();
+            scope.bond(move || merge(base.clone(), custom.get())).into()
         } else {
-            style_value().into()
+            merge(base, self.style.get()).into()
         };
         (classes, styles)
     }
