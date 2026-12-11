@@ -90,12 +90,13 @@ jobs:
           sparse-checkout: |
             .gitattributes
             scripts/release.py
-            scripts/checkout_engines.py
-            scripts/library_lock.py
-            scripts/audit_evidence.py
-            scripts/registry_package_audit.py
-            scripts/normalized_publication.py
+            scripts/ci/checkout_engines.py
+            scripts/ci/library_lock.py
+            scripts/ci/audit_evidence.py
+            scripts/ci/registry_package_audit.py
+            scripts/ci/normalized_publication.py
             scripts/browser.cjs
+            scripts/showcase/showcase-browser-env.cjs
             examples/web/*acceptance.js
           sparse-checkout-cone-mode: false
       - name: Read the pinned Glory release source
@@ -114,7 +115,7 @@ jobs:
         with:
           python-version: '3.13'
       - name: Check out exact published engine sources
-        run: python ../release-tools/scripts/checkout_engines.py --source published
+        run: python ../release-tools/scripts/ci/checkout_engines.py --source published
       - name: Prepare compiler and storage
         run: |
           New-Item -ItemType Directory -Force $env:CARGO_TARGET_DIR,$env:TEMP | Out-Null

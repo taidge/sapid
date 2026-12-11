@@ -168,7 +168,7 @@ Tests:
 - `examples/native/tests/button_enhancements.rs`
 - `D:/BuildCache/sapid/button-native-enhancements.log`
 - `tests/button_enhancements.rs`
-- `scripts/mantine-api-browser.cjs`
+- `scripts/audit/mantine/api-browser.cjs`
 - `target/remediation/buttons-runtime-complete.log (49 related component tests); examples/native/target/remediation/buttons-native-green.log and buttons-clipboard-native.log (6 four-theme tests); strict Clippy passed`
 - `examples/web/target/remediation/buttons-final.json (56 cases, errors [], assets-70ac21f9e035d1ca724e, Chromium 148.0.7778.96); buttons-feedback-final-build.log (release gates, 46 site/library/routing tests)`
 
@@ -196,7 +196,7 @@ Tests:
 - `D:/BuildCache/sapid/gate-snapshot8.log`
 - `D:/BuildCache/sapid/browser-snapshot8-results.json`
 - `tests/placeholders.rs`
-- `scripts/mantine-api-browser.cjs`
+- `scripts/audit/mantine/api-browser.cjs`
 - `target/remediation/text-field-availability-red.log; text-field-availability-green.log: 11 Field and 9 input regressions passed; text-field-clippy.log`
 - `examples/native/target/remediation/text-docs-native-complete.log: 4 tests, four-theme fixed rows, inset action, controlled editor identity and explicit autosize rejection; text-docs-native-clippy.log`
 - `examples/web/target/remediation/data-text-build.log: release gates passed`
@@ -261,7 +261,7 @@ Tests:
 - `examples/native/tests/collapse_motion.rs (four themes, two content policies)`
 - `/Volumes/Data/Caches/glory/native-collapse-sapid-final-tests.log`
 - `/Volumes/Data/Caches/glory/native-collapse-final-tests.log`
-- `scripts/showcase-remediation-misc.cjs`
+- `scripts/showcase/docs/misc.cjs`
 - `examples/native/tests/misc_docs.rs`
 - `examples/web/target/remediation/misc-final.json`
 
@@ -295,7 +295,7 @@ Tests:
 - `D:/BuildCache/sapid/accordion-dynamic-browser-root17.json (8 passed, Chromium 148.0.7778.96)`
 - `D:/BuildCache/sapid/remediation-composites-unit.log (2026-11-04: 46 library regressions)`
 - `D:/BuildCache/sapid/remediation-composites-native.log (2026-11-04: 4 native engine regressions including vertical tabs and connector geometry)`
-- `scripts/showcase-remediation-composites.cjs (2026-11-04: 24 four-theme desktop/mobile reports; D:/BuildCache/sapid/remediation/composite-remediation.json)`
+- `scripts/showcase/docs/composites.cjs (2026-11-04: 24 four-theme desktop/mobile reports; D:/BuildCache/sapid/remediation/composite-remediation.json)`
 
 ### Evidence P0-06
 
@@ -318,7 +318,7 @@ Tests:
 - `D:/BuildCache/sapid/tabs-dynamic-browser-menubar-next.json (9 passed, Chromium 148.0.7778.96)`
 - `D:/BuildCache/sapid/remediation-composites-unit.log (2026-11-04: 46 library regressions)`
 - `D:/BuildCache/sapid/remediation-composites-native.log (2026-11-04: 4 native engine regressions including vertical tabs and connector geometry)`
-- `scripts/showcase-remediation-composites.cjs (2026-11-04: 24 four-theme desktop/mobile reports; D:/BuildCache/sapid/remediation/composite-remediation.json)`
+- `scripts/showcase/docs/composites.cjs (2026-11-04: 24 four-theme desktop/mobile reports; D:/BuildCache/sapid/remediation/composite-remediation.json)`
 
 ### Evidence P0-07
 
@@ -410,7 +410,7 @@ Tests:
 - `examples/web/overlay-acceptance.js`
 - `examples/web/popover-placement-acceptance.js`
 - `examples/web/layer-document-acceptance.js`
-- `scripts/popover-showcase-browser.cjs`
+- `scripts/widgets/popover-browser.cjs`
 - `../glory/crates/apace/src/layer_tests.rs (8 passed)`
 - `../glory/crates/apace/tests/layers.rs`
 - `examples/native/tests/alerts.rs`
@@ -479,7 +479,7 @@ Tests:
 - `D:/BuildCache/sapid/focus-native-ax-tests.log`
 - `D:/BuildCache/sapid/focus-html-tests.log`
 - `D:/BuildCache/sapid/focus-stream-tests.log`
-- `scripts/showcase-remediation-misc.cjs`
+- `scripts/showcase/docs/misc.cjs`
 - `examples/native/tests/misc_docs.rs`
 - `examples/web/target/remediation/misc-final.json`
 
@@ -541,7 +541,7 @@ Tests:
 - `D:/BuildCache/sapid/hidden-browser.json (8 passed; errors=[])`
 - `D:/BuildCache/sapid/hidden-native.log`
 - `D:/BuildCache/sapid/hidden-ax.log`
-- `scripts/showcase-remediation-misc.cjs`
+- `scripts/showcase/docs/misc.cjs`
 - `examples/native/tests/misc_docs.rs`
 - `examples/web/target/remediation/misc-final.json`
 
@@ -748,7 +748,7 @@ Tests:
 - `D:/BuildCache/sapid/inputs-browser.log (Chromium 148.0.7778.96; 30 reports, zero errors across all suites)`
 - `tests/placeholders.rs`
 - `tests/inputs.rs (8 passed; inset decorative eye, accessible visibility name, stable input/revision, custom right section and loading replacement)`
-- `scripts/showcase-layout-acceptance.cjs`
+- `scripts/showcase/showcase-layout-acceptance.cjs`
 - `D:/BuildCache/sapid/layout-acceptance/showcase-layout-acceptance.json (12 passed across four themes for PasswordInput/AppShell/Menubar; Chromium 156.0.8078.4)`
 - `D:/BuildCache/sapid/layout-fixture-acceptance.json (28 passed: Input 9, AppShell 9, Menubar 10; themed CSR/hydration, dirty adoption, focus/selection, retirement and classic stream)`
 - `../glory/crates/apace/tests/placeholder.rs`
@@ -971,7 +971,7 @@ Implementation:
 
 Tests:
 
-- `scripts/showcase-remediation-selection.cjs (indicator geometry, playground controls and form value)`
+- `scripts/showcase/docs/selection.cjs (indicator geometry, playground controls and form value)`
 - `tests/choices.rs (8 passed)`
 - `tests/radio.rs (7 passed)`
 - `tests/segmented_control.rs (2 passed)`
@@ -1051,7 +1051,7 @@ Tests:
 - `D:/BuildCache/sapid/display-browser.json`
 - `examples/native/tests/display.rs`
 - `D:/BuildCache/sapid/display-native.log`
-- `scripts/showcase-style-browser.cjs`
+- `scripts/showcase/showcase-style-browser.cjs`
 - `target/remediation/buttons-runtime-complete.log (49 related component tests); examples/native/target/remediation/buttons-native-green.log and buttons-clipboard-native.log (6 four-theme tests); strict Clippy passed`
 - `examples/web/target/remediation/buttons-final.json (56 cases, errors [], assets-70ac21f9e035d1ca724e, Chromium 148.0.7778.96); buttons-feedback-final-build.log (release gates, 46 site/library/routing tests)`
 
@@ -1074,7 +1074,7 @@ Tests:
 - `D:/BuildCache/sapid/burger-browser.json (9 passed, Chromium 148.0.7778.96, Web15)`
 - `D:/BuildCache/sapid/graphic-transition-hidden-native.log`
 - `D:/BuildCache/sapid/gate-snapshot15.log`
-- `scripts/showcase-remediation-navigation.cjs (2026-11-04: 40 four-theme desktop/mobile reports; D:/BuildCache/sapid/remediation/navigation-remediation.json)`
+- `scripts/showcase/docs/navigation.cjs (2026-11-04: 40 four-theme desktop/mobile reports; D:/BuildCache/sapid/remediation/navigation-remediation.json)`
 
 ### Evidence P3-01
 
@@ -1101,7 +1101,7 @@ Tests:
 - `examples/web/target/remediation/layout-remediation.json (80 passed across 10 shared layouts, four themes/two widths, errors [], assets-175211fec743fb1c04f5)`
 - `examples/native/tests/layout_docs.rs (2 passed, four-theme grid/simple-grid/flex editor identity and narrow long-content layout)`
 - `web: examples/web/target/remediation/layout-remediation.json (80 passed across 10 shared layouts, four themes/two widths, errors [], assets-175211fec743fb1c04f5)`
-- `scripts/showcase-remediation-misc.cjs`
+- `scripts/showcase/docs/misc.cjs`
 - `examples/native/tests/misc_docs.rs`
 - `examples/web/target/remediation/misc-final.json`
 
@@ -1183,7 +1183,7 @@ Tests:
 - `../glory/crates/apace/tests/grid.rs`
 - `examples/native/tests/grid.rs`
 - `D:/BuildCache/sapid/grid-browser.json (8 passed; errors=[])`
-- `scripts/showcase-layout-browser.cjs (interactive layout pages; browser evidence separate from platform input acceptance)`
+- `scripts/showcase/showcase-layout-browser.cjs (interactive layout pages; browser evidence separate from platform input acceptance)`
 - `examples/web/target/remediation/layout-remediation.json (80 passed across 10 shared layouts, four themes/two widths, errors [], assets-175211fec743fb1c04f5)`
 - `examples/native/tests/layout_docs.rs (2 passed, four-theme grid/simple-grid/flex editor identity and narrow long-content layout)`
 - `web: examples/web/target/remediation/layout-remediation.json (80 passed across 10 shared layouts, four themes/two widths, errors [], assets-175211fec743fb1c04f5)`
@@ -1200,7 +1200,7 @@ Implementation:
 Tests:
 
 - `tests/typography.rs`
-- `scripts/typography-showcase-browser.cjs`
+- `scripts/widgets/typography-browser.cjs`
 - `examples/native/tests/typography.rs`
 - `D:/BuildCache/sapid/typography-browser.json (9 passed; errors=[])`
 - `D:/BuildCache/sapid/typography-showcase-browser.json (3 passed; errors=[])`
@@ -1227,7 +1227,7 @@ Tests:
 - `examples/native/tests/typography.rs`
 - `D:/BuildCache/sapid/typography-browser.json`
 - `D:/BuildCache/sapid/links-toggle-native.log`
-- `scripts/showcase-remediation-navigation.cjs (2026-11-04: 40 four-theme desktop/mobile reports; D:/BuildCache/sapid/remediation/navigation-remediation.json)`
+- `scripts/showcase/docs/navigation.cjs (2026-11-04: 40 four-theme desktop/mobile reports; D:/BuildCache/sapid/remediation/navigation-remediation.json)`
 
 ### Evidence P3-07
 
@@ -1334,7 +1334,7 @@ Tests:
 - `D:/BuildCache/sapid/display-browser.json`
 - `examples/native/tests/display.rs`
 - `D:/BuildCache/sapid/display-native.log`
-- `scripts/showcase-style-browser.cjs`
+- `scripts/showcase/showcase-style-browser.cjs`
 - `examples/web/target/remediation/combobox-final.json (72 passed; errors []; assets-78c3911462ca7e3fb88d)`
 - `docs/data-display-pages.md; examples/web/src/dedicated_demos and showcase_data_display_docs: 13 dedicated primary and 42 complete compiled detail examples; public finite API/boundary documentation`
 - `target/remediation/data-display-root-regression-final.log: 986 passed / strict all-target Clippy; examples/native/target/remediation/data-layout-native-green.log: 10 final layout/motion/overflow cases; retained prior related native cases`
@@ -1363,7 +1363,7 @@ Tests:
 - `docs/data-display-pages.md; examples/web/src/dedicated_demos and showcase_data_display_docs: 13 dedicated primary and 42 complete compiled detail examples; public finite API/boundary documentation`
 - `target/remediation/data-display-root-regression-final.log: 986 passed / strict all-target Clippy; examples/native/target/remediation/data-layout-native-green.log: 10 final layout/motion/overflow cases; retained prior related native cases`
 - `examples/web/target/remediation/data-display-final.json: 104/104 four-theme 1280/390 public CSR cases, errors [], assets-849b55b8955d9c4fe7b6, Chromium 148.0.7778.96; actual load/fallback, focus/keyboard, retained editing, overlay hit, formatting/motion and mobile screenshots; OS input/readers separate`
-- `scripts/showcase-remediation-misc.cjs`
+- `scripts/showcase/docs/misc.cjs`
 - `examples/native/tests/misc_docs.rs`
 - `examples/web/target/remediation/misc-final.json`
 
@@ -1392,7 +1392,7 @@ Tests:
 - `../glory/crates/render/tests/separator.rs`
 - `../glory/crates/html/tests/separator.rs`
 - `D:/BuildCache/sapid/timeline-browser.json (8 passed; errors=[])`
-- `scripts/showcase-remediation-misc.cjs`
+- `scripts/showcase/docs/misc.cjs`
 - `examples/native/tests/misc_docs.rs`
 - `examples/web/target/remediation/misc-final.json`
 
@@ -1449,11 +1449,11 @@ Tests:
 - `D:/BuildCache/sapid/image-host-native.log`
 - `D:/BuildCache/sapid/image-avatar-native.log`
 - `examples/web/image-acceptance.js`
-- `scripts/image-showcase-browser.cjs`
+- `scripts/widgets/image-browser.cjs`
 - `D:/BuildCache/sapid/image-showcase-browser.json`
 - `D:/BuildCache/sapid/image-browser.json (10 passed, Chromium 148.0.7778.96)`
 - `D:/BuildCache/sapid/engine-image-pins-check.log`
-- `scripts/showcase-remediation-geometry.cjs`
+- `scripts/showcase/docs/geometry.cjs`
 - `D:/BuildCache/sapid/remediation/geometry-remediation.json (48 passed, Chromium 156.0.8078.4, four themes / two widths)`
 - `D:/BuildCache/sapid/remediation-geometry-unit-final.log (65 passed)`
 - `D:/BuildCache/sapid/remediation-geometry-native-final.log (14 passed; RichEditor native editing remains unsupported)`
@@ -1587,7 +1587,7 @@ Tests:
 - `D:/BuildCache/sapid/timeline-browser.json (8 passed; errors=[])`
 - `D:/BuildCache/sapid/remediation-composites-unit.log (2026-11-04: 46 library regressions)`
 - `D:/BuildCache/sapid/remediation-composites-native.log (2026-11-04: 4 native engine regressions including vertical tabs and connector geometry)`
-- `scripts/showcase-remediation-composites.cjs (2026-11-04: 24 four-theme desktop/mobile reports; D:/BuildCache/sapid/remediation/composite-remediation.json)`
+- `scripts/showcase/docs/composites.cjs (2026-11-04: 24 four-theme desktop/mobile reports; D:/BuildCache/sapid/remediation/composite-remediation.json)`
 
 ### Evidence P3-20
 
@@ -1658,9 +1658,9 @@ Tests:
 - `/Volumes/Data/Caches/glory/native-menus/browser-results.json (49 reports across Menu/Menubar/ContextMenu/Command; four-theme CSR/hydration)`
 - `tests/menu_search.rs`
 - `examples/native/tests/menu.rs`
-- `scripts/showcase-remediation-menus.cjs`
-- `scripts/menu-regression-browser.cjs`
-- `scripts/menu-search-stream-browser.cjs`
+- `scripts/showcase/docs/menus.cjs`
+- `scripts/widgets/menu-regression-browser.cjs`
+- `scripts/widgets/menu-search-stream-browser.cjs`
 - `D:/BuildCache/sapid/remediation/menu-remediation.json (16 passed)`
 - `D:/BuildCache/sapid/remediation/menu-regression.json (35 passed)`
 - `D:/BuildCache/sapid/remediation/menu-search-stream.json (passed)`
@@ -1727,14 +1727,14 @@ Tests:
 - `/Volumes/Data/Caches/glory/menu-consumer-tests.log (8 actual native consumer tests; four themes where applicable)`
 - `/Volumes/Data/Caches/glory/native-menus/browser-results.json (49 reports across Menu/Menubar/ContextMenu/Command; four-theme CSR/hydration)`
 - `src/menu/bar/tests.rs (6 passed; includes opt-in hover, open-root switching, controlled refusal and per-menu placement/width validation)`
-- `scripts/showcase-layout-acceptance.cjs`
+- `scripts/showcase/showcase-layout-acceptance.cjs`
 - `D:/BuildCache/sapid/layout-acceptance/showcase-layout-acceptance.json (12 passed across four themes for PasswordInput/AppShell/Menubar; Chromium 156.0.8078.4)`
 - `D:/BuildCache/sapid/layout-fixture-acceptance.json (28 passed: Input 9, AppShell 9, Menubar 10; themed CSR/hydration, dirty adoption, focus/selection, retirement and classic stream)`
 - `tests/menu_search.rs`
 - `examples/native/tests/menu.rs`
-- `scripts/showcase-remediation-menus.cjs`
-- `scripts/menu-regression-browser.cjs`
-- `scripts/menu-search-stream-browser.cjs`
+- `scripts/showcase/docs/menus.cjs`
+- `scripts/widgets/menu-regression-browser.cjs`
+- `scripts/widgets/menu-search-stream-browser.cjs`
 - `D:/BuildCache/sapid/remediation/menu-remediation.json (16 passed)`
 - `D:/BuildCache/sapid/remediation/menu-regression.json (35 passed)`
 - `D:/BuildCache/sapid/remediation/menu-search-stream.json (passed)`
@@ -1789,12 +1789,12 @@ Tests:
 - `src/select/tests.rs (11 tests)`
 - `examples/web/select-acceptance.js`
 - `D:/BuildCache/sapid/select-browser-web11.json`
-- `scripts/select-showcase-browser.cjs (6 checks, errors=[])`
+- `scripts/widgets/select-browser.cjs (6 checks, errors=[])`
 - `D:/BuildCache/sapid/showcase-acceptance/results.json (24/24 passed)`
 - `D:/BuildCache/sapid/gate-snapshot9.log`
 - `tests/input_actions.rs (6 passed)`
 - `examples/native/tests/input_actions.rs (3 passed, four themes, actual hit/focus/geometry)`
-- `scripts/showcase-remediation-inputs.cjs`
+- `scripts/showcase/docs/inputs.cjs`
 - `D:/BuildCache/sapid/remediation/input-remediation.json (40 passed, four themes / two widths)`
 - `D:/BuildCache/sapid/remediation-input-shell-build-final.log`
 - `examples/native/tests/input_actions.rs`
@@ -1881,9 +1881,9 @@ Tests:
 - `examples/web/choice-extras-acceptance.js`
 - `D:/BuildCache/sapid/choice-extras-browser-web15.json (12 passed, Chromium 148.0.7778.96)`
 - `D:/BuildCache/sapid/browser-web15-results.json (46 suites, 406 reports, errors=0)`
-- `scripts/showcase-style-browser.cjs`
+- `scripts/showcase/showcase-style-browser.cjs`
 - `src/combobox/tests/advanced.rs`
-- `scripts/mantine-api-browser.cjs`
+- `scripts/audit/mantine/api-browser.cjs`
 - `examples/web/target/remediation/combobox-final.json (72 passed; errors []; assets-78c3911462ca7e3fb88d)`
 - `examples/native/tests/token_editor_layout.rs`
 - `examples/native/target/remediation-ci-evidence.log (2026-11-06: 12 focused native consumer tests passed; four themes where declared)`
@@ -1916,7 +1916,7 @@ Tests:
 - `examples/web/tags-acceptance.js`
 - `D:/BuildCache/sapid/tags-browser-tags-next.json (14 passed, Chromium 148.0.7778.96)`
 - `D:/BuildCache/sapid/tags-browser-web16.json (14 passed, Chromium 148.0.7778.96)`
-- `scripts/showcase-style-browser.cjs`
+- `scripts/showcase/showcase-style-browser.cjs`
 - `tests/placeholders.rs`
 - `/Volumes/Data/Caches/glory/tags-workspace-tests.log (8 native input/AX regressions within the 1032-test workspace)`
 - `/Volumes/Data/Caches/glory/tags-consumer-tests.log (5 actual native consumers, four themes)`
@@ -1950,7 +1950,7 @@ Tests:
 - `D:/BuildCache/sapid/command-browser-root20.json (14 passed, Chromium 148.0.7778.96)`
 - `/Volumes/Data/Caches/glory/menu-consumer-tests.log (8 actual native consumer tests; four themes where applicable)`
 - `/Volumes/Data/Caches/glory/native-menus/browser-results.json (49 reports across Menu/Menubar/ContextMenu/Command; four-theme CSR/hydration)`
-- `scripts/showcase-remediation-extensions.cjs`
+- `scripts/showcase/docs/extensions.cjs`
 - `examples/native/tests/extension_docs.rs`
 - `examples/web/target/remediation/extensions-final.json`
 
@@ -2119,7 +2119,7 @@ Tests:
 - `../glory/target/remediation/feedback-shared-protocol-regression.log: 389 render/HTML/SSR tests passed; pulse-fit-native-pixels.log: five motion/fit raster tests passed; shared differential, prepared rollback, stream End and strict Clippy retained`
 - `examples/web/target/remediation/feedback-layout-final-build.log: 18 site + 3 routing + 28 library tests, strict native/WASM Clippy, release bundle and SSR passed`
 - `examples/web/target/remediation/feedback-final.json: 64/64 browser cases, errors [], assets-56f459bdcd14dd1e6252, Chromium 148.0.7778.96; all four themes at 1280/390 px, actual close/refusal/loading/pause/reduction/value changes, narrow wrapping and retained editor/icon identity; light/dark mobile screenshots visually inspected`
-- `scripts/showcase-remediation-extensions.cjs`
+- `scripts/showcase/docs/extensions.cjs`
 - `examples/native/tests/extension_docs.rs`
 - `examples/web/target/remediation/extensions-final.json`
 
@@ -2204,7 +2204,7 @@ Tests:
 - `examples/web/navigation-progress-acceptance.js`
 - `D:/BuildCache/sapid/navigation-progress-browser.json`
 - `D:/BuildCache/sapid/gate-snapshot9.log`
-- `scripts/showcase-remediation-extensions.cjs`
+- `scripts/showcase/docs/extensions.cjs`
 - `examples/native/tests/extension_docs.rs`
 - `examples/web/target/remediation/extensions-final.json`
 
@@ -2322,7 +2322,7 @@ Tests:
 - `D:/BuildCache/sapid/modals-native-handoff-tests.log`
 - `D:/BuildCache/sapid/modals-native-handoff-clippy.log`
 - `D:/BuildCache/sapid/modals-native-consumer-clippy.log`
-- `scripts/showcase-remediation-extensions.cjs`
+- `scripts/showcase/docs/extensions.cjs`
 - `examples/native/tests/extension_docs.rs`
 - `examples/web/target/remediation/extensions-final.json`
 
@@ -2351,7 +2351,7 @@ Tests:
 - `D:/BuildCache/sapid/window-native-consumer-final2.log`
 - `D:/BuildCache/sapid/window-shared-native-final.log`
 - `D:/BuildCache/sapid/window-strict-final.log`
-- `scripts/showcase-remediation-media.cjs`
+- `scripts/showcase/docs/media.cjs`
 - `D:/BuildCache/sapid/remediation/media-remediation.json (24 passed, four themes / two widths)`
 - `D:/BuildCache/sapid/remediation-media-unit-final.log (29 passed)`
 - `D:/BuildCache/sapid/remediation-media-native-final.log (9 passed)`
@@ -2409,7 +2409,7 @@ Tests:
 - `examples/native/tests/navigation.rs`
 - `D:/BuildCache/sapid/navigation-browser.json (9 passed; errors=[])`
 - `D:/BuildCache/sapid/navigation-native-fixed.log (2 passed)`
-- `scripts/showcase-remediation-navigation.cjs (2026-11-04: 40 four-theme desktop/mobile reports; D:/BuildCache/sapid/remediation/navigation-remediation.json)`
+- `scripts/showcase/docs/navigation.cjs (2026-11-04: 40 four-theme desktop/mobile reports; D:/BuildCache/sapid/remediation/navigation-remediation.json)`
 - `tests/navigation.rs (2026-11-04: 18 tests including optional controls, separator updates and rich link identity)`
 - `examples/native/tests/navigation.rs (2026-11-04: 3 engine tests; D:/BuildCache/sapid/remediation-navigation-native.log)`
 
@@ -2430,7 +2430,7 @@ Tests:
 - `examples/native/tests/navigation.rs`
 - `D:/BuildCache/sapid/navigation-browser.json (9 passed; errors=[])`
 - `D:/BuildCache/sapid/navigation-native-fixed.log (2 passed)`
-- `scripts/showcase-remediation-navigation.cjs (2026-11-04: 40 four-theme desktop/mobile reports; D:/BuildCache/sapid/remediation/navigation-remediation.json)`
+- `scripts/showcase/docs/navigation.cjs (2026-11-04: 40 four-theme desktop/mobile reports; D:/BuildCache/sapid/remediation/navigation-remediation.json)`
 - `tests/navigation.rs (2026-11-04: 18 tests including optional controls, separator updates and rich link identity)`
 - `examples/native/tests/navigation.rs (2026-11-04: 3 engine tests; D:/BuildCache/sapid/remediation-navigation-native.log)`
 
@@ -2452,7 +2452,7 @@ Tests:
 - `examples/native/tests/navigation_menu.rs (2 passed)`
 - `examples/web/navigation-menu-acceptance.js`
 - `D:/BuildCache/sapid/navigation-menu-browser.json (9 passed, Chromium 148.0.7778.96)`
-- `scripts/showcase-remediation-navigation.cjs (2026-11-04: 40 four-theme desktop/mobile reports; D:/BuildCache/sapid/remediation/navigation-remediation.json)`
+- `scripts/showcase/docs/navigation.cjs (2026-11-04: 40 four-theme desktop/mobile reports; D:/BuildCache/sapid/remediation/navigation-remediation.json)`
 - `tests/navigation.rs (2026-11-04: 18 tests including optional controls, separator updates and rich link identity)`
 - `examples/native/tests/navigation.rs (2026-11-04: 3 engine tests; D:/BuildCache/sapid/remediation-navigation-native.log)`
 
@@ -2492,7 +2492,7 @@ Tests:
 - `examples/web/shell-acceptance.js`
 - `D:/BuildCache/sapid/shell-browser.json (9 passed, Chromium 148.0.7778.96)`
 - `tests/app_shell.rs (10 passed); examples/web/src/showcase_examples.rs::shell_and_menubar_documentation_sections_mount_real_widgets_and_retire`
-- `scripts/showcase-layout-acceptance.cjs`
+- `scripts/showcase/showcase-layout-acceptance.cjs`
 - `D:/BuildCache/sapid/layout-acceptance/showcase-layout-acceptance.json (12 passed across four themes for PasswordInput/AppShell/Menubar; Chromium 156.0.8078.4)`
 - `D:/BuildCache/sapid/layout-fixture-acceptance.json (28 passed: Input 9, AppShell 9, Menubar 10; themed CSR/hydration, dirty adoption, focus/selection, retirement and classic stream)`
 - `tests/app_shell.rs (12 passed, reactive regions and viewport SSR)`
@@ -2546,12 +2546,12 @@ Tests:
 - `examples/native/tests/scroll_area.rs`
 - `examples/web/scroll-area-acceptance.js`
 - `D:/BuildCache/sapid/scroll-area-browser.json (9 passed, final fixture, Chromium 148.0.7778.96)`
-- `scripts/showcase-layout-browser.cjs (interactive layout pages; browser evidence separate from platform input acceptance)`
-- `scripts/showcase-remediation-geometry.cjs`
+- `scripts/showcase/showcase-layout-browser.cjs (interactive layout pages; browser evidence separate from platform input acceptance)`
+- `scripts/showcase/docs/geometry.cjs`
 - `D:/BuildCache/sapid/remediation/geometry-remediation.json (48 passed, Chromium 156.0.8078.4, four themes / two widths)`
 - `D:/BuildCache/sapid/remediation-geometry-unit-final.log (65 passed)`
 - `D:/BuildCache/sapid/remediation-geometry-native-final.log (14 passed; RichEditor native editing remains unsupported)`
-- `scripts/showcase-remediation-misc.cjs`
+- `scripts/showcase/docs/misc.cjs`
 - `examples/native/tests/misc_docs.rs`
 - `examples/web/target/remediation/misc-final.json`
 
@@ -2580,7 +2580,7 @@ Tests:
 - `D:/BuildCache/sapid/splitter-native.log`
 - `examples/web/splitter-acceptance.js`
 - `D:/BuildCache/sapid/splitter-browser.json (10 passed incl CDP Touch, web8, Chromium 148.0.7778.96)`
-- `scripts/showcase-layout-browser.cjs (interactive layout pages; browser evidence separate from platform input acceptance)`
+- `scripts/showcase/showcase-layout-browser.cjs (interactive layout pages; browser evidence separate from platform input acceptance)`
 - `examples/web/target/remediation/layout-remediation.json (80 passed across 10 shared layouts, four themes/two widths, errors [], assets-175211fec743fb1c04f5)`
 - `examples/native/tests/layout_docs.rs (2 passed, four-theme grid/simple-grid/flex editor identity and narrow long-content layout)`
 - `web: examples/web/target/remediation/layout-remediation.json (80 passed across 10 shared layouts, four themes/two widths, errors [], assets-175211fec743fb1c04f5)`
@@ -2603,7 +2603,7 @@ Tests:
 - `examples/web/affix-acceptance.js`
 - `D:/BuildCache/sapid/affix-browser.json`
 - `D:/BuildCache/sapid/gate-snapshot9.log`
-- `scripts/showcase-remediation-geometry.cjs`
+- `scripts/showcase/docs/geometry.cjs`
 - `D:/BuildCache/sapid/remediation/geometry-remediation.json (48 passed, Chromium 156.0.8078.4, four themes / two widths)`
 - `D:/BuildCache/sapid/remediation-geometry-unit-final.log (65 passed)`
 - `D:/BuildCache/sapid/remediation-geometry-native-final.log (14 passed; RichEditor native editing remains unsupported)`
@@ -2638,7 +2638,7 @@ Tests:
 - `examples/web/target/remediation/overlays-tour-final-build.log: 19 site + 3 routing + 28 library tests, full theme audit, strict native/WASM Clippy, release bundle and SSR passed`
 - `examples/web/target/remediation/overlays-final.json: 88/88 browser cases, errors [], assets-8ffe525c155a11cf05bd, Chromium 148.0.7778.96; all four themes at 1280/390 px, actual nested/return focus, refusal/recovery, pointer gaps, retained editing, inert focus and Chrome AX exclusion, widths/edges, long-title geometry, RTL actions, target loss/recovery and local reveal; open/long-title/Tour mobile screenshots visually inspected`
 - `docs/capability-matrix.json updates HoverCard only to its tested WindowApp Dialog/Preserve subset; extra evidence annotations retained in canonical inventory records and capability-gallery.py validation preserved`
-- `scripts/showcase-remediation-misc.cjs`
+- `scripts/showcase/docs/misc.cjs`
 - `examples/native/tests/misc_docs.rs`
 - `examples/web/target/remediation/misc-final.json`
 
@@ -2756,7 +2756,7 @@ Tests:
 - `docs/data-display-pages.md; examples/web/src/dedicated_demos and showcase_data_display_docs: 13 dedicated primary and 42 complete compiled detail examples; public finite API/boundary documentation`
 - `target/remediation/data-display-root-regression-final.log: 986 passed / strict all-target Clippy; examples/native/target/remediation/data-layout-native-green.log: 10 final layout/motion/overflow cases; retained prior related native cases`
 - `examples/web/target/remediation/data-display-final.json: 104/104 four-theme 1280/390 public CSR cases, errors [], assets-849b55b8955d9c4fe7b6, Chromium 148.0.7778.96; actual load/fallback, focus/keyboard, retained editing, overlay hit, formatting/motion and mobile screenshots; OS input/readers separate`
-- `scripts/showcase-remediation-misc.cjs`
+- `scripts/showcase/docs/misc.cjs`
 - `examples/native/tests/misc_docs.rs`
 - `examples/web/target/remediation/misc-final.json`
 
@@ -2973,7 +2973,7 @@ Implementation:
 Tests:
 
 - `tests/color_pickers.rs (16 passed)`
-- `scripts/color-picker-showcase-browser.cjs (10 checks)`
+- `scripts/widgets/color-picker-browser.cjs (10 checks)`
 - `D:/BuildCache/sapid/color-picker-showcase-browser.json (10 checks, Chromium)`
 - `examples/native/tests/color_pickers.rs (3 passed before geometry strengthening)`
 - `D:/BuildCache/sapid/color-picker-native.log`
@@ -3017,7 +3017,7 @@ Tests:
 - `../glory/crates/html/tests/input_assist.rs`
 - `examples/web/pin-input-acceptance.js`
 - `D:/BuildCache/sapid/pin-input-browser-root23.json (12 passed, Chromium 148.0.7778.96)`
-- `scripts/showcase-remediation-geometry.cjs`
+- `scripts/showcase/docs/geometry.cjs`
 - `D:/BuildCache/sapid/remediation/geometry-remediation.json (48 passed, Chromium 156.0.8078.4, four themes / two widths)`
 - `D:/BuildCache/sapid/remediation-geometry-unit-final.log (65 passed)`
 - `D:/BuildCache/sapid/remediation-geometry-native-final.log (14 passed; RichEditor native editing remains unsupported)`
@@ -3170,7 +3170,7 @@ Tests:
 - `D:/BuildCache/sapid/tree-native-components-final.log`
 - `D:/BuildCache/sapid/tree-native-strict.log`
 - `D:/BuildCache/sapid/tree-browser-web30.json (12 passed, Chromium 148.0.7778.96)`
-- `scripts/tree-showcase-browser.cjs (7 checks, errors=[])`
+- `scripts/widgets/tree-browser.cjs (7 checks, errors=[])`
 - `D:/BuildCache/sapid/tree-showcase-browser.json (7 checks, Chromium)`
 - `examples/web/target/remediation/navigation-extra-final.json (24 passed; errors []; assets-fb4848a41a890d09d9ea)`
 - `examples/native/tests/stepper_layout.rs`
@@ -3208,7 +3208,7 @@ Tests:
 - `examples/web/tree-choices-acceptance.js`
 - `D:/BuildCache/sapid/tree-choices-browser-web33.json (21 reports: 10 TreeSelect, 11 Cascader; zero errors)`
 - `../glory/crates/render/tests/choice.rs (11 passed)`
-- `scripts/tree-select-showcase-browser.cjs (7 checks, errors=[])`
+- `scripts/widgets/tree-select-browser.cjs (7 checks, errors=[])`
 - `D:/BuildCache/sapid/tree-select-showcase-browser.json (7 checks, Chromium)`
 - `D:/BuildCache/sapid/tree-choices-browser-web33.log`
 - `D:/BuildCache/sapid/web33-source/source-hashes.json (immutable production and acceptance sources)`
@@ -3302,11 +3302,11 @@ Tests:
 - `D:/BuildCache/sapid/calendar-clippy.log`
 - `D:/BuildCache/sapid/calendar-native.log`
 - `D:/BuildCache/sapid/calendar-browser-web27b.json (12 passed, Chromium 148.0.7778.96)`
-- `scripts/calendar-showcase-browser.cjs`
+- `scripts/widgets/calendar-browser.cjs`
 - `D:/BuildCache/sapid/calendar-showcase-browser.json`
 - `tests/mini_calendars.rs (3 passed)`
 - `examples/web/target/remediation/mini-calendar-remediation.json (8 passed, Chromium 148.0.7778.96)`
-- `scripts/showcase-remediation-dates.cjs`
+- `scripts/showcase/docs/dates.cjs`
 - `examples/native/tests/date_docs.rs`
 - `examples/web/target/remediation/dates-final.json`
 
@@ -3343,10 +3343,10 @@ Tests:
 - `D:/BuildCache/sapid/date-picker-web-clippy.log`
 - `tests/input_actions.rs (6 passed)`
 - `examples/native/tests/input_actions.rs (3 passed, four themes, actual hit/focus/geometry)`
-- `scripts/showcase-remediation-inputs.cjs`
+- `scripts/showcase/docs/inputs.cjs`
 - `D:/BuildCache/sapid/remediation/input-remediation.json (40 passed, four themes / two widths)`
 - `D:/BuildCache/sapid/remediation-input-shell-build-final.log`
-- `scripts/showcase-remediation-dates.cjs`
+- `scripts/showcase/docs/dates.cjs`
 - `examples/native/tests/date_docs.rs`
 - `examples/web/target/remediation/dates-final.json`
 
@@ -3376,7 +3376,7 @@ Tests:
 - `D:/BuildCache/sapid/date-input-native.log`
 - `D:/BuildCache/sapid/date-input-browser-web30.json (12 passed, Chromium 148.0.7778.96)`
 - `D:/BuildCache/sapid/date-input-clippy.log`
-- `scripts/showcase-remediation-dates.cjs`
+- `scripts/showcase/docs/dates.cjs`
 - `examples/native/tests/date_docs.rs`
 - `examples/web/target/remediation/dates-final.json`
 
@@ -3414,10 +3414,10 @@ Tests:
 - `models: 6 tests, all 119988 months and 9999 years; Grid command/Calendar/native keyboard regression; see docs/period-pickers.md`
 - `tests/input_actions.rs (6 passed)`
 - `examples/native/tests/input_actions.rs (3 passed, four themes, actual hit/focus/geometry)`
-- `scripts/showcase-remediation-inputs.cjs`
+- `scripts/showcase/docs/inputs.cjs`
 - `D:/BuildCache/sapid/remediation/input-remediation.json (40 passed, four themes / two widths)`
 - `D:/BuildCache/sapid/remediation-input-shell-build-final.log`
-- `scripts/showcase-remediation-dates.cjs`
+- `scripts/showcase/docs/dates.cjs`
 - `examples/native/tests/date_docs.rs`
 - `examples/web/target/remediation/dates-final.json`
 
@@ -3455,10 +3455,10 @@ Tests:
 - `models: 6 tests, all 119988 months and 9999 years; Grid command/Calendar/native keyboard regression; see docs/period-pickers.md`
 - `tests/input_actions.rs (6 passed)`
 - `examples/native/tests/input_actions.rs (3 passed, four themes, actual hit/focus/geometry)`
-- `scripts/showcase-remediation-inputs.cjs`
+- `scripts/showcase/docs/inputs.cjs`
 - `D:/BuildCache/sapid/remediation/input-remediation.json (40 passed, four themes / two widths)`
 - `D:/BuildCache/sapid/remediation-input-shell-build-final.log`
-- `scripts/showcase-remediation-dates.cjs`
+- `scripts/showcase/docs/dates.cjs`
 - `examples/native/tests/date_docs.rs`
 - `examples/web/target/remediation/dates-final.json`
 
@@ -3493,7 +3493,7 @@ Tests:
 - `examples/native/tests/time_input.rs`
 - `D:/BuildCache/sapid/native-final-v2-sync.log (2026-10-29 all-feature native regression)`
 - `docs/glory-main-migration-2026-10-29.md`
-- `scripts/showcase-remediation-dates.cjs`
+- `scripts/showcase/docs/dates.cjs`
 - `examples/native/tests/date_docs.rs`
 - `examples/web/target/remediation/dates-final.json`
 
@@ -3534,11 +3534,11 @@ Tests:
 - `D:/BuildCache/sapid/time-browser-web33.log (also independent TimeInput 12 regression)`
 - `D:/BuildCache/sapid/time-browser-web33-first-tab-contract.log (test corrected to explicit Enter Commit; no production change)`
 - `examples/web/time-picker-acceptance.js`
-- `scripts/showcase-remediation-geometry.cjs`
+- `scripts/showcase/docs/geometry.cjs`
 - `D:/BuildCache/sapid/remediation/geometry-remediation.json (48 passed, Chromium 156.0.8078.4, four themes / two widths)`
 - `D:/BuildCache/sapid/remediation-geometry-unit-final.log (65 passed)`
 - `D:/BuildCache/sapid/remediation-geometry-native-final.log (14 passed; RichEditor native editing remains unsupported)`
-- `scripts/showcase-remediation-dates.cjs`
+- `scripts/showcase/docs/dates.cjs`
 - `examples/native/tests/date_docs.rs`
 - `examples/web/target/remediation/dates-final.json`
 
@@ -3573,10 +3573,10 @@ Tests:
 - `D:/BuildCache/sapid/date-time-picker-browser-web35.json (12 passed, zero errors)`
 - `tests/input_actions.rs (6 passed)`
 - `examples/native/tests/input_actions.rs (3 passed, four themes, actual hit/focus/geometry)`
-- `scripts/showcase-remediation-inputs.cjs`
+- `scripts/showcase/docs/inputs.cjs`
 - `D:/BuildCache/sapid/remediation/input-remediation.json (40 passed, four themes / two widths)`
 - `D:/BuildCache/sapid/remediation-input-shell-build-final.log`
-- `scripts/showcase-remediation-dates.cjs`
+- `scripts/showcase/docs/dates.cjs`
 - `examples/native/tests/date_docs.rs`
 - `examples/web/target/remediation/dates-final.json`
 
@@ -3650,7 +3650,7 @@ Tests:
 - `examples/native/tests/file_drop.rs (four themes; real desktop opener, path replacement, chunk read, PNG preview, retirement; owned Wingy event source)`
 - `/Volumes/Data/Caches/glory/native-file-drop-sapid-tests.log`
 - `/Volumes/Data/Caches/glory/native-file-drop-sapid-clippy.log`
-- `scripts/showcase-remediation-media.cjs`
+- `scripts/showcase/docs/media.cjs`
 - `D:/BuildCache/sapid/remediation/media-remediation.json (24 passed, four themes / two widths)`
 - `D:/BuildCache/sapid/remediation-media-unit-final.log (29 passed)`
 - `D:/BuildCache/sapid/remediation-media-native-final.log (9 passed)`
@@ -3711,7 +3711,7 @@ Tests:
 - `D:/BuildCache/sapid/carousel-native-clippy-final.log`
 - `D:/BuildCache/sapid/native-final-v2-sync.log (2026-10-29 all-feature native regression)`
 - `docs/glory-main-migration-2026-10-29.md`
-- `scripts/showcase-remediation-media.cjs`
+- `scripts/showcase/docs/media.cjs`
 - `D:/BuildCache/sapid/remediation/media-remediation.json (24 passed, four themes / two widths)`
 - `D:/BuildCache/sapid/remediation-media-unit-final.log (29 passed)`
 - `D:/BuildCache/sapid/remediation-media-native-final.log (9 passed)`
@@ -3740,7 +3740,7 @@ Tests:
 - `D:/BuildCache/sapid/lightbox-browser-web39.json (12 original reports, zero errors)`
 - `D:/BuildCache/sapid/plots-lightbox-native-final-tests.log`
 - `D:/BuildCache/sapid/plots-lightbox-native-strict.log`
-- `scripts/showcase-remediation-extensions.cjs`
+- `scripts/showcase/docs/extensions.cjs`
 - `examples/native/tests/extension_docs.rs`
 - `examples/web/target/remediation/extensions-final.json`
 
@@ -3771,7 +3771,7 @@ Tests:
 - `D:/BuildCache/sapid/code-copy-browser-web30.json (8 passed)`
 - `D:/BuildCache/sapid/code-json-copy-tests.log`
 - `D:/BuildCache/sapid/json-tree-copy-native-tests.log`
-- `scripts/showcase-remediation-extensions.cjs`
+- `scripts/showcase/docs/extensions.cjs`
 - `examples/native/tests/extension_docs.rs`
 - `examples/web/target/remediation/extensions-final.json`
 
@@ -3804,7 +3804,7 @@ Tests:
 - `D:/BuildCache/sapid/code-copy-browser-web30.json (8 passed)`
 - `D:/BuildCache/sapid/json-tree-tests.log`
 - `D:/BuildCache/sapid/json-tree-copy-native-tests.log`
-- `scripts/showcase-remediation-extensions.cjs`
+- `scripts/showcase/docs/extensions.cjs`
 - `examples/native/tests/extension_docs.rs`
 - `examples/web/target/remediation/extensions-final.json`
 
@@ -3833,7 +3833,7 @@ Tests:
 
 - `tests/rich_editor.rs`
 - `examples/web/src/focused_demos/rich_editor.rs`
-- `scripts/rich-editor-showcase-browser.cjs`
+- `scripts/widgets/rich-editor-browser.cjs`
 - `D:/BuildCache/sapid/rich-editor-showcase-browser.json (6 focused showcase checks)`
 - `D:/BuildCache/sapid/rich-editor-component-tests.log (7 passed)`
 - `examples/web/rich-editor-acceptance.js`
@@ -3845,7 +3845,7 @@ Tests:
 - `D:/BuildCache/sapid/rich-native-final-clippy.log`
 - `D:/BuildCache/sapid/gate42-shared-allfeatures.log (655 shared tests; includes full HTML oracle and rich protocol)`
 - `D:/BuildCache/sapid/gate42-shared-strict.log`
-- `scripts/showcase-remediation-geometry.cjs`
+- `scripts/showcase/docs/geometry.cjs`
 - `D:/BuildCache/sapid/remediation/geometry-remediation.json (48 passed, Chromium 156.0.8078.4, four themes / two widths)`
 - `D:/BuildCache/sapid/remediation-geometry-unit-final.log (65 passed)`
 - `D:/BuildCache/sapid/remediation-geometry-native-final.log (14 passed; RichEditor native editing remains unsupported)`
@@ -3874,13 +3874,13 @@ Implementation:
 Tests:
 
 - `tests/schedules.rs`
-- `scripts/schedule-showcase-browser.cjs`
+- `scripts/widgets/schedule-browser.cjs`
 - `D:/BuildCache/sapid/schedule-showcase-browser.json`
 - `D:/BuildCache/sapid/schedule-model-rust.log`
 - `D:/BuildCache/sapid/schedule-clippy.log`
 - `D:/BuildCache/sapid/schedule-browser-web35.json (12 reports, zero errors)`
 - `D:/BuildCache/sapid/schedule-native-final.log (2 actual native tests, including four themes)`
-- `scripts/showcase-remediation-schedule.cjs`
+- `scripts/showcase/docs/schedule.cjs`
 - `examples/native/tests/schedule_docs.rs`
 - `examples/web/target/remediation/schedule-final.json`
 
@@ -3904,14 +3904,14 @@ Implementation:
 Tests:
 
 - `tests/schedule_timelines.rs`
-- `scripts/schedule-timelines-showcase-browser.cjs`
+- `scripts/widgets/schedule-timelines-browser.cjs`
 - `D:/BuildCache/sapid/schedule-timelines-showcase-browser.json`
 - `examples/native/tests/schedule_timeline.rs`
 - `examples/web/schedule-timeline-acceptance.js`
 - `D:/BuildCache/sapid/schedule-timeline-final-rust.log (7 passed)`
 - `D:/BuildCache/sapid/schedule-calendar-guard-native.log (2 timeline regressions)`
 - `D:/BuildCache/sapid/schedule-timeline-browser-web38.json (12 reports, zero errors)`
-- `scripts/showcase-remediation-schedule.cjs`
+- `scripts/showcase/docs/schedule.cjs`
 - `examples/native/tests/schedule_docs.rs`
 - `examples/web/target/remediation/schedule-final.json`
 
@@ -3933,14 +3933,14 @@ Implementation:
 Tests:
 
 - `tests/schedule_calendars.rs`
-- `scripts/schedule-calendars-showcase-browser.cjs`
+- `scripts/widgets/schedule-calendars-browser.cjs`
 - `D:/BuildCache/sapid/schedule-calendars-showcase-browser.json`
 - `examples/native/tests/schedule_calendar.rs`
 - `examples/web/schedule-calendar-acceptance.js`
 - `D:/BuildCache/sapid/schedule-calendar-guard-native.log (3 actual native tests)`
 - `D:/BuildCache/sapid/schedule-calendar-native-clippy.log`
 - `D:/BuildCache/sapid/schedule-calendar-browser-web39.json (12 original reports, zero errors)`
-- `scripts/showcase-remediation-schedule.cjs`
+- `scripts/showcase/docs/schedule.cjs`
 - `examples/native/tests/schedule_docs.rs`
 - `examples/web/target/remediation/schedule-final.json`
 
@@ -3968,7 +3968,7 @@ Tests:
 - `D:/BuildCache/sapid/schedule-rust.log (7 passed)`
 - `D:/BuildCache/sapid/schedule-browser-web35.json (12 reports, zero errors)`
 - `D:/BuildCache/sapid/schedule-native-final.log`
-- `scripts/showcase-remediation-schedule.cjs`
+- `scripts/showcase/docs/schedule.cjs`
 - `examples/native/tests/schedule_docs.rs`
 - `examples/web/target/remediation/schedule-final.json`
 
@@ -3995,7 +3995,7 @@ Tests:
 
 - `tests/schedule_resource_views.rs`
 - `tests/resource_schedules.rs`
-- `scripts/resources-schedule-showcase-browser.cjs`
+- `scripts/widgets/resources-schedule-browser.cjs`
 - `D:/BuildCache/sapid/resources-schedule-showcase-browser.json`
 - `examples/native/tests/resource_schedule.rs`
 - `examples/web/resource-schedule-acceptance.js`
@@ -4003,7 +4003,7 @@ Tests:
 - `D:/BuildCache/sapid/resource-schedule-full-hit-rust.log (11 component tests)`
 - `D:/BuildCache/sapid/resource-schedule-full-hit-native.log (3 actual tests)`
 - `D:/BuildCache/sapid/resource-schedule-browser-web42.json (12 original strengthened reports, zero errors)`
-- `scripts/showcase-remediation-schedule.cjs`
+- `scripts/showcase/docs/schedule.cjs`
 - `examples/native/tests/schedule_docs.rs`
 - `examples/web/target/remediation/schedule-final.json`
 

@@ -4,7 +4,7 @@ param(
     [string]$Bindgen = 'wasm-bindgen',
     [string]$BuildRoot = ''
 )
-. "$PSScriptRoot/local-build-paths.ps1"
+. "$PSScriptRoot/ci/local-build-paths.ps1"
 
 $ErrorActionPreference = 'Stop'
 if (-not $BuildRoot) { $BuildRoot = Join-Path (Get-NormalCargoTarget) 'verification/sapid' }
@@ -43,7 +43,7 @@ try {
     Set-DslBuildPaths -Root $taskBuild
 
     Confirm-Target 'Cargo.toml'
-    & python "$PSScriptRoot/library_lock.py" --manifest-path Cargo.toml
+    & python "$PSScriptRoot/ci/library_lock.py" --manifest-path Cargo.toml
     if ($LASTEXITCODE -ne 0) { throw 'Library lock preparation failed' }
     Invoke-Cargo -Arguments @('test','--locked','--test','dsl')
     Invoke-Cargo -Arguments @('clippy','--locked','--example','dsl','--','-D','warnings')

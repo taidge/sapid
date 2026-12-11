@@ -5,7 +5,7 @@ param(
     [int]$Port = 8798
 )
 $ErrorActionPreference = 'Stop'
-. "$PSScriptRoot/local-build-paths.ps1"
+. "$PSScriptRoot/ci/local-build-paths.ps1"
 $source = Split-Path -Parent $PSScriptRoot
 Push-Location $source
 $server = $null
@@ -17,7 +17,7 @@ try {
     $output = [IO.Path]::GetFullPath($BuildRoot)
     $web = Join-Path $output 'web'
     New-Item -ItemType Directory -Force $web | Out-Null
-    python scripts/library_lock.py --manifest-path $manifest
+    python "$PSScriptRoot/ci/library_lock.py" --manifest-path $manifest
     if ($LASTEXITCODE) { throw 'Markdown fixture lock preparation failed' }
     cargo run --locked --manifest-path $manifest --bin markdown_ssr -- (Join-Path $web 'adoption.html')
     if ($LASTEXITCODE) { throw 'Markdown SSR fixture failed' }

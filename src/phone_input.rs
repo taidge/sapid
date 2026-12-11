@@ -6,9 +6,116 @@ use glory::style::StylePatch;
 use glory::style::{Align, Display, FlexWrap, Length, PointerEvents, Position, Style};
 use glory::ui::{Result, Widget};
 use glory::{Scope, Vary};
-use phonenumber::{Mode, PhoneNumber, country, metadata::DATABASE};
 use std::collections::BTreeSet;
 use std::rc::Rc;
+
+#[cfg(feature = "phone-full-metadata")]
+mod backend {
+    use phonenumber::{Mode, PhoneNumber, country, metadata::DATABASE};
+    use std::collections::BTreeSet;
+
+    pub(super) struct ParsedNumber(PhoneNumber);
+
+    impl ParsedNumber {
+        pub(super) fn detected_region(&self, allowed: &BTreeSet<String>) -> Option<String> {
+            self.0
+                .country()
+                .id()
+                .map(|id| id.as_ref().to_owned())
+                .filter(|id| allowed.contains(id))
+        }
+        pub(super) fn is_region(&self, region: &str) -> bool {
+            self.0
+                .country()
+                .id()
+                .is_some_and(|id| id.as_ref() == region)
+        }
+        pub(super) fn e164(&self) -> String {
+            self.0.format().mode(Mode::E164).to_string()
+        }
+        pub(super) fn rfc3966(&self) -> String {
+            self.0.format().mode(Mode::Rfc3966).to_string()
+        }
+        pub(super) fn format_national(&self) -> String {
+            self.0.format().mode(Mode::National).to_string()
+        }
+        pub(super) fn format_international(&self) -> String {
+            self.0.format().mode(Mode::International).to_string()
+        }
+    }
+
+    pub(super) fn parse_number(region: &str, text: &str) -> Option<ParsedNumber> {
+        if text.is_empty() || text.len() > 256 {
+            return None;
+        }
+        phonenumber::parse(Some(region.parse().ok()?), text)
+            .ok()
+            .filter(PhoneNumber::is_valid)
+            .map(ParsedNumber)
+    }
+
+    pub(super) fn all_regions() -> Vec<(String, String)> {
+        let mut labels = DATABASE
+            .iter()
+            .filter(|meta| meta.id().parse::<country::Id>().is_ok())
+            .map(|meta| (meta.id().to_owned(), meta.id().to_owned()))
+            .collect::<Vec<_>>();
+        labels.sort_unstable();
+        labels
+    }
+
+    pub(super) fn region_country_code(id: &str) -> Option<u16> {
+        id.parse::<country::Id>().ok()?;
+        DATABASE.by_id(id).map(|meta| meta.country_code())
+    }
+}
+
+#[cfg(not(feature = "phone-full-metadata"))]
+mod backend {
+    use crate::phone_metadata::{self, ParsedPhone};
+    use std::collections::BTreeSet;
+
+    pub(super) struct ParsedNumber(ParsedPhone);
+
+    impl ParsedNumber {
+        pub(super) fn detected_region(&self, allowed: &BTreeSet<String>) -> Option<String> {
+            if allowed.contains(self.0.region) {
+                return Some(self.0.region.to_owned());
+            }
+            allowed
+                .iter()
+                .find(|id| region_country_code(id) == Some(self.0.country_code))
+                .cloned()
+        }
+        pub(super) fn is_region(&self, region: &str) -> bool {
+            region_country_code(region) == Some(self.0.country_code)
+        }
+        pub(super) fn e164(&self) -> String {
+            self.0.e164()
+        }
+        pub(super) fn rfc3966(&self) -> String {
+            self.0.rfc3966()
+        }
+        pub(super) fn format_national(&self) -> String {
+            self.0.format_national()
+        }
+        pub(super) fn format_international(&self) -> String {
+            self.0.format_international()
+        }
+    }
+
+    pub(super) fn parse_number(region: &str, text: &str) -> Option<ParsedNumber> {
+        phone_metadata::parse(region, text).map(ParsedNumber)
+    }
+
+    pub(super) fn all_regions() -> Vec<(String, String)> {
+        phone_metadata::all_regions()
+    }
+
+    pub(super) fn region_country_code(id: &str) -> Option<u16> {
+        phone_metadata::territory(id).map(|meta| meta.country_code)
+    }
+}
 
 /// The selected ISO region and the user's current text, including incomplete edits.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -30,23 +137,17 @@ impl PhoneDraft {
             text: text.into(),
         }
     }
-    fn number(&self) -> Option<PhoneNumber> {
-        if self.text.is_empty() || self.text.len() > 256 {
-            return None;
-        }
-        phonenumber::parse(Some(self.region.parse().ok()?), &self.text)
-            .ok()
-            .filter(PhoneNumber::is_valid)
+    fn number(&self) -> Option<backend::ParsedNumber> {
+        backend::parse_number(&self.region, &self.text)
     }
     /// E.164 excludes any extension. Incomplete and invalid numbers return None.
     pub fn e164(&self) -> Option<String> {
-        self.number()
-            .map(|number| number.format().mode(Mode::E164).to_string())
+        self.number().map(|number| number.e164())
     }
     /// Canonical form value including the extension, when present.
+    /// Area-code hyphenation uses `phone-full-metadata` when enabled.
     pub fn rfc3966(&self) -> Option<String> {
-        self.number()
-            .map(|number| number.format().mode(Mode::Rfc3966).to_string())
+        self.number().map(|number| number.rfc3966())
     }
 }
 
@@ -218,24 +319,16 @@ impl PhoneEditor {
             && let Some(number) = draft.number()
         {
             if draft.text.trim_start().starts_with('+')
-                && let Some(id) = number.country().id()
-                && self.regions.contains(id.as_ref())
+                && let Some(id) = number.detected_region(&self.regions)
             {
-                draft.region = id.as_ref().to_owned();
+                draft.region = id;
             }
             if commit {
-                let local = number
-                    .country()
-                    .id()
-                    .is_some_and(|id| id.as_ref() == draft.region);
-                draft.text = number
-                    .format()
-                    .mode(if local {
-                        Mode::National
-                    } else {
-                        Mode::International
-                    })
-                    .to_string();
+                draft.text = if number.is_region(&draft.region) {
+                    number.format_national()
+                } else {
+                    number.format_international()
+                };
             }
         }
         if self.control.source.try_with(|old| old != &draft)? {
@@ -253,15 +346,7 @@ impl Widget for PhoneInput {
     fn build(&mut self, scope: &Scope) -> Result {
         let invalid =
             || glory::render::Error::InvalidProps("invalid phone input region, label or draft");
-        let labels = self.regions.take().unwrap_or_else(|| {
-            let mut labels = DATABASE
-                .iter()
-                .filter(|meta| meta.id().parse::<country::Id>().is_ok())
-                .map(|meta| (meta.id().to_owned(), meta.id().to_owned()))
-                .collect::<Vec<_>>();
-            labels.sort_unstable();
-            labels
-        });
+        let labels = self.regions.take().unwrap_or_else(backend::all_regions);
         if labels.is_empty() || labels.len() > 256 {
             return Err(invalid().into());
         }
@@ -269,9 +354,8 @@ impl Widget for PhoneInput {
         let mut options = Vec::with_capacity(labels.len());
         let mut searchable_options = Vec::new();
         for (id, label) in labels {
-            let meta = DATABASE.by_id(id.as_str()).ok_or_else(invalid)?;
-            if id.parse::<country::Id>().is_err()
-                || label.trim().is_empty()
+            let country_code = backend::region_country_code(id.as_str()).ok_or_else(invalid)?;
+            if label.trim().is_empty()
                 || label.len() > 220
                 || label.contains(['\0', '\r', '\n'])
                 || !regions.insert(id.clone())
@@ -279,15 +363,11 @@ impl Widget for PhoneInput {
                 return Err(invalid().into());
             }
             if self.searchable_region {
-                searchable_options.push((
-                    id.clone(),
-                    label.clone(),
-                    format!("+{}", meta.country_code()),
-                ));
+                searchable_options.push((id.clone(), label.clone(), format!("+{country_code}")));
             }
             options.push(crate::select_option(
                 id,
-                format!("{label} (+{})", meta.country_code()),
+                format!("{label} (+{country_code})"),
             ));
         }
         let editor = Rc::new(PhoneEditor {
@@ -325,7 +405,7 @@ impl Widget for PhoneInput {
         let weak = scope.downgrade();
         let region_enabled = scope.bond(move || select_enabled.get() && !readonly.get());
         let region_value = scope.bond(move || Some(draft.with(|d| d.region.clone())));
-        let choose_region = move |id| {
+        let choose_region = move |id: Option<String>| {
             if let Some(id) = id
                 && let Some(scope) = weak.upgrade()
             {
@@ -333,14 +413,16 @@ impl Widget for PhoneInput {
                 if next.region == id {
                     return;
                 }
-                if let (Some(old), Some(new)) = (DATABASE.by_id(&next.region), DATABASE.by_id(&id))
-                    && next.text.trim() == format!("+{}", old.country_code())
+                if let (Some(old), Some(new)) = (
+                    backend::region_country_code(&next.region),
+                    backend::region_country_code(&id),
+                ) && next.text.trim() == format!("+{old}")
                 {
-                    next.text = format!("+{}", new.country_code());
+                    next.text = format!("+{new}");
                 } else if next.text.trim_start().starts_with('+')
                     && let Some(number) = next.number()
                 {
-                    next.text = number.format().mode(Mode::National).to_string();
+                    next.text = number.format_national();
                 }
                 next.region = id;
                 if let Err(err) = choose.update(next, false) {

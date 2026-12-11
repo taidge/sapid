@@ -155,7 +155,7 @@ README 仍有“publishing / standalone versioned Glory dependency pending”的
 | Native 示例全部 features / all-targets 严格 Clippy | 通过 | [Clippy 日志](D:/BuildCache/sapid/review/native-clippy.log) |
 | Web 扩展完整检查，指定 wasm-bindgen 0.2.129 | 通过，含 Web native/wasm32 严格检查、WASM 构建、SSR 与 stream 夹具生成 | [固定工具版本后的日志](D:/BuildCache/sapid/review/check-web-pinned.log) |
 | widget inventory / showcase catalog 同步检查 | 通过，268 来源条目、149 工作项 | 本轮执行对应 `--check` |
-| 发布计划、发布脚本测试、静态资源测试 | 计划通过，脚本测试 11 项、静态资源测试 5 项通过 | 本轮执行 `release.py`、`test_release.py`、`test-site-assets.py` |
+| 发布计划、发布脚本测试、静态资源测试 | 计划通过，脚本测试 11 项、静态资源测试 5 项通过 | 本轮执行 `release.py`、`test_release.py`、`test_site_assets.py` |
 | 日程 release 性能探针 | 合法 fixture 校验通过，完成三轮测量 | [探针源码](D:/BuildCache/sapid/review/perf-probe/src/main.rs)、[初轮](D:/BuildCache/sapid/review/perf-probe.log)、[复测一](D:/BuildCache/sapid/review/perf-repeat-1.log)、[复测二](D:/BuildCache/sapid/review/perf-repeat-2.log) |
 | 焦点颜色与宿主 CSS 隔离 | 数值及最小 Chromium fixture 复现 | [对比度](D:/BuildCache/sapid/review/focus-contrast.json)、[浏览器结果](D:/BuildCache/sapid/review/css-probe.json) |
 

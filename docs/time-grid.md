@@ -34,4 +34,4 @@ refusal, and readonly/disabled/RTL states. Source panels contain the same Rust
 modules compiled by the preview. Component behavior is covered by
 `tests/time_grids.rs`; native geometry/navigation is covered by
 `examples/native/tests/time_picker.rs`. Browser checks use
-`scripts/showcase-remediation-geometry.cjs`.
+`scripts/showcase/docs/geometry.cjs`.

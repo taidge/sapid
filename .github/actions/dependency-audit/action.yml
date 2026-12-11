@@ -41,10 +41,10 @@ runs:
         if ($LASTEXITCODE) { throw 'Packaged registry graph preparation failed' }
         $package = $metadata.packages | Where-Object name -EQ 'sapid'
         $archive = Join-Path $metadata.target_directory "package/sapid-$($package.version).crate"
-        python (Join-Path $scripts 'registry_package_audit.py') --archive $archive --directory $env:AUDIT_OUTPUT --auditor $auditor --database (Join-Path $env:AUDIT_OUTPUT 'advisory-db') --expected-commit (git rev-parse HEAD)
+        python (Join-Path $scripts 'ci/registry_package_audit.py') --archive $archive --directory $env:AUDIT_OUTPUT --auditor $auditor --database (Join-Path $env:AUDIT_OUTPUT 'advisory-db') --expected-commit (git rev-parse HEAD)
         if ($LASTEXITCODE) { throw 'Packaged registry dependency audit failed' }
         $arguments = @('record','--root',$PWD.Path,'--directory',$env:AUDIT_OUTPUT,'--require-package')
         if ($env:AUDIT_SUBJECT) { $arguments += @('--subject',$env:AUDIT_SUBJECT) }
-        $digest = python (Join-Path $scripts 'audit_evidence.py') @arguments
+        $digest = python (Join-Path $scripts 'ci/audit_evidence.py') @arguments
         if ($LASTEXITCODE) { throw 'Audit provenance validation failed' }
         "digest=$digest" >> $env:GITHUB_OUTPUT

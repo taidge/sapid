@@ -24,7 +24,7 @@ BrowserHistory 管理 EntryKey、popstate/hashchange、window 滚动和 fragment
 SSR 别名与 query 使用同一解码器，静态文档携带 routing
 bootstrap，先接管实际 SSR 页面，再处理 WASM 加载期间变化的地址。
 
-新增 `examples/web/tests/showcase_routing.rs` 和 `scripts/showcase-routing-browser.cjs`，并接入
+新增 `examples/web/tests/showcase_routing.rs` 和 `scripts/showcase/showcase-routing-browser.cjs`，并接入
 `check-showcase.ps1` 的测试/浏览器流程；它们覆盖编码、48 个 SSR 别名、历史身份、页内导航、
 默认参数及未知 query 保留、加载期间 URL 改变。生产构建依赖固定到包含新 routing 的 Glory 合并提交。
 
@@ -50,7 +50,7 @@ Alert 的布局对照 [Mantine Alert](https://mantine.dev/core/alert/)：左侧�
 共享 `AlertVariant::{Light,Filled,Outline,Transparent}`、`color` 和 `icon` 配置由 Rust 实现；
 右侧控制器连接 Variant、Color、Radius、With close button、Title、Children，关闭后可用 Show alert 恢复。
 Overlay 示例内的加载操作会先关闭区域弹窗，再设置加载区域的 inert，避免禁用弹窗本身而锁住整个页面。
-`scripts/showcase-feedback-browser.cjs` 已接入展示站浏览器门禁，复测上述操作、侧栏身份/滚动位置、历史导航和手机宽度。
+`scripts/showcase/showcase-feedback-browser.cjs` 已接入展示站浏览器门禁，复测上述操作、侧栏身份/滚动位置、历史导航和手机宽度。
 2026-11-02 的 Chromium 148 实测 9/9、errors=[]，四主题截图与
 `showcase-feedback-browser.json` 位于 `D:/BuildCache/sapid`。Sapid 默认/全 feature 测试与严格 Clippy、
 展示站 12 项测试/3 项路由测试及 host/wasm32 Clippy 通过；额外 Glory 全量门禁受其已有锁文件需更新阻止，未改动该锁。
@@ -61,7 +61,7 @@ ScrollArea/Scroller 分类移至 Extensions。比例页展示真实图片和 fle
 受控尺寸、键盘/拖拽、保留身份的方向切换、关闭/恢复和嵌套布局；ScrollArea 提供五种
 滚动条显示策略、大小/偏移/延迟、双轴、overscroll 和精确顶部/中间/底部定位。
 参数更新保留滚动容器和编辑器。三页均有四主题 SSR 文档，专项浏览器门禁为
-`scripts/showcase-layout-browser.cjs`。现有两 pane 和宿主滚动边界仍在组件文档中明确记录，
+`scripts/showcase/showcase-layout-browser.cjs`。现有两 pane 和宿主滚动边界仍在组件文档中明确记录，
 不把工程 fixture 或编译成功当作完整上游 API/原生输入等价证明。
 
 2026-11-02 的布局页验收覆盖四主题 × CSR/SSR 水合 × 三组件，共 24 组，
@@ -122,7 +122,7 @@ SVG 宽高均为 256；顶栏桌面显示 36 × 36，手机显示 32 × 32，保
 
 配色顺序固定为 Blue、Green、自定义主题的保存顺序；选中项只改变选中标记，
 不得提升到前面。切换配色时保留色块栏的横向滚动位置。发布门禁运行
-`scripts/palette-order-browser.cjs`，覆盖桌面/手机、CSR/SSR 接管、连续选择与刷新。
+`scripts/showcase/palette-order-browser.cjs`，覆盖桌面/手机、CSR/SSR 接管、连续选择与刷新。
 
 次级导航整行已移除。蓝/绿选择改为实际配色的圆形色块，放在顶栏明暗切换左侧；
 保留 `Use blue palette` / `Use green palette` 无障碍名称和 `aria-current` 选中状态。
@@ -203,7 +203,7 @@ AreaChart、BarChart、LineChart 与 CompositeChart 各自展示 usage、stack/l
 - Rust 验收：[showcase_site.rs](../examples/web/tests/showcase_site.rs)与示例模块内测试。
 - 浏览器验收：[showcase-acceptance.js](../examples/web/showcase-acceptance.js)、
   [统一运行器](https://github.com/taidge/sapid/blob/main/scripts/showcase-acceptance.cjs)和
-  [共享环境](https://github.com/taidge/sapid/blob/main/scripts/showcase-browser-env.cjs)。专项 `.cjs` 只描述页面交互；
+  [共享环境](https://github.com/taidge/sapid/blob/main/scripts/showcase/showcase-browser-env.cjs)。专项 `.cjs` 只描述页面交互；
   Playwright、构建根、临时目录和报告目录由 `SAPID_PLAYWRIGHT`、
   `SAPID_BUILD_ROOT`、`SAPID_BROWSER_TEMP`、`SAPID_BROWSER_OUTPUT` 注入，
   不包含开发者机器的绝对路径。
@@ -309,7 +309,7 @@ Rust 路由模型位于 `showcase_navigation/mod.rs`，浏览器历史适配位�
 原始字符串先完整保存在 `sapid.theme-studio.v1.backup`，不会覆盖已有备份；其他未知或损坏的数据仍拒绝并保留。
 存储键沿用 `sapid.theme-studio.v1`，以便发现已有预览。
 
-专项浏览器测试 `scripts/showcase-navigation-browser.cjs` 检查主文档请求次数和全局对象身份，
+专项浏览器测试 `scripts/showcase/showcase-navigation-browser.cjs` 检查主文档请求次数和全局对象身份，
 确认站内切换没有整页重载，另覆盖草稿/预览保留、历史、修饰点击、SSR 接管、320–2200px 布局和旧数据迁移/重复保存。
 
 最终使用 D 盘源码快照、独立 target 和 8796 端口完成整轮验收，避免其他构建改写公共展示目录：
@@ -367,5 +367,5 @@ artifacts; Actions artifacts are retained separately for 30 days. Tabs older tha
 three previous releases may need a reload. Already open pages keep running their
 loaded application until navigation/reload; no forced reload interrupts demos.
 
-Run `python scripts/test-site-assets.py` for deterministic fingerprint, rollover,
+Run `python scripts/tests/test_site_assets.py` for deterministic fingerprint, rollover,
 old-WASM lookup and corruption tests, followed by the usual showcase browser gate.

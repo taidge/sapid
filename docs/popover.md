@@ -23,7 +23,7 @@ adds the width and arrow fields independently so hydration rejects an older or
 mismatched shape before controller registration.
 
 The focused showcase contains separate basic, target-width, arrow/offset and
-controlled-dismiss examples. `scripts/popover-showcase-browser.cjs` verifies
+controlled-dismiss examples. `scripts/widgets/popover-browser.cjs` verifies
 the real trigger/panel geometry, resolved arrow side and controlled outside/
 Escape behavior in Chromium; it is part of the combined acceptance entry point.
 

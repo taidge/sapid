@@ -215,7 +215,7 @@ From a Windows checkout with the sibling sources available:
 cargo run --manifest-path examples/web/Cargo.toml --features wry-showcase --bin showcase_wry -- badge
 
 # Windows WebView2 acceptance, with Playwright installed
-node scripts/check-showcase-wry.cjs
+node scripts/showcase/check-showcase-wry.cjs
 ```
 
 See [development checks](docs/development-checks.md) for formatting, optional

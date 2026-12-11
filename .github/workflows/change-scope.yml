@@ -36,11 +36,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Test scope and documentation regression gates
-        run: python3 -m unittest discover -s scripts -p test_ci_scope.py
+        run: python3 -m unittest discover -s scripts/tests -p test_ci_scope.py
       - name: Determine scope from immutable Git endpoints
         id: plan
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           RELEASE_REF: ${{ inputs.release_ref }}
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/ci_scope.py
+        run: python3 scripts/ci/ci_scope.py
