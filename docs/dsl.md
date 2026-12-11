@@ -82,7 +82,7 @@ Use the standard `glory::web` host for portable mixed trees. Synchronous
 `glory::ssr::snapshot`, incremental `glory::ssr::stream_with` and native hosts
 accept the same Widget. Stream consumers must serve the matching
 `glory::web::STREAM_SCRIPT` and hydrate the final matching state; factories need
-no stream-specific implementation. Glory's `scripts/build-mixed-stream.ps1 -Verify`
+no stream-specific implementation. Glory's `scripts/web/build-mixed-stream.ps1 -Verify`
 checks real incremental responses including Sapid controls, keyed moves,
 suspension, dirty editors and final hydration.
 
