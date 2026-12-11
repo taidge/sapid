@@ -41,6 +41,18 @@ fn national_and_international_forms_preserve_extensions() {
             Some("+442079460018")
         );
         assert_eq!(
+            PhoneDraft::new("US", "+49 (0) 30 12345678")
+                .e164()
+                .as_deref(),
+            Some("+493012345678")
+        );
+        assert_eq!(
+            PhoneDraft::new("US", "+39 (0) 2 1234 5678")
+                .e164()
+                .as_deref(),
+            Some("+390212345678")
+        );
+        assert_eq!(
             PhoneDraft::new("GB", "020 7946 0018 x42")
                 .rfc3966()
                 .as_deref(),

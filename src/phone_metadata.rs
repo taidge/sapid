@@ -218,15 +218,26 @@ pub(crate) fn parse(region: &str, text: &str) -> Option<ParsedPhone> {
         } else {
             primary
         };
-        let nsn = if target.accepts_len(rest.len()) {
-            rest
-        } else if target.national_prefix == "0"
-            && let Some(stripped) = rest.strip_prefix('0')
-            && target.accepts_len(stripped.len())
-        {
-            stripped
+        let explicit_trunk = target.national_prefix == "0"
+            && main
+                .char_indices()
+                .filter(|(_, ch)| ch.is_ascii_digit())
+                .nth(cc_len - 1)
+                .is_some_and(|(index, _)| {
+                    main[index + 1..]
+                        .trim_start_matches(|ch: char| {
+                            ch.is_whitespace() || matches!(ch, '-' | '.' | '/')
+                        })
+                        .starts_with("(0)")
+                });
+        let nsn = if explicit_trunk || !target.accepts_len(rest.len()) {
+            if target.national_prefix != "0" {
+                return None;
+            }
+            let stripped = rest.strip_prefix('0')?;
+            target.accepts_len(stripped.len()).then_some(stripped)?
         } else {
-            return None;
+            rest
         };
         if cc_len + nsn.len() > 15 {
             return None;
