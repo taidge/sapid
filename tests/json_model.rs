@@ -143,4 +143,16 @@ fn valid_surrogates_numbers_and_syntax_error_line_column() {
     };
     assert_eq!(err.line, Some(1));
     assert_eq!(err.column, Some(5));
+
+    let JsonValidity::Invalid(err) = validate_json(" \n  [1,]", JsonLimits::default()) else {
+        panic!("expected syntax error");
+    };
+    assert_eq!(err.line, Some(2));
+    assert_eq!(err.column, Some(6));
+
+    let JsonValidity::Invalid(err) = validate_json("{\n", JsonLimits::default()) else {
+        panic!("expected syntax error");
+    };
+    assert_eq!(err.line, Some(2));
+    assert_eq!(err.column, Some(1));
 }

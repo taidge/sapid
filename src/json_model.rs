@@ -122,7 +122,7 @@ pub fn validate_json(value: &str, limits: JsonLimits) -> JsonValidity {
             }
         }
         // Budget the nesting before invoking the parser. No business tree is decoded.
-        validate_rfc8259(trimmed)?;
+        validate_rfc8259(value)?;
         Ok(Some(match trimmed.as_bytes()[0] {
             b'n' => JsonKind::Null,
             b't' | b'f' => JsonKind::Boolean,
@@ -247,17 +247,14 @@ enum Container {
 fn line_column(input: &str, offset: usize) -> (usize, usize) {
     let clamped = offset.min(input.len());
     let mut line = 1usize;
-    let mut column = 0usize;
+    let mut column = 1usize;
     for ch in input[..clamped].chars() {
         if ch == '\n' {
             line += 1;
-            column = 0;
+            column = 1;
         } else {
             column += 1;
         }
-    }
-    if clamped < input.len() {
-        column += 1;
     }
     (line, column)
 }
