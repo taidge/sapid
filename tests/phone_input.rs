@@ -50,6 +50,10 @@ fn national_and_international_forms_preserve_extensions() {
             PhoneDraft::new("IT", "02 1234 5678").e164().as_deref(),
             Some("+390212345678")
         );
+        let spaced = PhoneDraft::new("GB", "020\u{202f}7946\u{a0}0018 ext. 42");
+        assert_eq!(spaced.rfc3966(), draft.rfc3966());
+        assert!(PhoneDraft::new("GB", "12中3456789").e164().is_none());
+        assert!(PhoneDraft::new("GB", "+0442079460018").e164().is_none());
     }
     for text in ["", "+", "123", "020 7946 0018 ext. abc"] {
         assert!(PhoneDraft::new("US", text).e164().is_none());

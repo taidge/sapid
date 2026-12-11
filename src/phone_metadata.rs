@@ -86,7 +86,10 @@ fn primary_for_code(country_code: u16) -> Option<&'static Territory> {
 
 fn strip_tel_scheme(input: &str) -> &str {
     let trimmed = input.trim();
-    if trimmed.len() >= 4 && trimmed[..4].eq_ignore_ascii_case("tel:") {
+    if trimmed
+        .get(..4)
+        .is_some_and(|prefix| prefix.eq_ignore_ascii_case("tel:"))
+    {
         trimmed[4..].trim_start()
     } else {
         trimmed
@@ -116,8 +119,9 @@ fn split_extension(input: &str) -> Option<(&str, Option<&str>)> {
     let mut digits_before = 0_usize;
     for (idx, ch) in text.char_indices() {
         let rest = &text[idx..];
-        if rest.len() >= 4
-            && rest[..4].eq_ignore_ascii_case(";ext")
+        if rest
+            .get(..4)
+            .is_some_and(|prefix| prefix.eq_ignore_ascii_case(";ext"))
             && let Some(ext) = parse_extension_digits(&rest[4..])
         {
             return Some((&text[..idx], Some(ext)));
@@ -126,10 +130,13 @@ fn split_extension(input: &str) -> Option<(&str, Option<&str>)> {
         if !prev_is_alpha {
             for keyword in ["extension", "ext"] {
                 let len = keyword.len();
-                if rest.len() > len
-                    && rest[..len].eq_ignore_ascii_case(keyword)
-                    && !rest.as_bytes()[len].is_ascii_alphabetic()
-                    && let Some(ext) = parse_extension_digits(&rest[len..])
+                if let Some((prefix, suffix)) = rest.split_at_checked(len)
+                    && prefix.eq_ignore_ascii_case(keyword)
+                    && !suffix
+                        .as_bytes()
+                        .first()
+                        .is_some_and(u8::is_ascii_alphabetic)
+                    && let Some(ext) = parse_extension_digits(suffix)
                 {
                     return Some((&text[..idx], Some(ext)));
                 }
@@ -174,6 +181,9 @@ fn extract_digits(main: &str) -> Option<(bool, String)> {
 }
 
 fn split_calling_code(digits: &str) -> Option<(usize, u16, &'static Territory, &str)> {
+    if digits.starts_with('0') {
+        return None;
+    }
     for len in 1..=3.min(digits.len()) {
         let code: u16 = digits[..len].parse().ok()?;
         if let Some(primary) = primary_for_code(code) {
