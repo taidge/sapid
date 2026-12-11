@@ -93,7 +93,7 @@ const { chromium, base, outputPath, outputRoot, writeReport } = require('./showc
   await page.evaluate(()=>localStorage.setItem('sapid.theme-studio.v1','broken'));
   await go('/showcase.html?widget=theme-studio');assert(await page.getByText(/Stored data was kept/).count());
   assert.equal(await page.evaluate(()=>localStorage.getItem('sapid.theme-studio.v1')),'broken');ok('Malformed local data is reported and preserved');
-  report.timingRegression=await require('./test_theme_studio_browser.cjs').verifyPreviewCommitBoundary(browser,base);
+  report.timingRegression=await require('./theme-studio-preview-check.cjs').verifyPreviewCommitBoundary(browser,base);
   ok('Controlled host-frame boundary rejects the old fill ordering and preserves committed preview state at 1x/8x CPU');
  }catch(error){if(error.previewTiming)report.timingRegression=error.previewTiming;report.errors.push(error.stack||String(error))}
  finally{if(browser)await browser.close();writeReport('theme-studio-browser.json', report);console.log(JSON.stringify(report,null,2));if(report.errors.length)process.exitCode=1}

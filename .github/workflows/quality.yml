@@ -148,7 +148,7 @@ jobs:
           if ($LASTEXITCODE) { throw 'Pinned audit installation failed' }
       - name: Regression checks for the audit gate
         run: |
-          node --test scripts/tests/test_showcase_acceptance.cjs scripts/tests/test_browser_fixture.cjs
+          node --test scripts/tests/test-showcase-acceptance.cjs scripts/tests/test-browser-fixture.cjs
           if ($LASTEXITCODE) { throw 'Showcase runner regressions failed' }
           python -m unittest discover -s scripts/tests -p test_normalized_publication.py
           if ($LASTEXITCODE) { throw 'Normalized publication dry-run regression failed' }

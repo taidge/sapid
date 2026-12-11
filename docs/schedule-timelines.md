@@ -89,7 +89,7 @@ timeline tests again alongside Calendar3 in `schedule-calendar-guard-native.log`
 The current showcase gives DayView and WeekView separate real-name routes. Each
 has four documented sections and two live schedules covering time range, overlap,
 all-day data, 44px/60px slot geometry, readonly and header/all-day suppression.
-`scripts/widgets/schedule-timelines-showcase-browser.cjs` verifies both pages.
+`scripts/widgets/schedule-timelines-browser.cjs` verifies both pages.
 
 Browser
 protocol and native driver evidence does not establish OS IME or screen-reader

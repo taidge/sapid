@@ -209,6 +209,6 @@ polymorphic component、任意 Recharts/Tiptap/Embla 插件或全局 provider。
 - 新增浏览器专项同时验证真实 Input 的 value setter 未在 hint 更新时调用、节点/UTF-16 选区/预编辑保留，四主题、1440/360px、CSR/真实 SSR 接管均通过。CDP IME 是协议证据，不等于 OS IME 或读屏语音验收。
 - A4 已由当前有限 API、专项组件测试与真实 showcase 验收完成；A5 已完成 Mantine 9.7.4 展示结构、真实 API 参考和 Button 多场景/compact。逐项差异表仍明确记录任意 React renderer、隐式 I/O、全局拖放和未验证 OS/AT 能力边界，不把目录覆盖写成无限制 API 全兼容。
 
-复现：`python scripts/audit/mantine-api-audit.py`；离线检查：`python scripts/audit/mantine-api-audit.py --check`。
+复现：`python scripts/audit/mantine/api-audit.py`；离线检查：`python scripts/audit/mantine/api-audit.py --check`。
 上游事实仅在显式 `--refresh` 时更新；完整文档缓存在 D 盘，仓库只保存属性/章节事实和 SHA256，未复制第三方实现。
 文档快照 SHA256：`f8deb873cd919202efed530cd243b7e4474bc8d1621a2899ec2b03b58c9c4d8a`。

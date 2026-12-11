@@ -112,7 +112,7 @@ state, current-data replacement and MobileMonth activation without physical
 focus. Existing timeline/calendar/resource protocol suites remain in use.
 `examples/native/tests/schedule_docs.rs` imports actual primary and editing
 sources. Website tests mount and retire all 62 complete source sections.
-Browser coverage is maintained in `scripts/showcase/remediation/showcase-remediation-schedule.cjs`;
+Browser coverage is maintained in `scripts/showcase/docs/schedule.cjs`;
 release/browser evidence is recorded in the shared remediation ledger after it
 passes. Protocol, emulator-style browser input and native CPU evidence do not
 establish OS touch, input-device or reader speech acceptance.

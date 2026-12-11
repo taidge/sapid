@@ -47,7 +47,7 @@ try {
     # A clean output prevents removed assets or obsolete HTML from leaking into a release.
     if (Test-Path -LiteralPath $showcaseBuild) { Remove-Item -LiteralPath $showcaseBuild -Recurse -Force }
     New-Item -ItemType Directory -Force -Path $showcaseBuild | Out-Null
-    $mediaDirectory = & python "$PSScriptRoot/ci/site-assets.py" prepare $showcaseBuild examples/web/assets
+    $mediaDirectory = & python "$PSScriptRoot/ci/site_assets.py" prepare $showcaseBuild examples/web/assets
     if ($LASTEXITCODE -ne 0) { throw 'Media fingerprint failed' }
     $env:SAPID_SHOWCASE_MEDIA = "/$mediaDirectory"
     Write-Output "Showcase target verified: $($metadata.target_directory)"
@@ -84,14 +84,14 @@ try {
     Copy-Item -LiteralPath examples/web/site.css -Destination "$showcaseBuild/site.css"
     Copy-Item -LiteralPath styles/sapid.css -Destination "$showcaseBuild/sapid.css"
     # Keep bindgen snippets and the relative WASM URL in one immutable asset graph.
-    $assetDirectory = & python "$PSScriptRoot/ci/site-assets.py" bundle $showcaseBuild
+    $assetDirectory = & python "$PSScriptRoot/ci/site_assets.py" bundle $showcaseBuild
     if ($LASTEXITCODE -ne 0) { throw 'Asset fingerprint failed' }
     $generateArguments = @('run','--locked','--manifest-path','examples/web/Cargo.toml','--bin','showcase_ssr')
     # This native build tool is not published. Reuse its validated dev build;
     # the browser bundle above still uses the requested release profile.
     Invoke-ShowcaseCargo -Arguments ($generateArguments + @('--',$showcaseBuild,$assetDirectory))
     if (Test-Path -LiteralPath deploy/_headers) { Copy-Item -LiteralPath deploy/_headers -Destination "$showcaseBuild/_headers" }
-    & python "$PSScriptRoot/ci/site-assets.py" validate $showcaseBuild
+    & python "$PSScriptRoot/ci/site_assets.py" validate $showcaseBuild
     if ($LASTEXITCODE -ne 0) { throw 'Asset validation failed' }
     $oversized = @(Get-ChildItem -LiteralPath $showcaseBuild -Recurse -File | Where-Object Length -GT (25 * 1024 * 1024))
     if ($Release -and $oversized.Count) { throw "Cloudflare Pages assets exceed 25 MiB: $($oversized.Name -join ', ')" }

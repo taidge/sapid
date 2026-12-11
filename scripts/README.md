@@ -1,15 +1,29 @@
-# Sapid Scripts
+# Sapid scripts
 
-Scripts under `scripts/` are organized into layers by role:
+The root of `scripts/` holds the main commands for development, CI, release,
+and generated documentation. Start with `check.ps1` for local verification or
+`showcase-acceptance.cjs` for a built showcase.
 
-- **`scripts/` (root entrypoints):** Primary local and CI CLI entrypoints:
-  - Build/test gates: `check.ps1`, `check-dsl.ps1`, `check-markdown.ps1`, `check-msrv.ps1`, `check-showcase.ps1`, `format.ps1`, `audit-dependencies.ps1`
-  - Tooling & release: `install-build-tools.ps1`, `deploy-pages.ps1`, `release.py`, `verify-registry.py`
-  - Browser acceptance runners: `browser.cjs`, `showcase-acceptance.cjs`
-  - Catalog/doc generators: `widget-plan.py`, `capability-gallery.py`, `showcase-catalog.py`
-- **`scripts/ci/`:** Internal CI, build-path, lockfile, packaging, asset-fingerprinting, and scope-classification modules (`ci_scope.py`, `check_doc_links.py`, `checkout_engines.py`, `ci-cache-paths.ps1`, `library_lock.py`, `local-build-paths.*`, `audit_evidence.py`, `registry_package_audit.py`, `normalized_publication.py`, `prepare_upstream_msrv.py`, `site-assets.py`, `snapshot-workspace.py`).
-- **`scripts/tests/`:** Unit and regression tests for scripts, CI scope, formatting, DSL paths, tool integrity, and release gates (`test_*.py`, `test_*.cjs`, `test-*.ps1`, `test-*.py`).
-- **`scripts/showcase/`:** Active showcase site, routing, Theme Studio, layout, style, and WebView2 acceptance scripts, plus shared browser harness helpers (`showcase-browser-env.cjs`, `showcase-playground-checks.cjs`, `check-theme-export.ps1`, `test_theme_studio_browser.cjs`).
-  - **`scripts/showcase/remediation/`:** Active showcase page-remediation acceptance suites orchestrated by `showcase-acceptance.cjs`.
-- **`scripts/widgets/`:** Focused widget-level Playwright browser verification scripts (`*-showcase-browser.cjs`, `*-browser.cjs`).
-- **`scripts/audit/`:** Historical/manual audit, upstream Mantine API comparison, and visual review scripts (`audit-*`, `mantine-api-*`, `render-shared-page-review.py`, `showcase-example-*`, `showcase-panel-*`, `showcase-reference-*`, `showcase-remediation-p1.cjs`, etc.).
+| Directory | Contents |
+| --- | --- |
+| `ci/` | CI scope, build paths, lockfiles, package checks, and site asset tooling |
+| `tests/` | Regression tests for the scripts and CI tooling |
+| `showcase/` | Site-wide browser checks and shared showcase harness code |
+| `showcase/docs/` | Acceptance suites for showcase documentation pages, named by widget or page group |
+| `widgets/` | Focused browser checks, named `<widget>-browser.cjs` or `<widget>-<scenario>-browser.cjs` |
+| `audit/mantine/` | Mantine API and browser comparison tools |
+| `audit/shared-pages/` | Shared-page inventory, screenshots, and review reports |
+| `audit/showcase/` | Manual showcase visual probes and reports |
+
+Use lowercase kebab-case for directory names and command filenames. Use
+`snake_case.py` for internal Python modules under `ci/` and `test_*.py` for
+Python test discovery. Use `test-*` for JavaScript and PowerShell tests. Let the
+directory carry the subject when it is already clear, as in `showcase/docs/schedule.cjs`.
+
+Run script tests from the repository root:
+
+```text
+python -m unittest discover -s scripts/tests -p "test_*.py"
+node --test scripts/tests/test-showcase-acceptance.cjs scripts/tests/test-browser-fixture.cjs
+pwsh -NoProfile -File scripts/tests/test-ci-cache.ps1
+```

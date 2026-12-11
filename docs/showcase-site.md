@@ -367,5 +367,5 @@ artifacts; Actions artifacts are retained separately for 30 days. Tabs older tha
 three previous releases may need a reload. Already open pages keep running their
 loaded application until navigation/reload; no forced reload interrupts demos.
 
-Run `python scripts/tests/test-site-assets.py` for deterministic fingerprint, rollover,
+Run `python scripts/tests/test_site_assets.py` for deterministic fingerprint, rollover,
 old-WASM lookup and corruption tests, followed by the usual showcase browser gate.

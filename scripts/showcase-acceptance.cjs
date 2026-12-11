@@ -92,13 +92,22 @@ function fileHashes(directory) {
   return hashes;
 }
 
+function productShowcaseScript(root, name) {
+  const scripts = path.join(root, 'scripts');
+  const showcase = path.join(scripts, 'showcase');
+  if (fs.existsSync(showcase)) return path.join(showcase, name);
+  // A frozen release can predate the scripts directory migration.
+  const legacyName = name.startsWith('docs/')
+    ? 'showcase-remediation-' + name.slice('docs/'.length)
+    : name === 'theme-studio-preview-check.cjs' ? 'test_theme_studio_browser.cjs' : name;
+  return path.join(scripts, legacyName);
+}
+
 function showcaseSuites(root, output, mode = 'full') {
   if (!['quick', 'full'].includes(mode)) throw Error(`Unknown showcase mode: ${mode}`);
-  const script = name => name.startsWith('showcase-remediation-')
-    ? path.join(root, 'scripts', 'showcase', 'remediation', name)
-    : path.join(root, 'scripts', 'showcase', name);
+  const script = name => productShowcaseScript(root, name);
   const exportCheck = path.join(__dirname, 'showcase', 'check-theme-export.ps1');
-  const browser = (id, name, report = `${name.replace(/\.cjs$/, '')}.json`) => ({
+  const browser = (id, name, report = `${path.basename(name, '.cjs')}.json`) => ({
     id, program: process.execPath, args: [script(name)], source: script(name),
     report: path.join(artifactRoot, report),
     exclusive: ['showcase', 'theme-studio', 'buttons-docs', 'combobox-docs'].includes(id),
@@ -112,36 +121,36 @@ function showcaseSuites(root, output, mode = 'full') {
       args: ['-NoProfile', '-File', exportCheck, '-ProjectRoot', root], after: 'theme-studio', exclusive: true },
     browser('navigation', 'showcase-navigation-browser.cjs'),
     browser('routing', 'showcase-routing-browser.cjs'),
-    browser('navigation-docs', 'showcase-remediation-navigation.cjs', 'navigation-remediation.json'),
-    browser('composites-docs', 'showcase-remediation-composites.cjs', 'composite-remediation.json'),
-    browser('geometry-docs', 'showcase-remediation-geometry.cjs', 'geometry-remediation.json'),
-    browser('inputs-docs', 'showcase-remediation-inputs.cjs', 'input-remediation.json'),
-    browser('media-docs', 'showcase-remediation-media.cjs', 'media-remediation.json'),
-    browser('menus-docs', 'showcase-remediation-menus.cjs', 'menu-remediation.json'),
-    browser('mini-calendar-docs', 'showcase-remediation-mini-calendar.cjs', 'mini-calendar-remediation.json'),
-    browser('transition-docs', 'showcase-remediation-transition.cjs', 'transition-remediation.json'),
-    browser('password-docs', 'showcase-remediation-password.cjs', 'password-remediation.json'),
-    browser('shell-docs', 'showcase-remediation-shell.cjs', 'shell-remediation.json'),
-    browser('buttons-docs', 'showcase-remediation-buttons.cjs', 'button-remediation.json'),
-    browser('choice-docs', 'showcase-remediation-choice.cjs', 'choice-remediation.json'),
-    browser('color-docs', 'showcase-remediation-color.cjs', 'color-remediation.json'),
-    browser('combobox-docs', 'showcase-remediation-combobox.cjs', 'combobox-remediation.json'),
-    browser('selection-docs', 'showcase-remediation-selection.cjs', 'selection-remediation.json'),
-    browser('switch-docs', 'showcase-remediation-switch.cjs', 'switch-remediation.json'),
-    browser('form-input-docs', 'showcase-remediation-form-input.cjs', 'form-input-remediation.json'),
-    browser('data-input-docs', 'showcase-remediation-data-input.cjs', 'data-input-remediation.json'),
-    browser('feedback-docs', 'showcase-remediation-feedback.cjs', 'feedback-remediation.json'),
-    browser('overlays-docs', 'showcase-remediation-overlays.cjs', 'overlays-remediation.json'),
-    browser('layout-docs', 'showcase-remediation-layout.cjs', 'layout-remediation.json'),
-    browser('navigation-extra-docs', 'showcase-remediation-navigation-extra.cjs', 'navigation-extra-remediation.json'),
-    browser('data-display-docs', 'showcase-remediation-data-display.cjs', 'data-display-remediation.json'),
-    browser('typography-docs', 'showcase-remediation-typography.cjs', 'typography-remediation.json'),
-    browser('text-docs', 'showcase-remediation-text.cjs', 'text-remediation.json'),
-    browser('misc-docs', 'showcase-remediation-misc.cjs', 'misc-remediation.json'),
-    browser('dates-docs', 'showcase-remediation-dates.cjs', 'dates-remediation.json'),
-    browser('schedule-docs', 'showcase-remediation-schedule.cjs', 'schedule-remediation.json'),
-    browser('extensions-docs', 'showcase-remediation-extensions.cjs', 'extensions-remediation.json'),
-    browser('all-pages-docs', 'showcase-remediation-all-pages.cjs', 'all-pages-current.json'),
+    browser('navigation-docs', 'docs/navigation.cjs', 'navigation-remediation.json'),
+    browser('composites-docs', 'docs/composites.cjs', 'composite-remediation.json'),
+    browser('geometry-docs', 'docs/geometry.cjs', 'geometry-remediation.json'),
+    browser('inputs-docs', 'docs/inputs.cjs', 'input-remediation.json'),
+    browser('media-docs', 'docs/media.cjs', 'media-remediation.json'),
+    browser('menus-docs', 'docs/menus.cjs', 'menu-remediation.json'),
+    browser('mini-calendar-docs', 'docs/mini-calendar.cjs', 'mini-calendar-remediation.json'),
+    browser('transition-docs', 'docs/transition.cjs', 'transition-remediation.json'),
+    browser('password-docs', 'docs/password.cjs', 'password-remediation.json'),
+    browser('shell-docs', 'docs/shell.cjs', 'shell-remediation.json'),
+    browser('buttons-docs', 'docs/buttons.cjs', 'button-remediation.json'),
+    browser('choice-docs', 'docs/choice.cjs', 'choice-remediation.json'),
+    browser('color-docs', 'docs/color.cjs', 'color-remediation.json'),
+    browser('combobox-docs', 'docs/combobox.cjs', 'combobox-remediation.json'),
+    browser('selection-docs', 'docs/selection.cjs', 'selection-remediation.json'),
+    browser('switch-docs', 'docs/switch.cjs', 'switch-remediation.json'),
+    browser('form-input-docs', 'docs/form-input.cjs', 'form-input-remediation.json'),
+    browser('data-input-docs', 'docs/data-input.cjs', 'data-input-remediation.json'),
+    browser('feedback-docs', 'docs/feedback.cjs', 'feedback-remediation.json'),
+    browser('overlays-docs', 'docs/overlays.cjs', 'overlays-remediation.json'),
+    browser('layout-docs', 'docs/layout.cjs', 'layout-remediation.json'),
+    browser('navigation-extra-docs', 'docs/navigation-extra.cjs', 'navigation-extra-remediation.json'),
+    browser('data-display-docs', 'docs/data-display.cjs', 'data-display-remediation.json'),
+    browser('typography-docs', 'docs/typography.cjs', 'typography-remediation.json'),
+    browser('text-docs', 'docs/text.cjs', 'text-remediation.json'),
+    browser('misc-docs', 'docs/misc.cjs', 'misc-remediation.json'),
+    browser('dates-docs', 'docs/dates.cjs', 'dates-remediation.json'),
+    browser('schedule-docs', 'docs/schedule.cjs', 'schedule-remediation.json'),
+    browser('extensions-docs', 'docs/extensions.cjs', 'extensions-remediation.json'),
+    browser('all-pages-docs', 'docs/all-pages.cjs', 'all-pages-current.json'),
     { id: 'cache', program: process.execPath, source: script('cache-browser.cjs'), args: [script('cache-browser.cjs')] },
   ].filter(suite => mode === 'full' || suite.id !== 'all-pages-docs');
 }
@@ -179,8 +188,10 @@ async function runAcceptance(options) {
     summary.artifactHashes = fileHashes(directory);
     summary.sourceHashes[path.relative(root, __filename)] = hash(fs.readFileSync(__filename));
     for (const suite of suites) summary.sourceHashes[path.relative(root, suite.source)] = hash(fs.readFileSync(suite.source));
-    for (const name of ['examples/web/showcase-acceptance.js', 'scripts/showcase/showcase-browser-env.cjs', 'scripts/showcase/test_theme_studio_browser.cjs']) {
-      if (fs.existsSync(path.join(root, name))) summary.sourceHashes[name] = hash(fs.readFileSync(path.join(root, name)));
+    const support = ['showcase-browser-env.cjs', 'showcase-playground-checks.cjs', 'theme-studio-preview-check.cjs'];
+    for (const file of [path.join(root, 'examples/web/showcase-acceptance.js'),
+      ...support.map(name => productShowcaseScript(root, name))]) {
+      if (fs.existsSync(file)) summary.sourceHashes[path.relative(root, file).split(path.sep).join('/')] = hash(fs.readFileSync(file));
     }
     server = await serve(directory); env.SAPID_SHOWCASE_BASE = server.base; summary.base = server.base;
     save();

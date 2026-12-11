@@ -119,9 +119,14 @@ jobs:
           node (Join-Path $tools.Playwright 'cli.js') install chromium
           if ($LASTEXITCODE) { throw 'Chromium installation failed' }
       - name: Test tool integrity rejection paths
-        run: python -m unittest discover -s scripts/tests -p test_tools.py
+        run: |
+          # Product scripts follow the frozen release checkout.
+          $tests = if (Test-Path -LiteralPath scripts/tests) { 'scripts/tests' } else { 'scripts' }
+          python -m unittest discover -s $tests -p test_tools.py
       - name: Verify immutable assets and release retention
-        run: python scripts/tests/test-site-assets.py
+        run: |
+          $test = if (Test-Path -LiteralPath scripts/tests) { 'scripts/tests/test_site_assets.py' } else { 'scripts/test-site-assets.py' }
+          python $test
 
       - name: Validate and build production showcase
         env:

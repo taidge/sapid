@@ -17,7 +17,7 @@ class ScopeTests(unittest.TestCase):
         self.assertEqual([result[k] for k in ("docs", "rust", "showcase", "showcase_rust")], [True, False, False, False])
 
     def test_shared_site_css_requires_browser_acceptance_without_rust_test_suites(self):
-        result = ci_scope.classify(["examples/web/site.css", "scripts/showcase/remediation/showcase-remediation-color.cjs", "docs/color-picker.md"])
+        result = ci_scope.classify(["examples/web/site.css", "scripts/showcase/docs/color.cjs", "docs/color-picker.md"])
         self.assertEqual([result[k] for k in ("docs", "rust", "showcase", "showcase_rust")], [True, False, True, False])
 
     def test_showcase_rust_only_selects_related_web_rust_checks(self):

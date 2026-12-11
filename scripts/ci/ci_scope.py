@@ -22,7 +22,7 @@ def is_site(path):
     return (path in SITE_FILES or path in SITE_RUST_FILES
         or (path.endswith(".rs") and path.startswith(("examples/web/src/showcase_", "examples/web/src/focused_demos/", "examples/web/src/dedicated_demos/")))
         or (path.startswith("examples/web/assets/") and PurePosixPath(path).suffix in MEDIA_SUFFIXES)
-        or (path.startswith("scripts/showcase/remediation/showcase-remediation-") and path.endswith(".cjs")))
+        or (path.startswith("scripts/showcase/docs/") and path.endswith(".cjs")))
 
 
 def classify(paths, force=False):

@@ -184,7 +184,8 @@ jobs:
           if ($LASTEXITCODE) { throw 'Packaged registry audit regressions failed' }
           python -m unittest discover -s ../ci-support/scripts/tests -p test_audit_evidence.py
           if ($LASTEXITCODE) { throw 'Audit evidence regressions failed' }
-          python -m unittest discover -s scripts/tests -p test_release.py
+          $productTests = if (Test-Path -LiteralPath scripts/tests) { 'scripts/tests' } else { 'scripts' }
+          python -m unittest discover -s $productTests -p test_release.py
           if ($LASTEXITCODE) { throw 'Release tooling tests failed' }
           python scripts/widget-plan.py --check
           if ($LASTEXITCODE) { throw 'Widget inventory failed' }
