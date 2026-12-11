@@ -39,16 +39,16 @@ Try the focused [Markdown example](examples/markdown/README.md).
 
 ## Start building
 
-To use this branch with Glory 0.11, add:
+To use Sapid with Glory 0.11, add:
 
 ```toml
 [dependencies]
-sapid = { git = "https://github.com/taidge/sapid", branch = "main" }
+sapid = "0.11.0"
 glory = { version = "0.11.0", default-features = false }
 ```
 
-The published Sapid 0.10.1 uses Glory 0.10. To test edits to a
-sibling Glory checkout, set `glory = { path = "../glory/crates/glory" }` under
+To test edits to a sibling Glory checkout, set
+`glory = { path = "../glory/crates/glory" }` under
 `[patch.crates-io]` in the consuming workspace.
 
 Select Glory host features such as `web`, `ssr`, `hydrate` or `apace-shell` in
