@@ -764,6 +764,8 @@ mod number_input;
 pub use number_input::{NumberClampBehavior, NumberInput, number_input};
 #[cfg(feature = "phone")]
 mod phone_input;
+#[cfg(all(feature = "phone", not(feature = "phone-full-metadata")))]
+mod phone_metadata;
 #[cfg(feature = "phone")]
 pub use phone_input::{PhoneDraft, PhoneInput, phone_input};
 mod mask_input;

@@ -23,15 +23,35 @@ fn editor(app: &App) -> (NodeId, InputProps) {
 fn national_and_international_forms_preserve_extensions() {
     let draft = PhoneDraft::new("GB", "020 7946 0018 ext. 42");
     assert_eq!(draft.e164().as_deref(), Some("+442079460018"));
-    assert_eq!(
-        draft.rfc3966().as_deref(),
-        Some("tel:+44-20-7946-0018;ext=42")
-    );
+    #[cfg(feature = "phone-full-metadata")]
+    let expected_rfc3966 = Some("tel:+44-20-7946-0018;ext=42");
+    #[cfg(not(feature = "phone-full-metadata"))]
+    let expected_rfc3966 = Some("tel:+44-2079460018;ext=42");
+    assert_eq!(draft.rfc3966().as_deref(), expected_rfc3966);
     assert_eq!(
         PhoneDraft::new("US", "+44 20 7946 0018").e164(),
         draft.e164()
     );
-    for text in ["", "+", "123"] {
+    #[cfg(not(feature = "phone-full-metadata"))]
+    {
+        assert_eq!(
+            PhoneDraft::new("US", "+44 (0) 20 7946 0018")
+                .e164()
+                .as_deref(),
+            Some("+442079460018")
+        );
+        assert_eq!(
+            PhoneDraft::new("GB", "020 7946 0018 x42")
+                .rfc3966()
+                .as_deref(),
+            Some("tel:+44-2079460018;ext=42")
+        );
+        assert_eq!(
+            PhoneDraft::new("IT", "02 1234 5678").e164().as_deref(),
+            Some("+390212345678")
+        );
+    }
+    for text in ["", "+", "123", "020 7946 0018 ext. abc"] {
         assert!(PhoneDraft::new("US", text).e164().is_none());
     }
 }
@@ -45,30 +65,54 @@ fn country_detection_and_controlled_rejection_keep_one_editor() {
     app.mount(
         phone_input("contact")
             .value(source)
-            .regions([("US", "United States"), ("CA", "Canada")])
+            .regions([
+                ("US", "United States"),
+                ("CA", "Canada"),
+                ("GB", "United Kingdom"),
+            ])
             .on_value_change(move |value| seen.borrow_mut().push(value)),
     )
     .unwrap();
-    let (id, props) = editor(&app);
+    let id = editor(&app).0;
+    #[cfg(feature = "phone-full-metadata")]
+    let (sample_input, expected_region) = ("+1 416 555 0123", "CA");
+    #[cfg(not(feature = "phone-full-metadata"))]
+    let (sample_input, expected_region) = {
+        app.dispatch(
+            id,
+            Event::ValueChanged {
+                value: "+1 416 555 0123".into(),
+                composing: false,
+                revision: editor(&app).1.revision,
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            &*proposals.borrow(),
+            &[PhoneDraft::new("US", "+1 416 555 0123")]
+        );
+        proposals.borrow_mut().clear();
+        ("+44 20 7946 0018", "GB")
+    };
     app.dispatch(
         id,
         Event::ValueChanged {
-            value: "+1 416 555 0123".into(),
+            value: sample_input.into(),
             composing: false,
-            revision: props.revision,
+            revision: editor(&app).1.revision,
         },
     )
     .unwrap();
     assert_eq!(
         &*proposals.borrow(),
-        &[PhoneDraft::new("CA", "+1 416 555 0123")]
+        &[PhoneDraft::new(expected_region, sample_input)]
     );
     assert_eq!(source.get(), PhoneDraft::new("US", ""));
     assert_eq!(editor(&app).1.value, "");
     source.revise(|v| *v = proposals.borrow()[0].clone());
     app.flush().unwrap();
     assert_eq!(editor(&app).0, id);
-    assert_eq!(editor(&app).1.value, "+1 416 555 0123");
+    assert_eq!(editor(&app).1.value, sample_input);
     app.clear().unwrap();
     assert_eq!(app.stats().nodes, 0);
 }
@@ -86,7 +130,11 @@ fn default_database_and_invalid_region_configuration() {
         },
     )
     .unwrap();
-    assert_eq!(editor(&app).1.value, "020 7946 0018");
+    #[cfg(feature = "phone-full-metadata")]
+    let expected_national = "020 7946 0018";
+    #[cfg(not(feature = "phone-full-metadata"))]
+    let expected_national = "02079460018";
+    assert_eq!(editor(&app).1.value, expected_national);
     for regions in [
         vec![("XX", "Unknown")],
         vec![("GB", "UK")],
@@ -156,9 +204,10 @@ fn field_controls_one_editor_one_successful_value_and_the_declared_region_order(
             pending.extend(&node.children);
         }
         assert_eq!(regions, ["GB", "US", "CA"]);
-        assert_eq!(
-            named,
-            [("phone".to_owned(), "tel:+44-20-7946-0018".to_owned())]
-        );
+        #[cfg(feature = "phone-full-metadata")]
+        let expected_uri = "tel:+44-20-7946-0018";
+        #[cfg(not(feature = "phone-full-metadata"))]
+        let expected_uri = "tel:+44-2079460018";
+        assert_eq!(named, [("phone".to_owned(), expected_uri.to_owned())]);
     }
 }

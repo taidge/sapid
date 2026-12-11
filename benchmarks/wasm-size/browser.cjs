@@ -55,7 +55,7 @@ const server = http.createServer((request, response) => {
       } else if (item.name === 'phone-used') {
         const input = page.getByRole('textbox', { name: 'Probe telephone' });
         await input.fill('020 7946 0018 ext. 42');
-        await page.waitForFunction(() => document.querySelector('input[name="probe_phone"]')?.value === 'tel:+44-20-7946-0018;ext=42');
+        await page.waitForFunction(() => document.querySelector('input[name="probe_phone"]')?.value === 'tel:+44-2079460018;ext=42');
         await input.fill('123');
         await page.waitForFunction(() => document.querySelector('input[name="probe_phone"]')?.disabled);
       } else if (item.name === 'accent-matching-used') {
