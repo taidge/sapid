@@ -119,7 +119,7 @@ The current showcase gives MonthView, YearView and MobileMonthView independent
 real-name routes. Each contains four documentation sections and two live calendars
 covering disclosure, explicit today, preview bounds, header/weekday/outside-day
 suppression, readonly, locale/week-start and the controlled-window boundary.
-`scripts/schedule-calendars-showcase-browser.cjs` verifies all three pages.
+`scripts/widgets/schedule-calendars-showcase-browser.cjs` verifies all three pages.
 
 These driver/protocol checks
 do not prove screen-reader announcements or OS IME.

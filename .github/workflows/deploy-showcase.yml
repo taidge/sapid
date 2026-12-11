@@ -106,7 +106,7 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
       - name: Check out coordinated engines
-        run: python ../ci-support/scripts/checkout_engines.py --source ${{ inputs.published_engines && 'published' || 'development' }}
+        run: python ../ci-support/scripts/ci/checkout_engines.py --source ${{ inputs.published_engines && 'published' || 'development' }}
       - uses: ./ci-support/.github/actions/build-cache
         with:
           scope: showcase
@@ -119,9 +119,9 @@ jobs:
           node (Join-Path $tools.Playwright 'cli.js') install chromium
           if ($LASTEXITCODE) { throw 'Chromium installation failed' }
       - name: Test tool integrity rejection paths
-        run: python -m unittest discover -s scripts -p test_tools.py
+        run: python -m unittest discover -s scripts/tests -p test_tools.py
       - name: Verify immutable assets and release retention
-        run: python scripts/test-site-assets.py
+        run: python scripts/tests/test-site-assets.py
 
       - name: Validate and build production showcase
         env:
@@ -146,7 +146,7 @@ jobs:
           subject: ${{ env.BUILD_ROOT }}/showcase/asset-hashes.json
       - name: Bind dependency audit to the accepted site
         run: |
-          python ../ci-support/scripts/audit_evidence.py verify --root . --directory "$env:BUILD_ROOT/dependency-audit" --expected-commit (git rev-parse HEAD) --subject "$env:BUILD_ROOT/showcase/asset-hashes.json" --current-locks --current-sources --require-package --export "$env:BUILD_ROOT/dependency-audit-export"
+          python ../ci-support/scripts/ci/audit_evidence.py verify --root . --directory "$env:BUILD_ROOT/dependency-audit" --expected-commit (git rev-parse HEAD) --subject "$env:BUILD_ROOT/showcase/asset-hashes.json" --current-locks --current-sources --require-package --export "$env:BUILD_ROOT/dependency-audit-export"
           if ($LASTEXITCODE) { throw 'Showcase audit export failed' }
       - name: Preserve accepted dependency audit
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -171,4 +171,4 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
       - name: Trim disposable Cargo cache binaries
-        run: '& ../ci-support/scripts/ci-cache-paths.ps1 -ProjectRoot $PWD.Path -OutputFile "" -Prune'
+        run: '& ../ci-support/scripts/ci/ci-cache-paths.ps1 -ProjectRoot $PWD.Path -OutputFile "" -Prune'

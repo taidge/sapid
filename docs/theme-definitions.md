@@ -74,7 +74,7 @@ contrast checks and the browser's four-mode theme/navigation checks remain in us
 - The fast `theme_audit` gate mounts all 181 compiled demos under both green/dark
   and an arbitrary named custom/light theme. No styled widget retains a foreign
   theme class (362 mounts). Report: `D:/BuildCache/sapid/theme-default-audit-final.json`.
-- `node scripts/audit-showcase-themes.cjs` additionally visited all 181 actual
+- `node scripts/audit/audit-showcase-themes.cjs` additionally visited all 181 actual
   browser routes in green/dark. No unintended default blue/light widget or wrong
   page canvas remained. Report: `D:/BuildCache/sapid/dark-theme-audit.json`.
 - The browser flow covers generation, exact/incomplete RGBA editing, inherited

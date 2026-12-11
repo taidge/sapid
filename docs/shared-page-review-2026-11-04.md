@@ -411,15 +411,15 @@ $env:TEMP = 'project build directory/sapid/tmp'
 $env:TMP = $env:TEMP
 $env:PYTHONPYCACHEPREFIX = 'project build directory/sapid/pycache'
 # 先启动本轮发布资源的 8795 预览服务器，再执行：
-python scripts/audit-shared-pages.py
-node scripts/audit-shared-pages.cjs
-node scripts/audit-shared-pages.cjs --headings-only
-node scripts/audit-upstream-previews.cjs
-node scripts/audit-shared-page-probes.cjs
-python scripts/audit-page-contact-sheets.py
+python scripts/audit/audit-shared-pages.py
+node scripts/audit/audit-shared-pages.cjs
+node scripts/audit/audit-shared-pages.cjs --headings-only
+node scripts/audit/audit-upstream-previews.cjs
+node scripts/audit/audit-shared-page-probes.cjs
+python scripts/audit/audit-page-contact-sheets.py
 # 人工逐页审查并更新 JSON 后，重新渲染报告：
-python scripts/render-shared-page-review.py
-python scripts/render-shared-page-review.py --check
+python scripts/audit/render-shared-page-review.py
+python scripts/audit/render-shared-page-review.py --check
 ```
 
 抓取器会复用本轮缓存目录中已有 HTML；需要复核未来版本时应通过 SAPID_BROWSER_OUTPUT 使用新的日期目录并新建报告，不把缓存命中当作新抓取。截图脚本只采集证据，不会自动给出功能等价结论。

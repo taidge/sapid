@@ -41,7 +41,7 @@ jobs:
         with:
           path: sapid
       - name: Check out coordinated engines
-        run: python scripts/checkout_engines.py
+        run: python scripts/ci/checkout_engines.py
       - name: Read product Glory pin
         id: dependency
         run: |
@@ -66,12 +66,12 @@ jobs:
           if ($LASTEXITCODE) { throw 'MSRV toolchain installation failed' }
       - name: Test upstream MSRV preparation
         run: |
-          python -m unittest discover -s scripts -p test_prepare_upstream_msrv.py
+          python -m unittest discover -s scripts/tests -p test_prepare_upstream_msrv.py
           if ($LASTEXITCODE) { throw 'Upstream MSRV preparation regressions failed' }
       - name: Prepare disposable upstream compatibility manifest
         if: matrix.source == 'upstream-main'
         run: |
-          python scripts/prepare_upstream_msrv.py
+          python scripts/ci/prepare_upstream_msrv.py
           if ($LASTEXITCODE) { throw 'Upstream MSRV preparation failed' }
       - uses: ./sapid/.github/actions/build-cache
         with:
@@ -82,7 +82,7 @@ jobs:
           FEATURE_SET: ${{ matrix.features }}
         run: |
           ./scripts/check-msrv.ps1 -FeatureSet $env:FEATURE_SET
-          python -m unittest discover -s scripts -p test_library_lock.py
+          python -m unittest discover -s scripts/tests -p test_library_lock.py
           if ($LASTEXITCODE) { throw 'Fresh library lock regressions failed' }
   dependencies:
     needs: scope
@@ -104,7 +104,7 @@ jobs:
         with:
           path: sapid
       - name: Check out coordinated engines
-        run: python scripts/checkout_engines.py
+        run: python scripts/ci/checkout_engines.py
       - name: Read product Glory pin
         id: dependency
         run: |
@@ -129,7 +129,7 @@ jobs:
           rustup toolchain install 1.99.0 --profile minimal
           if ($LASTEXITCODE) { throw 'Audit compiler installation failed' }
           rustup default 1.99.0
-          python scripts/library_lock.py --manifest-path Cargo.toml
+          python scripts/ci/library_lock.py --manifest-path Cargo.toml
           if ($LASTEXITCODE) { throw 'Library dependency resolution failed' }
           $metadata = cargo metadata --locked --no-deps --format-version 1 | ConvertFrom-Json
           if ($LASTEXITCODE -or [IO.Path]::GetFullPath($metadata.target_directory) -ne [IO.Path]::GetFullPath($env:CARGO_TARGET_DIR)) { throw 'Unexpected tool target' }
@@ -148,15 +148,15 @@ jobs:
           if ($LASTEXITCODE) { throw 'Pinned audit installation failed' }
       - name: Regression checks for the audit gate
         run: |
-          node --test scripts/test_showcase_acceptance.cjs scripts/test_browser_fixture.cjs
+          node --test scripts/tests/test_showcase_acceptance.cjs scripts/tests/test_browser_fixture.cjs
           if ($LASTEXITCODE) { throw 'Showcase runner regressions failed' }
-          python -m unittest discover -s scripts -p test_normalized_publication.py
+          python -m unittest discover -s scripts/tests -p test_normalized_publication.py
           if ($LASTEXITCODE) { throw 'Normalized publication dry-run regression failed' }
-          python -m unittest discover -s scripts -p test_registry_package_audit.py
+          python -m unittest discover -s scripts/tests -p test_registry_package_audit.py
           if ($LASTEXITCODE) { throw 'Packaged registry audit regressions failed' }
-          python -m unittest discover -s scripts -p test_audit_evidence.py
+          python -m unittest discover -s scripts/tests -p test_audit_evidence.py
           if ($LASTEXITCODE) { throw 'Audit provenance regressions failed' }
-          python -m unittest discover -s scripts -p test_audit.py
+          python -m unittest discover -s scripts/tests -p test_audit.py
           if ($LASTEXITCODE) { throw 'Audit gate regressions failed' }
       - name: Audit all three lockfiles against the current RustSec database
         run: ./scripts/audit-dependencies.ps1 -BuildRoot ${{ github.workspace }}/sapid/target/verification/sapid/quality/audit

@@ -62,7 +62,7 @@ TextGradient；普通 Text/Title/Typography 仍可原生排版。HTML format v16
 - `examples/web/typography-acceptance.js` 在 Chrome 155.0.8059.84 实际完成 9 组报告，错误为空：
   四主题 CSR/hydration、真实 CSS ellipsis/完整文本、原生 H1/H2/P、AX 标题、链接及聚焦接管/退休。
   结果位于 `D:/BuildCache/sapid/typography-browser.json`，截图为 `typography-*.png`。
-- `scripts/typography-showcase-browser.cjs` 实际验证两行高度、完整 DOM 文本、渐变 clip/fill 与
+- `scripts/widgets/typography-showcase-browser.cjs` 实际验证两行高度、完整 DOM 文本、渐变 clip/fill 与
   Title 的真实 H2；报告位于 `D:/BuildCache/sapid/typography-showcase-browser.json`。
 
 AX 树证据不等于读屏朗读、OS IME 或所有浏览器平台验收。

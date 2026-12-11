@@ -4,7 +4,7 @@ const http = require('node:http');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawn, spawnSync } = require('node:child_process');
-const { buildRoot: artifactRoot } = require('./showcase-browser-env.cjs');
+const { buildRoot: artifactRoot } = require('./showcase/showcase-browser-env.cjs');
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript',
   '.wasm': 'application/wasm', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp',
@@ -94,8 +94,10 @@ function fileHashes(directory) {
 
 function showcaseSuites(root, output, mode = 'full') {
   if (!['quick', 'full'].includes(mode)) throw Error(`Unknown showcase mode: ${mode}`);
-  const script = name => path.join(root, 'scripts', name);
-  const exportCheck = path.join(__dirname, 'check-theme-export.ps1');
+  const script = name => name.startsWith('showcase-remediation-')
+    ? path.join(root, 'scripts', 'showcase', 'remediation', name)
+    : path.join(root, 'scripts', 'showcase', name);
+  const exportCheck = path.join(__dirname, 'showcase', 'check-theme-export.ps1');
   const browser = (id, name, report = `${name.replace(/\.cjs$/, '')}.json`) => ({
     id, program: process.execPath, args: [script(name)], source: script(name),
     report: path.join(artifactRoot, report),
@@ -177,7 +179,7 @@ async function runAcceptance(options) {
     summary.artifactHashes = fileHashes(directory);
     summary.sourceHashes[path.relative(root, __filename)] = hash(fs.readFileSync(__filename));
     for (const suite of suites) summary.sourceHashes[path.relative(root, suite.source)] = hash(fs.readFileSync(suite.source));
-    for (const name of ['examples/web/showcase-acceptance.js', 'scripts/showcase-browser-env.cjs', 'scripts/test_theme_studio_browser.cjs']) {
+    for (const name of ['examples/web/showcase-acceptance.js', 'scripts/showcase/showcase-browser-env.cjs', 'scripts/showcase/test_theme_studio_browser.cjs']) {
       if (fs.existsSync(path.join(root, name))) summary.sourceHashes[name] = hash(fs.readFileSync(path.join(root, name)));
     }
     server = await serve(directory); env.SAPID_SHOWCASE_BASE = server.base; summary.base = server.base;

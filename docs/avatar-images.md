@@ -102,7 +102,7 @@ The actual run results are `D:/BuildCache/sapid/image-browser.json` and
 them. These runs cover accessibility snapshots, not screen-reader announcements.
 
 The current showcase adds all documented usage/height/fit/fallback examples plus
-responsive loading and BackgroundImage composition; `scripts/image-showcase-browser.cjs`
+responsive loading and BackgroundImage composition; `scripts/widgets/image-showcase-browser.cjs`
 checks the live host attributes and geometry.
 
 `Style::object_fit(ObjectFit::{Fill,Contain,Cover,None,ScaleDown})` now provides

@@ -70,13 +70,13 @@ jobs:
           ref: ${{ github.sha }}
           path: ci-support
           persist-credentials: false
-          sparse-checkout: scripts/check_doc_links.py
+          sparse-checkout: scripts/ci/check_doc_links.py
           sparse-checkout-cone-mode: false
       - name: Check documentation and generated ledgers without compiling Rust
         env:
           DOC_BASE: ${{ inputs.release_ref == '' && needs.scope.outputs.base || '' }}
         run: |
-          python3 ci-support/scripts/check_doc_links.py --root sapid --base "$DOC_BASE"
+          python3 ci-support/scripts/ci/check_doc_links.py --root sapid --base "$DOC_BASE"
           cd sapid
           python3 scripts/widget-plan.py --check
           python3 scripts/capability-gallery.py --check
@@ -160,7 +160,7 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
       - name: Check out coordinated engines
-        run: python ../ci-support/scripts/checkout_engines.py --source ${{ inputs.release_ref != '' && 'published' || 'development' }}
+        run: python ../ci-support/scripts/ci/checkout_engines.py --source ${{ inputs.release_ref != '' && 'published' || 'development' }}
       - uses: ./ci-support/.github/actions/build-cache
         with:
           scope: widgets
@@ -177,14 +177,14 @@ jobs:
         run: |
           node --test ../ci-support/benchmarks/wasm-size/test.cjs
           if ($LASTEXITCODE) { throw 'WASM consumer measurement regressions failed' }
-          & ../ci-support/scripts/test-ci-cache.ps1 -ProjectRoot $PWD.Path
-          python -m unittest discover -s ../ci-support/scripts -p test_normalized_publication.py
+          & ../ci-support/scripts/tests/test-ci-cache.ps1 -ProjectRoot $PWD.Path
+          python -m unittest discover -s ../ci-support/scripts/tests -p test_normalized_publication.py
           if ($LASTEXITCODE) { throw 'Normalized publication dry-run regression failed' }
-          python -m unittest discover -s ../ci-support/scripts -p test_registry_package_audit.py
+          python -m unittest discover -s ../ci-support/scripts/tests -p test_registry_package_audit.py
           if ($LASTEXITCODE) { throw 'Packaged registry audit regressions failed' }
-          python -m unittest discover -s ../ci-support/scripts -p test_audit_evidence.py
+          python -m unittest discover -s ../ci-support/scripts/tests -p test_audit_evidence.py
           if ($LASTEXITCODE) { throw 'Audit evidence regressions failed' }
-          python -m unittest discover -s scripts -p test_release.py
+          python -m unittest discover -s scripts/tests -p test_release.py
           if ($LASTEXITCODE) { throw 'Release tooling tests failed' }
           python scripts/widget-plan.py --check
           if ($LASTEXITCODE) { throw 'Widget inventory failed' }
@@ -214,12 +214,12 @@ jobs:
           sparse-checkout: |
             .gitattributes
             scripts/browser.cjs
-            scripts/showcase-browser-env.cjs
+            scripts/showcase/showcase-browser-env.cjs
             scripts/release.py
-            scripts/library_lock.py
-            scripts/audit_evidence.py
-            scripts/registry_package_audit.py
-            scripts/normalized_publication.py
+            scripts/ci/library_lock.py
+            scripts/ci/audit_evidence.py
+            scripts/ci/registry_package_audit.py
+            scripts/ci/normalized_publication.py
             examples/web
           sparse-checkout-cone-mode: false
       - name: Actual widget browser acceptance
@@ -284,7 +284,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Trim disposable Cargo cache binaries
-        run: '& ../ci-support/scripts/ci-cache-paths.ps1 -ProjectRoot $PWD.Path -OutputFile "" -Prune'
+        run: '& ../ci-support/scripts/ci/ci-cache-paths.ps1 -ProjectRoot $PWD.Path -OutputFile "" -Prune'
 
   deploy:
     needs: [scope, documentation, widgets, showcase]
@@ -344,7 +344,7 @@ jobs:
         env:
           AUDIT_DIGEST: ${{ needs.showcase.outputs.audit_digest }}
         run: |
-          python scripts/audit_evidence.py verify --directory "$env:BUILD_ROOT/dependency-audit" --expected-commit $env:GITHUB_SHA --expected-digest $env:AUDIT_DIGEST --subject "$env:BUILD_ROOT/showcase/asset-hashes.json" --require-package
+          python scripts/ci/audit_evidence.py verify --directory "$env:BUILD_ROOT/dependency-audit" --expected-commit $env:GITHUB_SHA --expected-digest $env:AUDIT_DIGEST --subject "$env:BUILD_ROOT/showcase/asset-hashes.json" --require-package
           if ($LASTEXITCODE) { throw 'Deployment dependency audit differs from accepted assets' }
       - name: Skip a superseded main commit
         id: current

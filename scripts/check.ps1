@@ -1,5 +1,5 @@
 param([switch]$Web, [switch]$Native, [switch]$Serve, [string]$Bindgen = 'wasm-bindgen', [string]$BuildRoot = '')
-. "$PSScriptRoot/local-build-paths.ps1"
+. "$PSScriptRoot/ci/local-build-paths.ps1"
 
 $ErrorActionPreference = 'Stop'
 $taskRoot = Split-Path -Parent $PSScriptRoot
@@ -39,19 +39,19 @@ try {
     New-Item -ItemType Directory -Force -Path $env:TEMP | Out-Null
     New-Item -ItemType Directory -Force -Path $taskBuild | Out-Null
     Confirm-Target 'Cargo.toml'
-    & python "$PSScriptRoot/library_lock.py" --manifest-path Cargo.toml
+    & python "$PSScriptRoot/ci/library_lock.py" --manifest-path Cargo.toml
     if ($LASTEXITCODE -ne 0) { throw 'Library lock preparation failed' }
     & "$PSScriptRoot/format.ps1" -Check
-    & python "$PSScriptRoot/test_format.py"
+    & python "$PSScriptRoot/tests/test_format.py"
     if ($LASTEXITCODE -ne 0) { throw 'Independent workspace formatting regression failed' }
-    & python "$PSScriptRoot/test_dsl_paths.py"
+    & python "$PSScriptRoot/tests/test_dsl_paths.py"
     if ($LASTEXITCODE -ne 0) { throw 'DSL compiler path regression failed' }
     Invoke-Cargo -Arguments @('test', '--locked')
     Invoke-Cargo -Arguments @('test', '--locked', '--all-features')
     Invoke-Cargo -Arguments @('clippy', '--locked', '--all-targets', '--', '-D', 'warnings')
     Invoke-Cargo -Arguments @('clippy', '--locked', '--all-features', '--all-targets', '--', '-D', 'warnings')
     Confirm-Target '../glory/Cargo.toml'
-    & python "$PSScriptRoot/library_lock.py" --manifest-path ../glory/Cargo.toml
+    & python "$PSScriptRoot/ci/library_lock.py" --manifest-path ../glory/Cargo.toml
     if ($LASTEXITCODE -ne 0) { throw 'Glory library lock preparation failed' }
     Invoke-Cargo -Arguments @('test', '--locked', '--manifest-path', '../glory/Cargo.toml', '-p', 'glory-style', '-p', 'glory-core', '-p', 'glory-render', '-p', 'glory-ui', '-p', 'glory-html', '-p', 'glory-ssr', '--all-features')
     Invoke-Cargo -Arguments @('clippy', '--locked', '--manifest-path', '../glory/Cargo.toml', '-p', 'glory-style', '-p', 'glory-core', '-p', 'glory-render', '-p', 'glory-ui', '-p', 'glory-html', '-p', 'glory-ssr', '--all-features', '--all-targets', '--', '-D', 'warnings')

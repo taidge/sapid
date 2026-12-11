@@ -1,6 +1,6 @@
 # CI by change scope
 
-The shared [scope policy](https://github.com/taidge/sapid/blob/main/scripts/ci_scope.py) reads the complete Git diff,
+The shared [scope policy](https://github.com/taidge/sapid/blob/main/scripts/ci/ci_scope.py) reads the complete Git diff,
 including both sides of renames and every commit in a push. Pull requests compare
 the merge base with the tested merge commit. The diff also includes every change
 since a successful ancestor CI run: a CSS push after an unvalidated Rust push
