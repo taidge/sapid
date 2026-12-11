@@ -11,6 +11,8 @@ AttributeIDSupressMenu = "AttributeIDSupressMenu"
 [default.extend-words]
 # Chemical symbol for barium in the periodic-table examples.
 ba = "ba"
+# ISO 3166-1 alpha-2 code for the Faroe Islands.
+FO = "FO"
 
 [files]
 ignore-hidden = false
