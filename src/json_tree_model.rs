@@ -215,7 +215,7 @@ impl Parser<'_> {
                 let (segment, label) = if kind == JsonKind::Object {
                     let beginning = self.cursor;
                     let end = self.string_end();
-                    let key: String = serde_json::from_str(&self.source[beginning..end])
+                    let key = crate::json_model::decode_json_string(&self.source[beginning..end])
                         .expect("syntax was validated");
                     if key.len() > MAX_JSON_VIEW_KEY_BYTES {
                         return Err(JsonViewError::Key);
