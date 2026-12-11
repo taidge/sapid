@@ -166,7 +166,7 @@ history, pending query or task is kept after retirement.
   blue light CSR and green dark CSR captures were visually inspected.
 - The component-name showcase has five sections for usage, bounded custom
   multiple selection, full width, passive custom-day static mode and week/header
-  options. `scripts/calendar-showcase-browser.cjs` verifies the live grid and
+  options. `scripts/widgets/calendar-browser.cjs` verifies the live grid and
   writes `D:/BuildCache/sapid/calendar-showcase-browser.json`.
 
 Actual screen-reader announcement timing, OS IME, IANA timezone and DST handling

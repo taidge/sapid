@@ -1,11 +1,11 @@
-param(
+﻿param(
     [string]$ProjectRoot = (Split-Path -Parent $PSScriptRoot),
     [string]$BuildRoot = "$PSScriptRoot/../target/verification/sapid/dependency-audit",
     [string]$AuditBinary = $(if ($env:SAPID_CARGO_AUDIT) { $env:SAPID_CARGO_AUDIT } else { 'cargo-audit' }),
     [string]$Database = '',
     [switch]$NoFetch
 )
-. "$PSScriptRoot/local-build-paths.ps1"
+. "$PSScriptRoot/ci/local-build-paths.ps1"
 
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
@@ -24,7 +24,7 @@ try {
     $version = (& $AuditBinary --version | Out-String).Trim()
     if ($LASTEXITCODE -ne 0 -or $version -ne $report.tool) { throw "Expected $($report.tool), got $version" }
     # Only the library root is local. Missing application locks remain errors.
-    & python "$PSScriptRoot/library_lock.py" --manifest-path Cargo.toml
+    & python "$PSScriptRoot/ci/library_lock.py" --manifest-path Cargo.toml
     if ($LASTEXITCODE -ne 0) { throw 'Audit library lock preparation failed' }
     $revision = $null
     $index = 0

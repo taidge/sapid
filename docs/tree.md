@@ -127,7 +127,7 @@ Evidence:
   `D:/BuildCache/sapid/tree-browser-web29.json`. The strengthened original suite also passed all twelve groups against fixed
   Web30, including genuine disabled propagation to nested editors through the
   enclosing Fieldset: `D:/BuildCache/sapid/tree-browser-web30.json`.
-- `scripts/tree-showcase-browser.cjs`: seven Chromium checks cover all eight
+- `scripts/widgets/tree-browser.cjs`: seven Chromium checks cover all eight
   component-name sections, bulk expansion, both checked policies, lazy loading,
   filtering, real pointer drop and custom labels/connecting lines with zero page
   errors: `D:/BuildCache/sapid/tree-showcase-browser.json`.

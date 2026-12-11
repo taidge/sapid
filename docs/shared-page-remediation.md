@@ -45,7 +45,7 @@
 
 - `tests/navigation.rs`：18 项通过，包含有限窗口、受控拒绝、事件顺序、分隔符更新和富链接身份。
 - `examples/native/tests/navigation.rs`：3 项通过，覆盖真实引擎布局、富链接内容和子树回收。
-- `scripts/showcase-remediation-navigation.cjs`：5 页 × 4 主题 × 2 宽度，40 组通过。
+- `scripts/showcase/docs/navigation.cjs`：5 页 × 4 主题 × 2 宽度，40 组通过。
   检查翻页、名称/顺序、折叠、保持编辑器、导航接管和按钮操作；错误记录为空。
 - 展示站 release 门禁通过，包含目录同步、14 个站点测试、3 个路由测试、29 个模块测试、
   host/wasm Clippy 以及发布资源尺寸/指纹验证。

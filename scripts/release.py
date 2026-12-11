@@ -16,6 +16,7 @@ import tomllib
 import urllib.error
 import urllib.request
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "ci"))
 from library_lock import prepare_library_lock
 from audit_evidence import verify as verify_audit, digest as audit_digest
 import registry_package_audit as registry_audit

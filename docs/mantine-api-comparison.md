@@ -195,7 +195,7 @@ polymorphic component、任意 Recharts/Tiptap/Embla 插件或全局 provider。
 | [Modals manager](https://mantine.dev/x/modals/) | ModalsManager：app-local 有界队列、confirm/cancel、结果/更新 | 缺任意 React context modal 注册；有限 typed request 可以扩展，不采纳全局 registry/任意组件注入。 | P2 |
 | [Rich text editor](https://mantine.dev/x/tiptap/) | RichTextEditor：有限 RichDocument、格式/selection/history、controlled、placeholder、subtle 与无工具栏/只读/禁用状态 | 不是 Tiptap plugin/HTML 编辑器；任意 extension、表格、任务、图片上传、源码模式、语法高亮和协同编辑属于显式架构边界，必须先扩展 Glory 的有限文档/编辑协议，不能用字符串 HTML 或页面脚本伪装。 | 边界 |
 
-完整 Props、功能章节与本地入口见 [API 表面索引](mantine-api-surface.md)；机器事实见 [快照](https://github.com/taidge/sapid/blob/main/docs/mantine-api-audit.json)。
+完整 Props、功能章节与本地入口见 [API 表面索引](mantine-api-surface.md)；机器事实见 [快照](mantine-api-audit.json)。
 
 ## 本轮验证与复现
 
@@ -209,6 +209,6 @@ polymorphic component、任意 Recharts/Tiptap/Embla 插件或全局 provider。
 - 新增浏览器专项同时验证真实 Input 的 value setter 未在 hint 更新时调用、节点/UTF-16 选区/预编辑保留，四主题、1440/360px、CSR/真实 SSR 接管均通过。CDP IME 是协议证据，不等于 OS IME 或读屏语音验收。
 - A4 已由当前有限 API、专项组件测试与真实 showcase 验收完成；A5 已完成 Mantine 9.7.4 展示结构、真实 API 参考和 Button 多场景/compact。逐项差异表仍明确记录任意 React renderer、隐式 I/O、全局拖放和未验证 OS/AT 能力边界，不把目录覆盖写成无限制 API 全兼容。
 
-复现：`python scripts/mantine-api-audit.py`；离线检查：`python scripts/mantine-api-audit.py --check`。
+复现：`python scripts/audit/mantine/api-audit.py`；离线检查：`python scripts/audit/mantine/api-audit.py --check`。
 上游事实仅在显式 `--refresh` 时更新；完整文档缓存在 D 盘，仓库只保存属性/章节事实和 SHA256，未复制第三方实现。
 文档快照 SHA256：`f8deb873cd919202efed530cd243b7e4474bc8d1621a2899ec2b03b58c9c4d8a`。
