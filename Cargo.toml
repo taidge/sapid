@@ -40,7 +40,7 @@ phone = []
 phone-full-metadata = ["phone", "dep:phonenumber"]
 editor = []
 markdown = ["glory/markdown"]
-json = ["dep:serde_json"]
+json = []
 dates = []
 schedule = ["dates"]
 
@@ -48,7 +48,6 @@ schedule = ["dates"]
 unicode-normalization = { version = "0.1.26", optional = true, default-features = false }
 phonenumber = { version = "0.3.10", optional = true }
 glory = { version = "0.11.0", default-features = false }
-serde_json = { version = "1.0.154", features = ["raw_value"], optional = true }
 
 [dev-dependencies]
 glory = { version = "0.11.0", default-features = false, features = ["ssr", "dsl"] }

@@ -484,3 +484,36 @@ fn sorted_objects_keep_array_order_and_retain_keys_across_updates() {
         .unwrap();
     assert!(values(&app).is_empty());
 }
+
+#[test]
+fn surrogate_pair_object_keys_and_collapsed_long_strings_decode_and_encode_without_serde() {
+    assert_eq!(
+        parse_json_tree("{\"😀\":1,\"\\uD83D\\uDE00\":2}", JsonViewLimits::default()),
+        Err(JsonViewError::DuplicateKey)
+    );
+    assert!(matches!(
+        parse_json_tree("{\"\\uD800\":1}", JsonViewLimits::default()),
+        Err(JsonViewError::Syntax(_))
+    ));
+
+    let tree = parse_json_tree(
+        "{\"\\uD83D\\uDE00\\/key\\t1\":\"ok\"}",
+        JsonViewLimits::default(),
+    )
+    .unwrap();
+    assert_eq!(tree.nodes()[1].label, "😀/key\t1");
+    assert_eq!(tree.nodes()[1].path, "/😀~1key\t1");
+
+    let app = App::memory();
+    app.mount(
+        json_viewer("long-strings")
+            .source(r#"{"note":"a\n\uD83D\uDE00\u0007bcdef"}"#)
+            .collapse_strings_after(4),
+    )
+    .unwrap();
+    assert_eq!(values(&app), [r#"note: "a\n😀\u0007"…"#]);
+    app.dispatch(ids(&app, "sapid-json-string-toggle")[0], Event::Activate)
+        .unwrap();
+    app.flush().unwrap();
+    assert_eq!(values(&app), [r#"note: "a\n\uD83D\uDE00\u0007bcdef""#]);
+}

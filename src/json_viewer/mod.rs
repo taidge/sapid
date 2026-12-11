@@ -248,17 +248,14 @@ fn show_row(
             let raw = tree.value(*index).unwrap_or("");
             if node.kind == crate::JsonKind::String
                 && let Some(max) = limit
-                && let Ok(decoded) = serde_json::from_str::<String>(raw)
+                && let Ok(decoded) = crate::json_model::decode_json_string(raw)
                 && decoded.chars().count() > max
             {
                 let content = if expanded.get() {
                     raw.to_string()
                 } else {
-                    format!(
-                        "{}…",
-                        serde_json::to_string(&decoded.chars().take(max).collect::<String>())
-                            .expect("a string is valid JSON")
-                    )
+                    let prefix: String = decoded.chars().take(max).collect();
+                    format!("{}…", crate::json_model::encode_json_string(&prefix))
                 };
                 return (format!("{}: {}", node.label, content), true, kind, true);
             }

@@ -1,8 +1,9 @@
 # JsonInput
 
 Enable `sapid = { ..., features = ["json"] }` to use `json_input`, `validate_json`
-and `format_json`. The default dependency graph has no JSON parser or serde.
-The optional parser is pinned to serde_json 1.0.154 with borrowed raw values.
+and `format_json`. Neither the default dependency graph nor the `json` feature
+depends on `serde` or `serde_json`; syntax validation, formatting and string
+escaping use the crate's built-in bounded RFC 8259 scanner.
 
 ```rust
 use sapid::{field, json_input};
