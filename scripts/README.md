@@ -13,6 +13,7 @@ and generated documentation. Start with `check.ps1` for local verification or
 | `widgets/` | Focused browser checks, named `<widget>-browser.cjs` or `<widget>-<scenario>-browser.cjs` |
 | `audit/mantine/` | Mantine API and browser comparison tools |
 | `audit/shared-pages/` | Shared-page inventory, screenshots, and review reports |
+| `audit/logo/` | Local logo preview and variant comparisons |
 | `audit/showcase/` | Manual showcase visual probes and reports |
 
 Use lowercase kebab-case for directory names and command filenames. Use
@@ -27,3 +28,16 @@ python -m unittest discover -s scripts/tests -p "test_*.py"
 node --test scripts/tests/test-showcase-acceptance.cjs scripts/tests/test-browser-fixture.cjs
 pwsh -NoProfile -File scripts/tests/test-ci-cache.ps1
 ```
+
+## Logo preview
+
+Open [preview.html](audit/logo/preview.html) directly in a browser. It loads the
+showcase logo once. Click a card to pin it for comparison. Add variants in
+[variants.js](audit/logo/variants.js), with an optional separate dark SVG.
+
+Append `?live=1` to the page URL while editing. The visible page reloads the
+variant list and SVGs every three seconds, waiting for each script load before
+scheduling the next. Hide the tab to pause polling.
+
+Run `node --test scripts/tests/test-logo-preview.cjs` with Playwright and Chromium.
+Set `SAPID_PLAYWRIGHT` to the Playwright module path if installed outside the project.
