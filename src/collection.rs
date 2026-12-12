@@ -362,10 +362,11 @@ impl RovingFocus {
         let Some(current) = items.iter().position(|item| item.node == from) else {
             return Ok(None);
         };
-        let flags = items.iter().map(|item| item.enabled).collect::<Vec<_>>();
         Ok(
-            crate::composite::destination(current, command, &flags, self.looping)
-                .map(|index| items[index].clone()),
+            crate::composite::destination_by(current, command, items.len(), self.looping, |i| {
+                items[i].enabled
+            })
+            .map(|index| items[index].clone()),
         )
     }
     pub fn accept(&self, item: &MountedItem) -> Result {

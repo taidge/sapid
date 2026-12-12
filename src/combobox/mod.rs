@@ -572,31 +572,28 @@ impl State {
     ) {
         self.matches.with(|matches| {
             let current = window.active.get();
-            let enabled = matches
-                .rows
-                .iter()
-                .map(|&row| {
-                    let option = self.flat_option(row);
-                    !option.disabled && self.option_admitted(option.key.as_str())
-                })
-                .collect::<Vec<_>>();
-            let index = |key: &str| matches.positions.get(key).copied().filter(|&i| enabled[i]);
+            let enabled = |i: usize| {
+                let option = self.flat_option(matches.rows[i]);
+                !option.disabled && self.option_admitted(option.key.as_str())
+            };
+            let index = |key: &str| matches.positions.get(key).copied().filter(|&i| enabled(i));
             let old = current.as_deref().and_then(index);
             let next = match command {
-                Some(command) => composite::destination(
+                Some(command) => composite::destination_by(
                     old.unwrap_or(0),
                     if old.is_none() && command == Navigation::Next {
                         Navigation::First
                     } else {
                         command
                     },
-                    &enabled,
+                    matches.rows.len(),
                     true,
+                    enabled,
                 ),
                 None => preferred
                     .and_then(index)
                     .or(old)
-                    .or_else(|| enabled.iter().position(|&v| v)),
+                    .or_else(|| (0..matches.rows.len()).find(|&i| enabled(i))),
             };
             let key = next.map(|i| self.flat_option(matches.rows[i]).key.as_str().to_owned());
             if key != current {
