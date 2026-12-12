@@ -1,6 +1,7 @@
 //! An editable combobox retaining the host Input editing protocol.
 use glory::style::StylePatch;
 use std::{
+    cell::Cell,
     collections::{BTreeMap, HashMap, HashSet},
     rc::{Rc, Weak},
 };
@@ -492,10 +493,31 @@ struct Multiple {
     selected: Cage<Vec<String>>,
     selected_set: glory::Bond<Rc<HashSet<String>>>,
     changed: Callback<Vec<String>>,
+    proposing: Cell<bool>,
     maximum: usize,
     hide_picked: bool,
 }
+impl Multiple {
+    fn propose(&self, owner: glory::core::InstanceId, values: Vec<String>) -> Result {
+        // Callback::emit temporarily takes the FnMut. A nested proposal would
+        // otherwise change local state without delivering its notification.
+        if self.proposing.replace(true) {
+            return Err(invalid("reentrant multiple selection change"));
+        }
+        struct Reset<'a>(&'a Cell<bool>);
+        impl Drop for Reset<'_> {
+            fn drop(&mut self) {
+                self.0.set(false);
+            }
+        }
+        let _reset = Reset(&self.proposing);
+        self.values.accept(&values)?;
+        self.changed.emit(owner, values);
+        Ok(())
+    }
+}
 /// A command handle retains no Scope or controller Owner.
+/// Changes proposed from inside this control's own values callback are rejected.
 #[derive(Clone)]
 pub struct MultiSelectHandle(Weak<State>);
 impl MultiSelectHandle {
@@ -635,9 +657,7 @@ impl State {
                 return Ok(());
             }
         }
-        multiple.values.accept(&values)?;
-        multiple.changed.emit(self.owner, values);
-        Ok(())
+        multiple.propose(self.owner, values)
     }
     fn values(&self) -> Result<Vec<String>> {
         let multiple = self
@@ -664,9 +684,7 @@ impl State {
         };
         values.remove(index);
         let multiple = self.multiple.as_ref().expect("validated multiple mode");
-        multiple.values.accept(&values)?;
-        multiple.changed.emit(self.owner, values);
-        Ok(())
+        multiple.propose(self.owner, values)
     }
     fn clear_autocomplete(&self) -> Result {
         if self.kind != ComboboxKind::Autocomplete
@@ -887,8 +905,7 @@ impl State {
             } else {
                 return Ok(());
             }
-            multiple.values.accept(&values)?;
-            multiple.changed.emit(self.owner, values);
+            multiple.propose(self.owner, values)?;
             if self.owner.is_alive() {
                 self.search.accept(&String::new())?;
                 self.dirty.touch()?;
@@ -1095,6 +1112,7 @@ impl Widget for Combobox {
                 selected,
                 selected_set,
                 changed: Callback::new(self.values_changed.take()),
+                proposing: Cell::new(false),
                 maximum,
                 hide_picked: self.hide_picked_options,
             })
