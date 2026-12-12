@@ -1,14 +1,13 @@
 //! Readonly successful text control with an independent host-owned Dialog trigger.
 use crate::appearance::{Common, common_methods};
-use crate::composite::{self, Callback, ContentPolicy};
+use crate::composite::{self, Callback};
+use crate::picker_shell::{PickerDisplay, PickerShell};
 use crate::state::Value;
 use crate::{
     CivilYear, DateLocale, DatePeriod, DatePickerMode, DateSelectionError, DatesProvider,
     FieldControl, PeriodBounds, PeriodRangeSelection, PeriodSelection, YearMonth,
 };
-use glory::render::{Direction, FormControl, NodeId};
-use glory::style::Display;
-use glory::style::StylePatch;
+use glory::render::{Direction, NodeId};
 use glory::ui::{Result, Widget};
 use glory::{Cage, Scope, Vary};
 
@@ -61,35 +60,20 @@ struct Snapshot<T: DatePeriod> {
 /// The display is readonly in every mode; `readonly(true)` also locks selection.
 pub struct PeriodPickerInput<T: DatePeriod> {
     common: Common,
-    key: String,
+    shell: PickerShell,
     provider: Vary<DatesProvider>,
     mode: DatePickerMode,
     value: Value<PeriodSelection<T>>,
     default_set: bool,
-    open: Value<bool>,
-    readonly: Vary<bool>,
-    required: Vary<bool>,
-    invalid: Vary<bool>,
-    field: Option<FieldControl>,
-    form_name: Option<Vary<String>>,
     direction: Direction,
     excluded: Vec<T>,
     deselect: bool,
     year: Option<Vary<CivilYear>>,
     default_year: Option<CivilYear>,
     display_format: PeriodInputFormat,
-    placeholder: Vary<String>,
-    clearable: bool,
-    clear_label: String,
-    trigger_label: Vary<String>,
-    title: Vary<String>,
-    close_label: Vary<String>,
-    trigger_ref: Option<Cage<Option<NodeId>>>,
-    panel_ref: Option<Cage<Option<NodeId>>>,
     grid_ref: Option<Cage<Option<NodeId>>>,
     changed: Option<Box<dyn FnMut(PeriodSelection<T>)>>,
     rejected: Option<Box<dyn FnMut(DateSelectionError)>>,
-    open_changed: Option<Box<dyn FnMut(bool)>>,
     year_changed: Option<Box<dyn FnMut(CivilYear)>>,
 }
 pub type MonthPickerInput = PeriodPickerInput<YearMonth>;
@@ -112,55 +96,33 @@ fn period_input<T: DatePeriod>(
 ) -> PeriodPickerInput<T> {
     PeriodPickerInput {
         common: Common::default(),
-        key: key.into(),
+        shell: PickerShell::new(
+            key.into(),
+            if T::MONTH {
+                "Choose months"
+            } else {
+                "Choose years"
+            },
+            if T::MONTH {
+                "Clear months"
+            } else {
+                "Clear years"
+            },
+            "Close period picker",
+        ),
         provider: provider.into(),
         mode: DatePickerMode::Single,
         value: Value::default(),
         default_set: false,
-        open: Value::default(),
-        readonly: false.into(),
-        required: false.into(),
-        invalid: false.into(),
-        field: None,
-        form_name: None,
         direction: Direction::Ltr,
         excluded: Vec::new(),
         deselect: false,
         year: None,
         default_year: None,
         display_format: PeriodInputFormat::Iso,
-        placeholder: if T::MONTH {
-            "Choose months"
-        } else {
-            "Choose years"
-        }
-        .into(),
-        clearable: false,
-        clear_label: if T::MONTH {
-            "Clear months"
-        } else {
-            "Clear years"
-        }
-        .into(),
-        trigger_label: if T::MONTH {
-            "Choose months"
-        } else {
-            "Choose years"
-        }
-        .into(),
-        title: if T::MONTH {
-            "Choose months"
-        } else {
-            "Choose years"
-        }
-        .into(),
-        close_label: "Close period picker".into(),
-        trigger_ref: None,
-        panel_ref: None,
         grid_ref: None,
         changed: None,
         rejected: None,
-        open_changed: None,
         year_changed: None,
     }
 }
@@ -171,15 +133,15 @@ impl<T: DatePeriod> PeriodPickerInput<T> {
         self
     }
     pub fn placeholder(mut self, value: impl Into<Vary<String>>) -> Self {
-        self.placeholder = value.into();
+        self.shell.placeholder = value.into();
         self
     }
     pub fn clearable(mut self, value: bool) -> Self {
-        self.clearable = value;
+        self.shell.clearable = value;
         self
     }
     pub fn clear_label(mut self, value: impl Into<String>) -> Self {
-        self.clear_label = value.into();
+        self.shell.clear_label = value.into();
         self
     }
     pub fn mode(mut self, v: DatePickerMode) -> Self {
@@ -196,35 +158,35 @@ impl<T: DatePeriod> PeriodPickerInput<T> {
         self
     }
     pub fn open(mut self, v: impl Into<Vary<bool>>) -> Self {
-        self.open.source = Some(v.into());
+        self.shell.open.source = Some(v.into());
         self
     }
     pub fn default_open(mut self, v: bool) -> Self {
-        self.open.default = v;
+        self.shell.open.default = v;
         self
     }
     pub fn readonly(mut self, v: impl Into<Vary<bool>>) -> Self {
-        self.readonly = v.into();
+        self.shell.readonly = v.into();
         self
     }
     pub fn required(mut self, v: impl Into<Vary<bool>>) -> Self {
-        self.required = v.into();
+        self.shell.required = v.into();
         self
     }
     pub fn invalid(mut self, v: impl Into<Vary<bool>>) -> Self {
-        self.invalid = v.into();
+        self.shell.invalid = v.into();
         self
     }
     pub fn field(mut self, v: FieldControl) -> Self {
         self.common.theme = v.theme.clone();
         self.common.size = v.size;
         self.common.unstyled = v.unstyled;
-        self.field = Some(v);
+        self.shell.field = Some(v);
         self
     }
     /// Explicit ISO successful-control name, independent of the accessible name.
     pub fn form_name(mut self, v: impl Into<Vary<String>>) -> Self {
-        self.form_name = Some(v.into());
+        self.shell.form_name = Some(v.into());
         self
     }
     pub fn direction(mut self, v: Direction) -> Self {
@@ -257,23 +219,23 @@ impl<T: DatePeriod> PeriodPickerInput<T> {
         self
     }
     pub fn trigger_label(mut self, v: impl Into<Vary<String>>) -> Self {
-        self.trigger_label = v.into();
+        self.shell.trigger_label = v.into();
         self
     }
     pub fn title(mut self, v: impl Into<Vary<String>>) -> Self {
-        self.title = v.into();
+        self.shell.title = v.into();
         self
     }
     pub fn close_label(mut self, v: impl Into<Vary<String>>) -> Self {
-        self.close_label = v.into();
+        self.shell.close_label = v.into();
         self
     }
     pub fn trigger_ref(mut self, v: Cage<Option<NodeId>>) -> Self {
-        self.trigger_ref = Some(v);
+        self.shell.trigger_ref = Some(v);
         self
     }
     pub fn panel_ref(mut self, v: Cage<Option<NodeId>>) -> Self {
-        self.panel_ref = Some(v);
+        self.shell.panel_ref = Some(v);
         self
     }
     pub fn grid_ref(mut self, v: Cage<Option<NodeId>>) -> Self {
@@ -289,7 +251,7 @@ impl<T: DatePeriod> PeriodPickerInput<T> {
         self
     }
     pub fn on_open_change(mut self, v: impl FnMut(bool) + 'static) -> Self {
-        self.open_changed = Some(Box::new(v));
+        self.shell.open_changed = Some(Box::new(v));
         self
     }
     pub fn on_year_change(mut self, v: impl FnMut(CivilYear) + 'static) -> Self {
@@ -299,18 +261,7 @@ impl<T: DatePeriod> PeriodPickerInput<T> {
 }
 impl<T: DatePeriod> Widget for PeriodPickerInput<T> {
     fn build(&mut self, scope: &Scope) -> Result {
-        // Overlay and Calendar both append names. Validate before formatting any derived key.
-        if self.key.is_empty()
-            || self.key.len() > 57
-            || !self
-                .key
-                .bytes()
-                .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
-            || self.excluded.len() > crate::MAX_EXCLUDED_PERIODS
-            || self.clear_label.trim().is_empty()
-            || self.clear_label.len() > 120
-            || self.clear_label.contains(['\0', '\r', '\n'])
-        {
+        if !self.shell.valid() || self.excluded.len() > crate::MAX_EXCLUDED_PERIODS {
             return Err(glory::render::Error::InvalidProps(
                 "invalid date picker input key or exclusions",
             )
@@ -320,7 +271,6 @@ impl<T: DatePeriod> Widget for PeriodPickerInput<T> {
             self.value.default = PeriodSelection::empty(self.mode);
         }
         let value = std::mem::take(&mut self.value).mount(scope);
-        let open = std::mem::take(&mut self.open).mount(scope);
         let mode = self.mode;
         let source = value.source.clone();
         let provider = self.provider.clone();
@@ -336,155 +286,17 @@ impl<T: DatePeriod> Widget for PeriodPickerInput<T> {
                 })
         })?;
         let owner = scope.id();
-        let weak = scope.downgrade();
         let changed = Callback::new(self.changed.take());
         let rejected = Callback::new(self.rejected.take());
-        let opened = Callback::new(self.open_changed.take());
         let year_changed = Callback::new(self.year_changed.take());
-        let callbacks = (
-            changed.clone(),
-            rejected.clone(),
-            opened.clone(),
-            year_changed.clone(),
-        );
+        let callbacks = (changed.clone(), rejected.clone(), year_changed.clone());
         scope.on_cleanup(move || {
             callbacks.0.clear();
             callbacks.1.clear();
             callbacks.2.clear();
-            callbacks.3.clear();
         })?;
-        let enabled = self
-            .field
-            .as_ref()
-            .map(|f| f.enabled(scope, self.common.enabled.clone()))
-            .unwrap_or_else(|| self.common.enabled.clone());
-        let readonly = self
-            .field
-            .as_ref()
-            .map(|f| f.readonly_state(scope, self.readonly.clone()))
-            .unwrap_or_else(|| self.readonly.clone());
-        let metadata = crate::field::control_metadata(
-            scope,
-            self.field.as_ref(),
-            self.common.name.is_some(),
-            self.required.clone(),
-            true.into(),
-            self.invalid.clone(),
-        );
-        let form_name = composite::form_name(scope, &self.form_name)?;
-        let placeholder = composite::validated(scope, &self.placeholder, |value| {
-            if value.len() <= 240 && !value.contains(['\0', '\r', '\n']) {
-                Ok(())
-            } else {
-                Err(glory::render::Error::InvalidProps("invalid picker placeholder").into())
-            }
-        })?;
-        let metadata = scope.bond(move || {
-            let mut s = metadata.get().unwrap_or_default();
-            s.placeholder = Some(placeholder.get());
-            if let Some(name) = form_name {
-                s.form_control = Some(FormControl {
-                    name: name.get(),
-                    value: None,
-                });
-            }
-            Some(s)
-        });
-        let content = crate::input_actions::frame(
-            scope,
-            &self.common,
-            if T::MONTH {
-                "sapid-month-picker-input"
-            } else {
-                "sapid-year-picker-input"
-            },
-        )?;
-        let classes = self.common.classes(scope, "sapid-period-picker-display");
-        let style = crate::input_actions::display_style(
-            scope,
-            &self.common,
-            enabled.clone(),
-            metadata.into(),
-            if self.clearable { 2 } else { 1 },
-        );
-        let display_ref = self.common.node_ref.unwrap_or_else(|| scope.cage(None));
         let display_format = self.display_format;
-        let mut input = glory::ui::input()
-            .class(classes)
-            .style(style)
-            .enabled(enabled.clone())
-            .focus(self.common.focus)
-            .node_ref(display_ref)
-            .value(scope.bond(move || {
-                accepted.with(|s| display_format.format(s.value, s.provider.locale_value()))
-            }))
-            .semantics(crate::input_actions::display_metadata(
-                scope,
-                metadata.into(),
-            ));
-        if let Some(name) = self.common.name.take() {
-            input = input.name(name);
-        }
-        for (kind, mut callbacks) in std::mem::take(&mut self.common.handlers) {
-            input = input.on(kind, move |e| {
-                crate::appearance::observe(&mut callbacks, owner, e)
-            });
-        }
-        input.show_in(&content)?;
-        crate::input_actions::submission(
-            &content,
-            metadata.into(),
-            accepted.map(|s| s.value.format_iso()).into(),
-            enabled.clone(),
-        )?;
-        if self.clearable {
-            let clear_enabled = enabled.clone();
-            let clear_readonly = readonly.clone();
-            let available = scope.bond(move || {
-                clear_enabled.get()
-                    && !clear_readonly.get()
-                    && accepted.with(|s| s.value.anchor().is_some())
-            });
-            let style = crate::input_actions::action_style(&self.common, 1);
-            let control = value.clone();
-            let callback = changed.clone();
-            let weak = scope.downgrade();
-            glory::ui::button()
-                .name(self.clear_label.clone())
-                .class("sapid-period-picker-clear")
-                .fill(crate::input_actions::glyph(
-                    crate::Icon::Close,
-                    self.common.theme.muted,
-                ))
-                .style(scope.bond(move || {
-                    let mut style = style.clone();
-                    if accepted.with(|value| value.value.anchor().is_none()) {
-                        style.apply_patch(StylePatch::Display(Some(Display::None)));
-                    }
-                    style
-                }))
-                .enabled(available)
-                .on(glory::render::EventKind::Activate, move |_| {
-                    if !available.get() {
-                        return;
-                    }
-                    let Some(scope) = weak.upgrade() else { return };
-                    let result = (|| -> Result {
-                        let empty = PeriodSelection::empty(mode);
-                        control.accept(&empty)?;
-                        callback.emit(owner, empty);
-                        if owner.is_alive() {
-                            composite::focus_node(&scope, display_ref.get())?;
-                        }
-                        Ok(())
-                    })();
-                    if let Err(error) = result {
-                        scope.report_error(error);
-                    }
-                })
-                .show_in(&content)?;
-        }
-        let key = format!("{}-grid", self.key);
+        let key = format!("{}-grid", self.shell.key);
         let theme = self.common.theme.clone();
         let size = self.common.size;
         let unstyled = self.common.unstyled;
@@ -496,44 +308,33 @@ impl<T: DatePeriod> Widget for PeriodPickerInput<T> {
         let grid_ref = self.grid_ref;
         let calendar_source = value.source.clone();
         let callback_value = value.clone();
-        let callback_open = open.clone();
-        let callback_opened = opened.clone();
-        let active = enabled.clone();
-        let initial_focus =
-            composite::id("dialog", &format!("{}-dialog", self.key), "close", "root")?;
-        let mut dialog = crate::dialog(format!("{}-dialog", self.key))
-            .initial_focus(initial_focus)
-            .label(self.trigger_label.clone())
-            .trigger_style(crate::input_actions::action_style(&self.common, 0))
-            .trigger_content({
-                let color = self.common.theme.muted;
-                move || crate::input_actions::glyph(crate::Icon::Calendar, color)
-            })
-            .title(self.title.clone())
-            .close_label(self.close_label.clone())
-            .theme(theme.clone())
-            .size(size)
-            .enabled(enabled)
-            .open(open.source.clone())
-            .content_policy(ContentPolicy::KeepMounted)
-            .on_open_change(move |v| {
-                if !owner.is_alive() {
-                    return;
-                }
-                let result = open.accept(&v);
-                if let Err(e) = result {
-                    if let Some(scope) = weak.upgrade() {
-                        scope.report_error(e);
-                    }
-                    return;
-                }
-                opened.emit(owner, v);
-            })
-            .content(move || {
+        let clear_changed = changed.clone();
+        self.shell.mount(
+            scope,
+            &mut self.common,
+            PickerDisplay {
+                text: scope.bond(move || {
+                    accepted.with(|s| display_format.format(s.value, s.provider.locale_value()))
+                }),
+                submission: accepted.map(|s| s.value.format_iso()).into(),
+                frame_class: if T::MONTH {
+                    "sapid-month-picker-input"
+                } else {
+                    "sapid-year-picker-input"
+                },
+                input_class: "sapid-period-picker-display",
+                clear_class: "sapid-period-picker-clear",
+            },
+            move || accepted.with(|s| s.value.anchor().is_some()),
+            move || {
+                let empty = PeriodSelection::empty(mode);
+                value.accept(&empty)?;
+                clear_changed.emit(owner, empty);
+                Ok(())
+            },
+            move |active, readonly, callback_open, opened| {
                 let callback_value = callback_value.clone();
-                let callback_open = callback_open.clone();
                 let changed = changed.clone();
-                let opened = callback_opened.clone();
                 let rejected = rejected.clone();
                 let year_changed = year_changed.clone();
                 let mut picker = crate::period_picker::period_picker::<T>(
@@ -581,17 +382,7 @@ impl<T: DatePeriod> Widget for PeriodPickerInput<T> {
                     picker = picker.unstyled();
                 }
                 picker
-            });
-        if let Some(reference) = self.trigger_ref {
-            dialog = dialog.trigger_ref(reference);
-        }
-        if let Some(reference) = self.panel_ref {
-            dialog = dialog.panel_ref(reference);
-        }
-        if self.common.unstyled {
-            dialog = dialog.unstyled();
-        }
-        dialog.show_in(&content)?;
-        scope.retain(content)
+            },
+        )
     }
 }

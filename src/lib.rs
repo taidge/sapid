@@ -153,6 +153,8 @@ pub use dates::*;
 #[cfg(feature = "dates")]
 mod period_picker_input;
 #[cfg(feature = "dates")]
+mod picker_shell;
+#[cfg(feature = "dates")]
 pub use period_picker_input::{
     MonthPickerInput, PeriodInputFormat, PeriodPickerInput, YearPickerInput, month_picker_input,
     year_picker_input,
