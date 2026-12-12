@@ -639,6 +639,52 @@ fn multiple_select_all_is_a_controlled_proposal_and_commands_reject_inactive_pol
 }
 
 #[test]
+fn multiple_reentrant_commands_cannot_mutate_or_silently_drop_proposals() {
+    for controlled in [false, true] {
+        let app = App::memory();
+        let slot = Rc::new(std::cell::RefCell::new(None));
+        let ready = slot.clone();
+        let nested = slot.clone();
+        let source = app.scope().cage(vec!["a".to_owned()]);
+        let proposed = Rc::new(std::cell::RefCell::new(Vec::new()));
+        let out = proposed.clone();
+        let picker = choices().multiple();
+        let picker = if controlled {
+            picker.values(source)
+        } else {
+            picker.default_values(source.get())
+        };
+        app.mount(
+            picker
+                .on_multiple_ready(move |handle| *ready.borrow_mut() = Some(handle))
+                .on_values_change(move |value| {
+                    let handle = nested.borrow().clone().unwrap();
+                    if value.is_empty() {
+                        assert!(handle.select_all().is_err());
+                    } else {
+                        assert!(handle.clear_all().is_err());
+                    }
+                    out.borrow_mut().push(value);
+                }),
+        )
+        .unwrap();
+        let handle = slot.borrow().clone().unwrap();
+        handle.select_all().unwrap();
+        app.flush().unwrap();
+        assert!(selected(&app, "Alpha"));
+        assert_eq!(selected(&app, "Bravo"), !controlled);
+        handle.clear_all().unwrap();
+        app.flush().unwrap();
+        assert_eq!(selected(&app, "Alpha"), controlled);
+        assert_eq!(source.get(), ["a"]);
+        assert_eq!(
+            *proposed.borrow(),
+            [vec!["a".to_owned(), "b".into(), "c".into()], vec![]]
+        );
+    }
+}
+
+#[test]
 fn multiple_select_all_over_budget_rejects_the_whole_proposal_before_any_callback() {
     let app = App::memory();
     let slot = Rc::new(std::cell::RefCell::new(None));
