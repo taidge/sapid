@@ -419,21 +419,57 @@ pub(crate) fn destination(
     enabled: &[bool],
     looping: bool,
 ) -> Option<usize> {
+    destination_by(current, command, enabled.len(), looping, |i| enabled[i])
+}
+
+/// Probe at most one pass, stopping at the first eligible row. Windowed
+/// collections can read admission directly without allocating per keypress.
+pub(crate) fn destination_by(
+    current: usize,
+    command: glory::render::Navigation,
+    len: usize,
+    looping: bool,
+    enabled: impl Fn(usize) -> bool,
+) -> Option<usize> {
     use glory::render::Navigation;
-    let first = || enabled.iter().position(|v| *v);
-    let last = || enabled.iter().rposition(|v| *v);
+    let admits = |i: &usize| enabled(*i);
+    let before = current.min(len);
+    let after = current.saturating_add(1).min(len);
     match command {
-        Navigation::First => first(),
-        Navigation::Last => last(),
-        Navigation::Next => ((current + 1)..enabled.len())
-            .find(|i| enabled[*i])
-            .or_else(|| if looping { first() } else { None }),
-        Navigation::Previous => (0..current)
+        Navigation::First => (0..len).find(admits),
+        Navigation::Last => (0..len).rev().find(admits),
+        Navigation::Next => (after..len)
+            .chain(0..if looping { after } else { 0 })
+            .find(admits),
+        Navigation::Previous => (0..before)
             .rev()
-            .find(|i| enabled[*i])
-            .or_else(|| if looping { last() } else { None }),
+            .chain((before..if looping { len } else { before }).rev())
+            .find(admits),
         _ => None,
     }
+}
+
+#[test]
+fn navigation_stops_at_the_first_eligible_row() {
+    use glory::render::Navigation::{Next, Previous};
+    for len in [10, 256, 1024] {
+        let probes = std::cell::Cell::new(0);
+        let enabled = |i| {
+            probes.set(probes.get() + 1);
+            i != 2
+        };
+        assert_eq!(destination_by(1, Next, len, true, enabled), Some(3));
+        assert_eq!(probes.replace(0), 2);
+        assert_eq!(
+            destination_by(0, Previous, len, true, enabled),
+            Some(len - 1)
+        );
+        assert_eq!(probes.replace(0), 1);
+        assert_eq!(destination_by(0, Previous, len, false, enabled), None);
+        assert_eq!(probes.get(), 0);
+        assert_eq!(destination_by(0, Previous, len, true, |_| false), None);
+    }
+    assert_eq!(destination_by(0, Next, 0, true, |_| panic!()), None);
 }
 
 #[cfg(test)]
