@@ -18,10 +18,10 @@ clipboard = ["glory/apace-clipboard"]
 [dependencies]
 sapid = { path = "../..", features = ["json", "code", "dates", "schedule", "files"] }
 glory = { path = "../../../glory/crates/glory", default-features = false, features = ["html", "dsl", "apace-accesskit", "apace-raster"] }
-apace-traits = { path = "../../../apace/crates/traits", version = "=0.5.0", default-features = false }
-apace-dom = { path = "../../../apace/crates/dom", version = "=0.5.0", default-features = false }
+apace-traits = { path = "../../../apace/crates/traits", version = "=0.6.0", default-features = false }
+apace-dom = { path = "../../../apace/crates/dom", version = "=0.6.0", default-features = false }
 
-wingy = { path = "../../../wingy/crates/wingy", version = "=0.31.3", optional = true }
+wingy = { path = "../../../wingy/crates/wingy", version = "=0.32.0", optional = true }
 
 [lints.rust]
 unsafe_code = "forbid"
