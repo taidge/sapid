@@ -33,6 +33,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .segment(sapid::segment("auto").label("自动"))
                 .segment(sapid::segment("light").label("浅色"))
                 .segment(sapid::segment("dark").label("深色模式")),
+            view().class("scaled-shell").fill(
+                sapid::segmented_control("icon-size")
+                    .label("Icon size")
+                    .default_value("medium")
+                    .segment(sapid::segment("small").label("Small"))
+                    .segment(sapid::segment("medium").label("Medium"))
+                    .segment(sapid::segment("large").label("Large")),
+            ),
             sapid::native_select("interval")
                 .class("interval")
                 .name("Refresh interval")
@@ -59,6 +67,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 r#"
                 .interval { width: 190px; appearance: auto; }
                 .sapid-segmented-control { --sp-segment-duration: 400ms; }
+                .scaled-shell { transform: scale(.91); transform-origin: top left; }
+                .scaled-shell.settled { transform: none; }
             "#
             ),
             initialization_script: Some(include_str!("settings_controls_wry.js").into()),

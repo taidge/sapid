@@ -120,3 +120,114 @@ fn segmented_local_selection_and_ssr_use_values_without_tab_panels() {
     assert_eq!(app.stats().nodes, 0);
     assert_eq!(app.stats().handlers, 0);
 }
+
+#[test]
+fn segmented_indicator_uses_track_percentages_so_ancestor_scale_cancels_out() {
+    use glory::render::{
+        Action, ApplyError, Capabilities, Error, Input, Mutation, NodeId, Query, QueryToken,
+        QueryValue, Receipt, Rect, Render, memory::Memory,
+    };
+    use glory::style::Length;
+    use std::{cell::RefCell, rc::Rc};
+
+    struct ScaledHost {
+        memory: Memory,
+        inputs: RefCell<Vec<Input>>,
+        scale_x: f64,
+        scale_y: f64,
+    }
+    impl Render for ScaledHost {
+        fn style_profile(&self) -> glory::style::Profile {
+            glory::style::Profile::RECORD
+        }
+        fn capabilities(&self) -> Capabilities {
+            Capabilities {
+                measure: true,
+                ..Default::default()
+            }
+        }
+        fn apply(&mut self, mutations: &[Mutation]) -> Result<Receipt, ApplyError> {
+            self.memory.apply(mutations)
+        }
+        fn request(&mut self, query: Query, token: QueryToken) -> Result<(), Error> {
+            let node = self.memory.node(query.node())?;
+            let applied = self.memory.receipt().applied;
+            let classes = &node.descriptor.view().classes;
+            let rect = if classes.iter().any(|c| c == "sapid-radio-group-items") {
+                Rect {
+                    x: 120.,
+                    y: 40.,
+                    width: 200. * self.scale_x,
+                    height: 40. * self.scale_y,
+                }
+            } else {
+                Rect {
+                    x: 120. + 70. * self.scale_x,
+                    y: 40. + 4. * self.scale_y,
+                    width: 60. * self.scale_x,
+                    height: 32. * self.scale_y,
+                }
+            };
+            self.inputs.borrow_mut().push(Input::Response {
+                token,
+                applied,
+                result: Ok(QueryValue::Bounds(rect)),
+            });
+            Ok(())
+        }
+        fn action(&mut self, _: Action) -> Result<(), Error> {
+            Ok(())
+        }
+        fn drain(&mut self, out: &mut Vec<Input>) {
+            out.append(&mut self.inputs.borrow_mut());
+        }
+    }
+
+    let executor = Rc::new(glory::core::executor::Executor::new(8));
+    let app = App::with_host(executor.clone(), |runtime| ScaledHost {
+        memory: Memory::new(runtime),
+        inputs: RefCell::new(Vec::new()),
+        scale_x: 0.91,
+        scale_y: 0.88,
+    });
+    app.mount(segmented_control("size").default_value("medium").segments([
+        segment("small").label("Small"),
+        segment("medium").label("Medium"),
+        segment("large").label("Large"),
+    ]))
+    .unwrap();
+    for _ in 0..8 {
+        while executor.poll_one() {}
+        app.pump().unwrap();
+    }
+    let tree = app.tree();
+    let mut stack: Vec<NodeId> = tree.roots().to_vec();
+    let mut indicator = None;
+    while let Some(id) = stack.pop() {
+        let node = tree.node(id).unwrap();
+        if node
+            .descriptor
+            .view()
+            .classes
+            .iter()
+            .any(|class| class == "sapid-segment-indicator")
+        {
+            indicator = Some(node.descriptor.view());
+            break;
+        }
+        stack.extend(node.children.iter().copied());
+    }
+    let view = indicator.expect("segmented control should mount an indicator");
+    assert!(view.classes.iter().any(|c| c == "is-positioned"));
+    let assert_percent = |actual: Option<Length>, expected: f64| match actual {
+        Some(Length::Percent(value)) => assert!(
+            (value - expected).abs() < 1e-9,
+            "expected {expected}%, got {value}%"
+        ),
+        other => panic!("expected Length::Percent({expected}), got {other:?}"),
+    };
+    assert_percent(view.style.get_left(), 35.0);
+    assert_percent(view.style.get_top(), 10.0);
+    assert_percent(view.style.get_width(), 30.0);
+    assert_percent(view.style.get_height(), 80.0);
+}
