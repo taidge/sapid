@@ -1,12 +1,13 @@
 //! Compact single-value selection over the same genuine RadioGroup protocol.
+use crate::floating_indicator::Geometry;
 use crate::radio::{Radio, RadioGroup, radio, radio_group};
-use glory::render::{Event, EventKind, FocusMode, NodeId, Orientation, Rect};
+use glory::render::{Event, EventKind, FocusMode, NodeId, Orientation};
 use glory::style::StylePatch;
 use glory::style::{Length, PointerEvents, Position, Style};
 use glory::ui::{Result, Widget};
 use glory::{Cage, Scope, Vary};
 
-pub(crate) fn selection_marker(scope: &Scope, bounds: Cage<Option<Rect>>) -> glory::ui::View {
+pub(crate) fn selection_marker(scope: &Scope, bounds: Cage<Option<Geometry>>) -> glory::ui::View {
     glory::ui::view()
         .class(scope.bond(move || {
             if bounds.get().is_some() {
@@ -19,11 +20,23 @@ pub(crate) fn selection_marker(scope: &Scope, bounds: Cage<Option<Rect>>) -> glo
         .style(scope.bond(move || {
             let mut style = Style::new().pointer_events(PointerEvents::None);
             style.apply_patch(StylePatch::Position(Some(Position::Absolute)));
-            if let Some(rect) = bounds.get() {
-                style.apply_patch(StylePatch::Left(Some(Length::Px(rect.x))));
-                style.apply_patch(StylePatch::Top(Some(Length::Px(rect.y))));
-                style.apply_patch(StylePatch::Width(Some(Length::Px(rect.width))));
-                style.apply_patch(StylePatch::Height(Some(Length::Px(rect.height))));
+            if let Some(geometry) = bounds.get() {
+                let rect = geometry.target;
+                // Express indicator bounds as percentages of the measured track
+                // so any ancestor CSS scale transform cancels out between the
+                // viewport bounds query and local track coordinates.
+                let (left, top, width, height) = (
+                    rect.x / geometry.width * 100.,
+                    rect.y / geometry.height * 100.,
+                    rect.width / geometry.width * 100.,
+                    rect.height / geometry.height * 100.,
+                );
+                if [left, top, width, height].into_iter().all(f64::is_finite) {
+                    style.apply_patch(StylePatch::Left(Some(Length::Percent(left))));
+                    style.apply_patch(StylePatch::Top(Some(Length::Percent(top))));
+                    style.apply_patch(StylePatch::Width(Some(Length::Percent(width))));
+                    style.apply_patch(StylePatch::Height(Some(Length::Percent(height))));
+                }
             }
             style
         }))

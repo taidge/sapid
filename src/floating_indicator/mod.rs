@@ -14,6 +14,7 @@ use std::{
     rc::Rc,
 };
 mod model;
+pub(crate) use model::Geometry;
 pub use model::MAX_FLOATING_TARGETS;
 fn invalid(message: &'static str) -> glory::ui::Error {
     glory::render::Error::InvalidProps(message).into()
@@ -68,7 +69,7 @@ struct Controller {
     scheduled: Cell<bool>,
     batch: RefCell<Option<Batch>>,
     next: Cell<u64>,
-    callback: Callback<Option<Rect>>,
+    callback: Callback<Option<model::Geometry>>,
 }
 #[derive(Clone)]
 pub struct FloatingIndicatorContext {
@@ -92,7 +93,7 @@ impl Controller {
         container: Cage<Option<NodeId>>,
         active: Vary<Option<String>>,
         visible: Vary<bool>,
-        changed: Option<Box<dyn FnMut(Option<Rect>)>>,
+        changed: Option<Box<dyn FnMut(Option<model::Geometry>)>>,
     ) -> Rc<Self> {
         Rc::new(Self {
             weak: scope.downgrade(),
@@ -332,8 +333,7 @@ impl Controller {
                     transition: old.geometry.is_some() && geometry.is_some(),
                 }
             })?;
-            self.callback
-                .emit(self.owner, geometry.map(|geometry| geometry.target));
+            self.callback.emit(self.owner, geometry);
         }
         if batch.repeat && self.owner.is_alive() {
             self.schedule()?;
@@ -349,7 +349,7 @@ pub(crate) fn track_fixed_targets(
     container: Cage<Option<NodeId>>,
     selected: Cage<String>,
     targets: impl Iterator<Item = (String, NodeId)>,
-    bounds: Cage<Option<Rect>>,
+    bounds: Cage<Option<Geometry>>,
 ) -> FloatingIndicatorContext {
     let active = scope.bond(move || {
         let key = selected.get();
@@ -360,8 +360,8 @@ pub(crate) fn track_fixed_targets(
         container,
         active.into(),
         true.into(),
-        Some(Box::new(move |rect| {
-            bounds.revise(|current| *current = rect)
+        Some(Box::new(move |geometry| {
+            bounds.revise(|current| *current = geometry)
         })),
     );
     state
@@ -620,7 +620,11 @@ impl Widget for FloatingIndicator {
             container,
             active.into(),
             self.visible.clone(),
-            self.changed.take(),
+            self.changed.take().map(|mut callback| {
+                Box::new(move |geometry: Option<model::Geometry>| {
+                    callback(geometry.map(|geometry| geometry.target))
+                }) as Box<dyn FnMut(Option<model::Geometry>)>
+            }),
         );
         let snapshot = state.snapshot;
         let weak = Rc::downgrade(&state);

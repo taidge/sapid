@@ -38,6 +38,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (moved === matchMedia("(prefers-reduced-motion: reduce)").matches) {
       throw Error("Unexpected indicator movement");
     }
+
+    const scaledShell = document.querySelector(".scaled-shell");
+    const scaledMarker = await waitFor(() =>
+      scaledShell.querySelector(".sapid-segment-indicator.is-positioned"),
+    );
+    const scaledLabel = scaledShell.querySelector("input:checked").closest("label");
+    scaledShell.classList.add("settled");
+    await frame();
+    await frame();
+    if (!aligned(scaledMarker.getBoundingClientRect(), scaledLabel.getBoundingClientRect())) {
+      throw Error("Scaled ancestor indicator alignment after transform settles");
+    }
     report("test-passed");
   } catch (error) {
     console.error(error);
