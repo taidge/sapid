@@ -1,6 +1,6 @@
 # Coordinated release versions
 
-The Sapid workspace exposes Glory 0.13 types and requires Glory 0.13.1 or a later compatible 0.13 patch.
+The Sapid workspace exposes Glory 0.14 types and requires Glory 0.14.0 or a later compatible 0.14 patch.
 Development examples use the sibling Glory checkout. Applications resolve Glory from crates.io.
 The tested engine versions are Apace 0.6.0, Takia 0.17.0 and Wingy 0.32.0.
 Use the five sibling source repositories. Frozen publication checks use the

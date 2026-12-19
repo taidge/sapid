@@ -678,10 +678,10 @@ fn bounded_receivers_and_huge_constant_or_live_search_reject_without_source_clon
 }
 #[test]
 fn filters_are_finite_case_insensitive_and_support_prefix_or_no_filter() {
-    assert!(ComboboxFilter::Contains.matches("Canadá", "adá"));
-    assert!(!ComboboxFilter::Prefix.matches("Canadá", "adá"));
-    assert!(ComboboxFilter::Prefix.matches("Canadá", "can"));
-    assert!(ComboboxFilter::None.matches("Canada", "anything"));
+    assert!(ComboboxFilter::Contains.matches(&super::FilterLabel::new("Canadá"), "adá"));
+    assert!(!ComboboxFilter::Prefix.matches(&super::FilterLabel::new("Canadá"), "adá"));
+    assert!(ComboboxFilter::Prefix.matches(&super::FilterLabel::new("Canadá"), "can"));
+    assert!(ComboboxFilter::None.matches(&super::FilterLabel::new("Canada"), "anything"));
 }
 #[test]
 fn callback_captures_drop_outside_graph_borrows_when_widget_owner_retires() {
@@ -900,3 +900,13 @@ fn refusing_a_chosen_key_does_not_emit_an_extra_clear_when_local_search_accepts_
     );
 }
 mod advanced;
+
+#[test]
+fn filtered_positions_use_fixed_declarations_and_skip_hidden_rows() {
+    let declarations =
+        std::collections::HashMap::from([("a".into(), 0), ("b".into(), 1), ("c".into(), 2)]);
+    let matches = super::Matches { rows: vec![0, 2] };
+    assert_eq!(matches.position(&declarations, "c"), Some(1));
+    assert_eq!(matches.position(&declarations, "b"), None);
+    assert_eq!(matches.position(&declarations, "missing"), None);
+}

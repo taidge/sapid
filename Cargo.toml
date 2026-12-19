@@ -1,6 +1,6 @@
 [package]
 name = "sapid"
-version = "0.13.1"
+version = "0.14.0"
 edition = "2024"
 authors = ["Chris Young <chris@veco.id>"]
 rust-version = "1.99"
@@ -47,10 +47,10 @@ schedule = ["dates"]
 [dependencies]
 unicode-normalization = { version = "0.1.26", optional = true, default-features = false }
 phonenumber = { version = "0.3.10", optional = true }
-glory = { version = "0.13.1", default-features = false }
+glory = { version = "0.14.0", default-features = false }
 
 [dev-dependencies]
-glory = { version = "0.13.1", default-features = false, features = ["ssr", "dsl"] }
+glory = { version = "0.14.0", default-features = false, features = ["ssr", "dsl"] }
 
 [lints.rust]
 unsafe_code = "forbid"

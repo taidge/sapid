@@ -39,12 +39,18 @@ pub enum ComboboxFilter {
     Prefix,
     None,
 }
+struct FilterLabel(String);
+impl FilterLabel {
+    fn new(label: &str) -> Self {
+        Self(label.to_lowercase())
+    }
+}
 impl ComboboxFilter {
-    fn matches(self, label: &str, query: &str) -> bool {
+    fn matches(self, label: &FilterLabel, query: &str) -> bool {
         match self {
             Self::None => true,
-            Self::Contains => label.to_lowercase().contains(query),
-            Self::Prefix => label.to_lowercase().starts_with(query),
+            Self::Contains => label.0.contains(query),
+            Self::Prefix => label.0.starts_with(query),
         }
     }
 }
@@ -446,7 +452,11 @@ fn query_for(
 #[derive(Clone, Default, PartialEq)]
 struct Matches {
     rows: Vec<usize>,
-    positions: BTreeMap<String, usize>,
+}
+impl Matches {
+    fn position(&self, declarations: &HashMap<String, usize>, key: &str) -> Option<usize> {
+        self.rows.binary_search(declarations.get(key)?).ok()
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -477,6 +487,8 @@ struct State {
     active_slots: HighlightSlots,
     window_members: Option<Rc<std::cell::RefCell<HashMap<String, CollectionMember>>>>,
     config: Rc<SelectProps>,
+    folded: Rc<[std::cell::OnceCell<FilterLabel>]>,
+    declarations: HashMap<String, usize>,
     filter: ComboboxFilter,
     changed: Callback<Option<String>>,
     searched: Callback<String>,
@@ -553,7 +565,7 @@ impl State {
 
     fn option_visible(&self, key: &str) -> bool {
         self.matches
-            .with(|matches| matches.positions.contains_key(key))
+            .with(|matches| matches.position(&self.declarations, key).is_some())
     }
     // Windowed rows use declaration order, independent of node mount order.
     fn flat_option(&self, row: usize) -> &glory::render::SelectOption {
@@ -576,7 +588,11 @@ impl State {
                 let option = self.flat_option(matches.rows[i]);
                 !option.disabled && self.option_admitted(option.key.as_str())
             };
-            let index = |key: &str| matches.positions.get(key).copied().filter(|&i| enabled(i));
+            let index = |key: &str| {
+                matches
+                    .position(&self.declarations, key)
+                    .filter(|&i| enabled(i))
+            };
             let old = current.as_deref().and_then(index);
             let next = match command {
                 Some(command) => composite::destination_by(
@@ -630,10 +646,13 @@ impl State {
                 Ok::<_, glory::ui::Error>(search.to_lowercase())
             })??;
             let mut seen: HashSet<String> = values.iter().cloned().collect();
-            for (option, group_disabled) in self.config.options() {
+            for (index, (option, group_disabled)) in self.config.options().enumerate() {
                 if !option.disabled
                     && !group_disabled
-                    && self.filter.matches(&option.label, &query)
+                    && self.filter.matches(
+                        self.folded[index].get_or_init(|| FilterLabel::new(&option.label)),
+                        &query,
+                    )
                     && !seen.contains(option.key.as_str())
                 {
                     if values.len() == multiple.maximum {
@@ -1177,6 +1196,16 @@ impl Widget for Combobox {
         ));
         let options = config.clone();
         let filter = self.filter;
+        let declarations: HashMap<_, _> = config
+            .options()
+            .enumerate()
+            .map(|(i, (option, _))| (option.key.as_str().to_owned(), i))
+            .collect();
+        let folded: Rc<[std::cell::OnceCell<FilterLabel>]> = config
+            .options()
+            .map(|_| std::cell::OnceCell::new())
+            .collect();
+        let labels = folded.clone();
         let limit = self.visible_limit;
         let picked = multiple
             .as_ref()
@@ -1193,11 +1222,12 @@ impl Widget for Combobox {
                 if !picked
                     .as_ref()
                     .is_some_and(|set| set.contains(option.key.as_str()))
-                    && (query.is_empty() || filter.matches(&option.label, &query))
+                    && (query.is_empty()
+                        || filter.matches(
+                            labels[index].get_or_init(|| FilterLabel::new(&option.label)),
+                            &query,
+                        ))
                 {
-                    matches
-                        .positions
-                        .insert(option.key.as_str().to_owned(), matches.rows.len());
                     matches.rows.push(index);
                 }
             }
@@ -1235,6 +1265,8 @@ impl Widget for Combobox {
             active_slots,
             window_members,
             config: config.clone(),
+            folded,
+            declarations,
             filter: self.filter,
             changed: Callback::new(self.changed.take()),
             searched: Callback::new(self.searched.take()),
@@ -1891,7 +1923,7 @@ impl Widget for Combobox {
                     if let Some(i) = window.active.with(|active| {
                         active
                             .as_ref()
-                            .and_then(|key| m.positions.get(key).copied())
+                            .and_then(|key| m.position(&controller.declarations, key))
                     }) && !(start..stop).contains(&i)
                     {
                         rows.push(m.rows[i]);

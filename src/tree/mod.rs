@@ -169,12 +169,8 @@ fn observe_check_map(
 }
 
 fn accept_model(scope: &Scope, source: &Vary<Vec<TreeNode>>) -> Result<Cage<Rc<TreeModel>>> {
-    let read = || {
-        source.try_with(|nodes| {
-            TreeModel::validate(nodes).map_err(error)?;
-            TreeModel::new(nodes.clone()).map(Rc::new).map_err(error)
-        })?
-    };
+    let read =
+        || source.try_with(|nodes| TreeModel::from_slice(nodes).map(Rc::new).map_err(error))?;
     let model = scope.cage(read()?);
     if !source.is_reactive() {
         return Ok(model);
@@ -187,8 +183,8 @@ fn accept_model(scope: &Scope, source: &Vary<Vec<TreeNode>>) -> Result<Cage<Rc<T
             if glory::core::untracked(|| model.with(|old| old.nodes() == nodes)) {
                 return Ok(None);
             }
-            TreeModel::validate(nodes).map_err(error)?;
-            TreeModel::new(nodes.clone())
+
+            TreeModel::from_slice(nodes)
                 .map(|next| Some(Rc::new(next)))
                 .map_err(error)
         });
@@ -242,7 +238,33 @@ struct Search {
     text: String,
     at: u64,
 }
+// Navigation reads the latest expansion even before structural effects mount
+// the next window. Cache its order independently from mounted row lifetimes.
+struct NavigationRows {
+    rows: Vec<TreeRow>,
+    positions: Vec<Option<usize>>,
+}
+
+impl NavigationRows {
+    fn new(
+        model: &TreeModel,
+        expanded: &BTreeSet<String>,
+        columns: bool,
+    ) -> std::result::Result<Self, TreeError> {
+        if columns {
+            model.validate_column_path(expanded)?;
+        }
+        let rows = model.visible(expanded)?;
+        let mut positions = vec![None; model.nodes().len()];
+        for (position, row) in rows.iter().enumerate() {
+            positions[row.index] = Some(position);
+        }
+        Ok(Self { rows, positions })
+    }
+}
+
 struct State {
+    navigation: glory::Bond<std::result::Result<Rc<NavigationRows>, TreeError>>,
     owner: glory::core::InstanceId,
     weak: WeakScope,
     model: Cage<Rc<TreeModel>>,
@@ -318,7 +340,7 @@ impl State {
     fn usable(&self, key: &str) -> bool {
         self.enabled.get() && self.node(key).is_some_and(|node| !node.disabled)
     }
-    fn origin(&self, from: NodeId, rows: &[TreeRow]) -> Option<String> {
+    fn origin(&self, from: NodeId, rows: &NavigationRows) -> Option<String> {
         let key = self.mounted.borrow().nodes.get(&from).cloned()?;
         if !self.usable(&key) {
             return None;
@@ -326,7 +348,7 @@ impl State {
         self.cursor
             .borrow()
             .as_ref()
-            .filter(|(origin, key)| *origin == from && rows.iter().any(|row| &row.key == key))
+            .filter(|(origin, key)| *origin == from && self.position(rows, key).is_some())
             .map(|(_, key)| key.clone())
             .or(Some(key))
     }
@@ -422,27 +444,24 @@ impl State {
         }
         Ok(())
     }
+    fn position(&self, navigation: &NavigationRows, key: &str) -> Option<usize> {
+        self.model
+            .with(|model| model.index(key))
+            .and_then(|index| navigation.positions[index])
+    }
     fn navigate(&self, from: NodeId, command: TreeCommand) -> Result {
         self.ensure()?;
         // An accepted expansion may change earlier in this host tick, before
         // row mounting. Refused controlled expansion remains closed here.
-        let rows = self.expanded.control.source.try_with(|expanded| {
-            validate_tree_keys(expanded).map_err(error)?;
-            if self.columns {
-                self.model
-                    .with(|model| model.validate_column_path(expanded))
-                    .map_err(error)?;
-            }
-            self.model
-                .with(|model| model.visible(expanded).map_err(error))
-        })??;
-        let Some(key) = self.origin(from, &rows) else {
+        let navigation = self.navigation.try_get()?.map_err(error)?;
+        let rows = &navigation.rows;
+        let Some(key) = self.origin(from, &navigation) else {
             return Ok(());
         };
         if matches!(command, TreeCommand::Select | TreeCommand::Activate) {
             return self.select(key, matches!(command, TreeCommand::Activate));
         }
-        let Some(position) = rows.iter().position(|row| row.key == key) else {
+        let Some(position) = self.position(&navigation, &key) else {
             return Ok(());
         };
         let node = self.node(&key).ok_or(glory::ui::Error::Gone)?;
@@ -495,9 +514,9 @@ impl State {
                     return self.expand(key, false, false);
                 }
                 if let Some(parent) = rows[position].parent {
-                    next = rows
-                        .iter()
-                        .find(|row| row.index == parent && self.usable(&row.key));
+                    next = navigation.positions[parent]
+                        .map(|at| &rows[at])
+                        .filter(|row| self.usable(&row.key));
                 }
             }
             TreeCommand::Search { text, at_millis } => {
@@ -823,7 +842,13 @@ impl Widget for Tree {
                 .map(|row| row.key.clone())
         });
         let dirty = Dirty::new(scope);
+        let expansion = expanded.source.clone();
+        let navigation = scope.bond(move || {
+            expansion
+                .with(|set| model.with(|tree| NavigationRows::new(tree, set, columns).map(Rc::new)))
+        });
         let state = Rc::new(State {
+            navigation,
             owner: scope.id(),
             weak: scope.downgrade(),
             model,

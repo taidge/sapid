@@ -35,7 +35,7 @@ impl Render for Host {
         self.tree.request(q, t)
     }
     fn action(&mut self, a: Action) -> Result<(), Error> {
-        self.tree.admit_file_action(a)?;
+        self.tree.requests().admit(a)?;
         self.wire.actions.borrow_mut().push(a);
         Ok(())
     }
@@ -47,6 +47,7 @@ impl Render for Host {
             } = &input
             {
                 self.tree
+                    .requests()
                     .finish_files(*node, self.wire.document, event)
                     .unwrap();
             }

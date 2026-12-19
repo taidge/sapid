@@ -49,9 +49,8 @@ fn admit(
             if let Some(old) = previous.filter(|old| old.model.tree().nodes() == nodes) {
                 Ok(old.model.clone())
             } else {
-                TreeModel::validate(nodes).map_err(error)?;
                 TreeChoiceModel::new(
-                    TreeModel::new(nodes.clone()).map_err(error)?,
+                    TreeModel::from_slice(nodes).map_err(error)?,
                     policy,
                     multiple,
                 )
