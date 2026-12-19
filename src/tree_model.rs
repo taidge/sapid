@@ -145,61 +145,16 @@ pub struct TreeModel {
     parents: Vec<Option<usize>>,
     levels: Vec<u8>,
 }
-impl TreeModel {
-    pub fn nodes(&self) -> &[TreeNode] {
-        &self.nodes
-    }
-    /// Admit a borrowed business value before cloning any labels.
-    pub fn validate(nodes: &[TreeNode]) -> Result<(), TreeError> {
-        if nodes.len() > MAX_TREE_NODES {
-            return Err(TreeError::Nodes);
-        }
-        let mut indices = BTreeMap::new();
-        let mut bytes = 0usize;
-        for (index, node) in nodes.iter().enumerate() {
-            if !valid_tree_key(&node.key)
-                || node.parent.as_ref().is_some_and(|key| !valid_tree_key(key))
-            {
-                return Err(TreeError::Key);
-            }
-            if indices.insert(node.key.as_str(), index).is_some() {
-                return Err(TreeError::DuplicateKey);
-            }
-            if node.label.len() > MAX_TREE_LABEL_BYTES
-                || node.label.trim().is_empty()
-                || node.label.contains(['\0', '\r'])
-            {
-                return Err(TreeError::Label);
-            }
-            bytes = bytes.saturating_add(
-                node.label.len() + node.key.len() + node.parent.as_ref().map_or(0, String::len),
-            );
-            if bytes > MAX_TREE_PAYLOAD_BYTES {
-                return Err(TreeError::Payload);
-            }
-        }
-        for node in nodes {
-            let mut parent = node.parent.as_deref();
-            let mut depth = 1;
-            while let Some(key) = parent {
-                let index = indices.get(key).copied().ok_or(TreeError::Parent)?;
-                if nodes[index].kind != TreeKind::Branch {
-                    return Err(TreeError::Parent);
-                }
-                depth += 1;
-                if depth > MAX_TREE_DEPTH {
-                    return Err(TreeError::CycleOrDepth);
-                }
-                parent = nodes[index].parent.as_deref();
-            }
-        }
-        Ok(())
-    }
-    pub fn new(nodes: impl IntoIterator<Item = TreeNode>) -> Result<Self, TreeError> {
-        let nodes = nodes
-            .into_iter()
-            .take(MAX_TREE_NODES + 1)
-            .collect::<Vec<_>>();
+struct Topology {
+    indices: BTreeMap<String, usize>,
+    children: Vec<Vec<usize>>,
+    roots: Vec<usize>,
+    parents: Vec<Option<usize>>,
+    levels: Vec<u8>,
+}
+
+impl Topology {
+    fn build(nodes: &[TreeNode]) -> Result<Self, TreeError> {
         if nodes.len() > MAX_TREE_NODES {
             return Err(TreeError::Nodes);
         }
@@ -256,13 +211,52 @@ impl TreeModel {
             *level = depth as u8;
         }
         Ok(Self {
-            nodes,
             indices,
             children,
             roots,
             parents,
             levels,
         })
+    }
+    fn attach(self, nodes: Vec<TreeNode>) -> TreeModel {
+        let Self {
+            indices,
+            children,
+            roots,
+            parents,
+            levels,
+        } = self;
+        TreeModel {
+            nodes,
+            indices,
+            children,
+            roots,
+            parents,
+            levels,
+        }
+    }
+}
+
+impl TreeModel {
+    pub fn nodes(&self) -> &[TreeNode] {
+        &self.nodes
+    }
+    /// Admit a borrowed business value before cloning any labels.
+    pub fn validate(nodes: &[TreeNode]) -> Result<(), TreeError> {
+        Topology::build(nodes).map(drop)
+    }
+
+    pub(crate) fn from_slice(nodes: &[TreeNode]) -> Result<Self, TreeError> {
+        let topology = Topology::build(nodes)?;
+        Ok(topology.attach(nodes.to_vec()))
+    }
+
+    pub fn new(nodes: impl IntoIterator<Item = TreeNode>) -> Result<Self, TreeError> {
+        let nodes = nodes
+            .into_iter()
+            .take(MAX_TREE_NODES + 1)
+            .collect::<Vec<_>>();
+        Ok(Topology::build(&nodes)?.attach(nodes))
     }
     pub fn index(&self, key: &str) -> Option<usize> {
         self.indices.get(key).copied()
@@ -352,7 +346,7 @@ pub fn expanded_tree_branches(nodes: &[TreeNode]) -> Result<BTreeSet<String>, Tr
 /// Case-insensitive label/key filtering that retains every matching node's
 /// current ancestors. The returned declaration remains bounded and valid.
 pub fn filter_tree_nodes(nodes: &[TreeNode], query: &str) -> Result<Vec<TreeNode>, TreeError> {
-    TreeModel::new(nodes.iter().cloned())?.filtered_nodes(query)
+    TreeModel::from_slice(nodes)?.filtered_nodes(query)
 }
 
 impl TreeModel {
@@ -397,7 +391,7 @@ pub fn move_tree_node(nodes: &[TreeNode], movement: &TreeDrop) -> Result<Vec<Tre
     if !valid_tree_key(&movement.dragged) || !valid_tree_key(&movement.target) {
         return Err(TreeError::Key);
     }
-    let model = TreeModel::new(nodes.iter().cloned())?;
+    let model = TreeModel::from_slice(nodes)?;
     let dragged = model.index(&movement.dragged).ok_or(TreeError::Path)?;
     let target = model.index(&movement.target).ok_or(TreeError::Path)?;
     if dragged == target {

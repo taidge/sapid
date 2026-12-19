@@ -39,12 +39,18 @@ pub enum ComboboxFilter {
     Prefix,
     None,
 }
+struct FilterLabel(String);
+impl FilterLabel {
+    fn new(label: &str) -> Self {
+        Self(label.to_lowercase())
+    }
+}
 impl ComboboxFilter {
-    fn matches(self, label: &str, query: &str) -> bool {
+    fn matches(self, label: &FilterLabel, query: &str) -> bool {
         match self {
             Self::None => true,
-            Self::Contains => label.to_lowercase().contains(query),
-            Self::Prefix => label.to_lowercase().starts_with(query),
+            Self::Contains => label.0.contains(query),
+            Self::Prefix => label.0.starts_with(query),
         }
     }
 }
@@ -477,6 +483,7 @@ struct State {
     active_slots: HighlightSlots,
     window_members: Option<Rc<std::cell::RefCell<HashMap<String, CollectionMember>>>>,
     config: Rc<SelectProps>,
+    folded: Rc<[FilterLabel]>,
     filter: ComboboxFilter,
     changed: Callback<Option<String>>,
     searched: Callback<String>,
@@ -630,10 +637,10 @@ impl State {
                 Ok::<_, glory::ui::Error>(search.to_lowercase())
             })??;
             let mut seen: HashSet<String> = values.iter().cloned().collect();
-            for (option, group_disabled) in self.config.options() {
+            for (index, (option, group_disabled)) in self.config.options().enumerate() {
                 if !option.disabled
                     && !group_disabled
-                    && self.filter.matches(&option.label, &query)
+                    && self.filter.matches(&self.folded[index], &query)
                     && !seen.contains(option.key.as_str())
                 {
                     if values.len() == multiple.maximum {
@@ -1177,6 +1184,11 @@ impl Widget for Combobox {
         ));
         let options = config.clone();
         let filter = self.filter;
+        let folded: Rc<[FilterLabel]> = config
+            .options()
+            .map(|(option, _)| FilterLabel::new(&option.label))
+            .collect();
+        let labels = folded.clone();
         let limit = self.visible_limit;
         let picked = multiple
             .as_ref()
@@ -1193,7 +1205,7 @@ impl Widget for Combobox {
                 if !picked
                     .as_ref()
                     .is_some_and(|set| set.contains(option.key.as_str()))
-                    && (query.is_empty() || filter.matches(&option.label, &query))
+                    && (query.is_empty() || filter.matches(&labels[index], &query))
                 {
                     matches
                         .positions
@@ -1235,6 +1247,7 @@ impl Widget for Combobox {
             active_slots,
             window_members,
             config: config.clone(),
+            folded,
             filter: self.filter,
             changed: Callback::new(self.changed.take()),
             searched: Callback::new(self.searched.take()),
