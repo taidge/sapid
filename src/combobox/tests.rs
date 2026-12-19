@@ -900,3 +900,13 @@ fn refusing_a_chosen_key_does_not_emit_an_extra_clear_when_local_search_accepts_
     );
 }
 mod advanced;
+
+#[test]
+fn filtered_positions_use_fixed_declarations_and_skip_hidden_rows() {
+    let declarations =
+        std::collections::HashMap::from([("a".into(), 0), ("b".into(), 1), ("c".into(), 2)]);
+    let matches = super::Matches { rows: vec![0, 2] };
+    assert_eq!(matches.position(&declarations, "c"), Some(1));
+    assert_eq!(matches.position(&declarations, "b"), None);
+    assert_eq!(matches.position(&declarations, "missing"), None);
+}

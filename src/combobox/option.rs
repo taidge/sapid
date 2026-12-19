@@ -132,9 +132,10 @@ pub(super) fn mount_option(
                 STYLE_RECOMPUTATIONS.with(|count| count.set(count.get() + 1));
                 let mut value = base.clone();
                 if let Some(window) = styled.window {
-                    let index = styled
-                        .matches
-                        .with(|m| m.positions.get(&styled_key).copied().unwrap_or_default());
+                    let index = styled.matches.with(|m| {
+                        m.position(&styled.declarations, &styled_key)
+                            .unwrap_or_default()
+                    });
                     value = value
                         .position(glory::style::Position::Absolute)
                         .left(Length::Px(0.))
