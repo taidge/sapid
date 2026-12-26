@@ -75,9 +75,10 @@ and Owner retirement revoke pending work. No visited-color cache is retained.
 
 `color_input(key)` has one String source and aligns its finite editor contract
 with Mantine's hex, hexa, rgb, rgba, hsl and hsla formats. It preserves incomplete
-and invalid drafts while editing and links a parse error to the real single-line
-TextField. By default `.fix_on_blur(true)` restores the last valid value on blur or Enter;
-it can be disabled explicitly. Empty text stays empty. `.on_validation` reports
+and invalid drafts while editing. The parse error linked to the single-line
+TextField includes an example in the configured format. By default,
+`.fix_on_blur(true)` restores the last valid value on blur or Enter. This can
+be disabled explicitly. Empty text stays empty. `.on_validation` reports
 Empty, Valid(RGBA8) or Invalid(ColorError), while
 business changes remain proposals through `.on_value_change`. Field naming,
 descriptions, required/readonly/disabled state and successful-control name belong

@@ -290,6 +290,49 @@ fn invalid_program_source_keeps_accepted_tree_and_later_recovers_without_callbac
     assert_eq!(slider(&app, "Hue"), hue);
 }
 #[test]
+fn color_input_error_suggests_a_value_accepted_by_the_configured_format() {
+    for format in [
+        ColorFormat::Rgba,
+        ColorFormat::Hsla,
+        ColorFormat::Rgb,
+        ColorFormat::Hsl,
+        ColorFormat::Hex,
+        ColorFormat::Hexa,
+    ] {
+        let app = App::memory();
+        app.mount(
+            color_input("format-guidance")
+                .format(format)
+                .show_picker(false)
+                .default_value("invalid"),
+        )
+        .unwrap();
+        let editor = nodes(&app, "sapid-color-editor")[0];
+        let error = nodes(&app, "sapid-color-validation")[0];
+        assert!(metadata(&app, editor).invalid);
+        assert_eq!(
+            metadata(&app, editor).error_message,
+            metadata(&app, error).id
+        );
+        let message = {
+            let tree = app.tree();
+            let text = tree.node(error).unwrap().children[0];
+            let Props::Text(text) = tree.node(text).unwrap().descriptor.view().props else {
+                panic!("missing color validation text")
+            };
+            text.content.clone()
+        };
+        let Some(example) = message.strip_prefix("Enter a color such as ") else {
+            panic!("{format:?} received misleading guidance: {message}")
+        };
+        assert!(sapid::parse_color(example, format).is_ok(), "{message}");
+        edit(&app, editor, example);
+        assert!(!metadata(&app, editor).invalid);
+        assert!(metadata(&app, error).hidden);
+    }
+}
+
+#[test]
 fn malformed_hex_remains_editable_and_error_link_recovers_with_same_input_identity() {
     let app = App::memory();
     app.mount(color_input("draft").default_value("#g")).unwrap();

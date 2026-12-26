@@ -47,7 +47,7 @@ impl std::fmt::Display for ColorError {
             Self::NonFinite => "color coordinates must be finite",
             Self::HueOutOfRange => "hue requires 0..=360 degrees",
             Self::UnitOutOfRange => "saturation, value and alpha require 0..=1",
-            Self::InvalidHex => "color requires #rgb, #rgba, #rrggbb or #rrggbbaa",
+            Self::InvalidHex => "color does not match the expected format",
         })
     }
 }
