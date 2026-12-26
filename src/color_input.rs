@@ -439,14 +439,17 @@ impl Widget for ColorInput {
         let invalid = self.invalid.clone();
         let error =
             scope.bond(move || invalid.get() || matches!(status.get(), ColorValidity::Invalid(_)));
-        let last_valid = scope.cage(control.source.get());
-        let remember = last_valid;
-        let watch = control.source.clone();
+        // Picker coordinates always exist, even when the editor has no color.
+        // Keep the accepted swatch and the text restored on blur together.
+        let last_valid = scope.cage((accepted.get_untracked(), None));
         scope.effect(move || {
-            let value = watch.get();
-            if value.is_empty() || parse_color(&value, format).is_ok() {
-                remember.revise(|old| *old = value);
-            }
+            let color = match status.get() {
+                ColorValidity::Empty => None,
+                ColorValidity::Valid(color) => Some(color),
+                ColorValidity::Invalid(_) => return,
+            };
+            let value = accepted.get();
+            last_valid.revise(|old| *old = (value, color));
         });
         let can_load = self.loading.is_reactive() || self.loading.get();
         let has_left = self.preview
@@ -549,7 +552,7 @@ impl Widget for ColorInput {
         let weak = scope.downgrade();
         let finish = Rc::new(move |value: String| {
             if fix_on_blur && !value.is_empty() && parse_color(&value, format).is_err() {
-                let restored = last_valid.get();
+                let restored = last_valid.with(|(text, _)| text.clone());
                 if let Err(error) = fixing.accept(&restored) {
                     if let Some(scope) = weak.upgrade() {
                         scope.report_error(error);
@@ -774,9 +777,7 @@ impl Widget for ColorInput {
                             )
                             .name(label)
                             .interactive(true)
-                            .pressed(palette.map(move |value| {
-                                value.to_rgba().is_ok_and(|value| value == color)
-                            }))
+                            .pressed(last_valid.map(move |(_, selected)| *selected == Some(color)))
                             .on_press(move || {
                                 let result = (|| -> Result {
                                     if !owner.is_alive() || !available.try_get()? {
