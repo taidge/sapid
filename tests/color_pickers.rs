@@ -915,6 +915,32 @@ fn blur_correction_respects_opt_out_composition_and_current_unavailable_state() 
 }
 
 #[test]
+fn controlled_color_input_keeps_the_selected_translucent_swatch_pressed() {
+    for format in [ColorFormat::Rgba, ColorFormat::Hsla] {
+        let app = App::memory();
+        let source = app.scope().cage(String::new());
+        app.mount(
+            color_input("translucent")
+                .format(format)
+                .show_picker(false)
+                .swatches(["#228be601"])
+                .default_open(true)
+                .value(source)
+                .on_value_change(move |v| source.revise(|old| *old = v)),
+        )
+        .unwrap();
+        let swatch = nodes(&app, "sapid-color-picker-swatch")[0];
+        app.dispatch(swatch, Event::Activate).unwrap();
+        app.flush().unwrap();
+        assert_eq!(
+            sapid::parse_color(&source.get(), format),
+            Ok(Color(34, 139, 230, 1))
+        );
+        assert_eq!(metadata(&app, swatch).pressed, Some(true));
+    }
+}
+
+#[test]
 fn swatches_only_input_accepts_controlled_popup_state_and_proposes_selection_and_close() {
     let app = App::memory();
     let opened = app.scope().cage(true);

@@ -109,7 +109,10 @@ Focusing the editor opens the shared Popover anchored to that same input. The
 compact inset color preview also opens it, including after closing while the
 editor retains focus. The layer retains the established dismissal and
 focus-restoration rules. Palette changes emit the selected `ColorFormat` and
-intentionally quantize channels to RGBA8. An invalid draft leaves the
+intentionally quantize channels to RGBA8. RGB and HSL text preserve all three
+8-bit color channels. RGBA and HSLA also preserve every opacity byte, using
+a third decimal place when two would change the accepted opacity.
+An invalid draft leaves the
 palette at its last valid color. Active composition or readonly/disabled state
 blocks palette changes. Controlled `.open` uses `.on_open_change` proposals.
 
