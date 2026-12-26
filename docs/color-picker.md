@@ -22,8 +22,9 @@ has focus. It becomes unavailable with the field and is hidden/disabled when
 left-side loading replaces that slot. A text-only configuration keeps its preview
 passive. Selection-based closing proposes the open change once, returns focus
 to the editor after accepted closure and preserves the editor identity.
-Preset buttons expose pressed state from the accepted color; a refused proposal
-cannot change that selection marker. Controlled invalid-draft correction emits
+Preset buttons expose pressed state from the last accepted color. An empty
+editor has no selected preset. Incomplete drafts and refused proposals preserve
+the previous selection. Controlled invalid-draft correction emits
 the restored value proposal before the terminal commit callback.
 
 `color_picker(key)` edits one finite `Hsva` value. A layered continuous saturation /

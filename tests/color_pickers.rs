@@ -958,6 +958,42 @@ fn blur_correction_respects_opt_out_composition_and_current_unavailable_state() 
 }
 
 #[test]
+fn empty_color_input_does_not_select_a_fallback_or_stale_swatch() {
+    let app = App::memory();
+    let source = app.scope().cage(String::new());
+    app.mount(
+        color_input("empty-selection")
+            .show_picker(false)
+            .swatches(["#ff0000", "#228be6"])
+            .default_open(true)
+            .value(source)
+            .on_value_change(move |value| source.revise(|old| *old = value)),
+    )
+    .unwrap();
+    let swatches = nodes(&app, "sapid-color-picker-swatch");
+    let selected = || {
+        swatches
+            .iter()
+            .filter(|id| metadata(&app, **id).pressed == Some(true))
+            .count()
+    };
+    let editor = nodes(&app, "sapid-color-editor")[0];
+    assert_eq!(selected(), 0, "an empty source has no accepted color");
+    edit(&app, editor, "#228be6");
+    assert_eq!(selected(), 1);
+    edit(&app, editor, "#2");
+    assert_eq!(
+        selected(),
+        1,
+        "an incomplete draft keeps the last valid palette"
+    );
+    edit(&app, editor, "");
+    assert_eq!(selected(), 0, "clearing the editor clears the selection");
+    edit(&app, editor, "#ff0000");
+    assert_eq!(selected(), 1);
+}
+
+#[test]
 fn controlled_color_input_keeps_the_selected_translucent_swatch_pressed() {
     for format in [ColorFormat::Rgba, ColorFormat::Hsla] {
         let app = App::memory();
