@@ -1,4 +1,4 @@
-//! Editable hexadecimal color drafts with the shared Popover/ColorPicker.
+//! Editable color drafts with the shared Popover/ColorPicker.
 use crate::{
     appearance::{Common, observe},
     color_model::{ColorFormat, Hsva, format_color, parse_color, parse_hex_color},
@@ -430,7 +430,10 @@ impl Widget for ColorInput {
         let active = enabled.clone();
         let picker_enabled = scope.bond(move || active.get() && !read.get() && !composing.get());
         let parse_message = scope.bond(move || match status.get() {
-            ColorValidity::Invalid(error) => error.to_string(),
+            ColorValidity::Invalid(_) => {
+                let example = format_color(glory::style::Color(255, 0, 0, 128), format);
+                format!("Enter a color such as {example}")
+            }
             _ => String::new(),
         });
         let invalid = self.invalid.clone();
