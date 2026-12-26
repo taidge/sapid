@@ -67,10 +67,13 @@ fn draft(value: &str) -> Result {
 // Re-decoding that echo would round hue/alpha and look like an external write
 // to the shared Slider controller, cancelling an otherwise accepted drag.
 fn picker_coordinates(color: glory::style::Color, format: ColorFormat, previous: Hsva) -> Hsva {
-    let encoded = previous
-        .to_rgba()
-        .ok()
-        .and_then(|color| parse_color(&format_color(color, format), format).ok());
+    // All supported formats preserve the visible RGBA8 channels.
+    let encoded = previous.to_rgba().ok().map(|mut value| {
+        if !format.alpha() {
+            value.3 = 255;
+        }
+        value
+    });
     if encoded == Some(color) {
         return previous;
     }
