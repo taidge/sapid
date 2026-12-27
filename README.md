@@ -33,18 +33,18 @@ Try the focused [Markdown example](examples/markdown/README.md).
 - **Documented capabilities.** Each catalog item records implementation scope,
   tests and host boundaries instead of promising uniform platform support.
 
-> **This branch targets Glory 0.14.0 and compatible 0.14 patches.**
+> **Sapid 0.14.0 targets Glory 0.14.2 and compatible 0.14 patches.**
 > Rust **1.99+** is required. For source development, keep `sapid`, `glory`,
 > `apace`, `takia` and `wingy` as sibling repositories. See [development versions](docs/development-versions.md).
 
 ## Start building
 
-To use the development version with Glory 0.14 from a sibling checkout, add:
+Add Sapid and Glory to your Cargo.toml.
 
 ```toml
 [dependencies]
-sapid = { path = "../sapid" }
-glory = { version = "0.14.0", default-features = false }
+sapid = "0.14.0"
+glory = { version = "0.14.2", default-features = false }
 ```
 
 To test edits to a sibling Glory checkout, set
