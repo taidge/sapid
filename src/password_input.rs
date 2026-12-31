@@ -224,6 +224,12 @@ impl Widget for PasswordInput {
             .right_section(
                 glory::ui::view()
                     .class("sapid-password-visibility")
+                    .style(
+                        Style::new()
+                            .display(Display::Flex)
+                            .align(Align::Center)
+                            .justify(Justify::Center),
+                    )
                     .semantics(scope.bond(move || {
                         crate::composite::metadata(glory::render::Semantics {
                             hidden: !enabled.get()

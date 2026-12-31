@@ -76,6 +76,11 @@ fn four_themes_and_five_sizes_keep_eye_inset_painted_and_preserve_native_selecti
                 .unwrap();
             let input = bounds(app, editor);
             let eye = bounds(app, toggle);
+            let frame = bounds(app, nodes(app, "sapid-text-field-editor")[0]);
+            assert!(
+                (input.width - frame.width).abs() < 0.2,
+                "{input:?} in {frame:?}"
+            );
             assert!(eye.width > 0. && eye.width < input.height && eye.height < input.height);
             assert!(eye.x >= input.x && eye.x + eye.width <= input.x + input.width + 0.2);
             assert!((eye.y + eye.height / 2. - input.y - input.height / 2.).abs() < 0.3);

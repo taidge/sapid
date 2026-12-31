@@ -434,7 +434,13 @@ impl Widget for TextField {
             };
             let mut editor = glory::ui::view()
                 .class("sapid-text-field-editor")
-                .style(glory::style::Style::new().position(glory::style::Position::Relative))
+                .style(
+                    glory::style::Style::new()
+                        .position(glory::style::Position::Relative)
+                        .display(glory::style::Display::Flex)
+                        .flex_direction(glory::style::FlexDirection::Column)
+                        .align(glory::style::Align::Stretch),
+                )
                 .fill(inner);
             let section_container = |left, width| {
                 section_style(left, width)
