@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
-rust-version = "1.99"
+rust-version = "1.100"
 
 license = "Apache-2.0"
 
@@ -18,8 +18,8 @@ clipboard = ["glory/apace-clipboard"]
 [dependencies]
 sapid = { path = "../..", features = ["json", "code", "dates", "schedule", "files"] }
 glory = { path = "../../../glory/crates/glory", default-features = false, features = ["html", "dsl", "apace-accesskit", "apace-raster"] }
-apace-traits = { path = "../../../apace/crates/traits", version = "=0.6.1", default-features = false }
-apace-dom = { path = "../../../apace/crates/dom", version = "=0.6.1", default-features = false }
+apace-traits = { path = "../../../apace/crates/traits", version = "=0.7.0", default-features = false }
+apace-dom = { path = "../../../apace/crates/dom", version = "=0.7.0", default-features = false }
 
 wingy = { path = "../../../wingy/crates/wingy", version = "=0.32.1", optional = true }
 

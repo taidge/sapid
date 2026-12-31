@@ -147,11 +147,11 @@ jobs:
       - name: Prepare compiler
         run: |
           New-Item -ItemType Directory -Force $env:CARGO_TARGET_DIR,$env:TEMP | Out-Null
-          rustup toolchain install 1.99.0 --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
+          rustup toolchain install 1.100.0 --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
           if ($LASTEXITCODE) { throw 'Compiler installation failed' }
           rustup toolchain install nightly --profile minimal --component rustfmt
           if ($LASTEXITCODE) { throw 'Nightly rustfmt installation failed' }
-          rustup default 1.99.0
+          rustup default 1.100.0
       # Cache helpers follow the workflow revision, including validation of an older release tag.
       - name: Check out workflow-versioned CI support
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

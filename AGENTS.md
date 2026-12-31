@@ -1,6 +1,6 @@
 # Sapid
 
-- The Sapid workspace and Glory 0.14.0 require Rust 1.99 and use
+- The Sapid library and Glory 0.15.0 require Rust 1.99 (native example 1.100) and use
   resolver 3. Keep sapid/glory/apace/takia/wingy as sibling repositories. All
   library and example Cargo.lock files are ignored and prepared locally before
   --locked checks. See docs/development-versions.md and docs/licensing.md.

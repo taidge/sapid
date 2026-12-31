@@ -1,6 +1,6 @@
 # Releases
 
-The Sapid 0.14 development line requires the published Glory 0.14.2 or a compatible 0.14 patch and its coordinated native engines.
+The Sapid 0.15 development line requires the published Glory 0.15.0 or a compatible 0.15 patch and its coordinated native engines.
 Library, example and benchmark locks remain local and ignored; generate and
 validate them without adding them to Git.
 

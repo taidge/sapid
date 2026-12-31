@@ -1,11 +1,11 @@
 {
   "glory": {
     "repository": "glory-rs/glory",
-    "revision": "e323ca57124e5896451e33f37f1dcba3cfe60763"
+    "revision": "21ea7c3323ceb0aba98e3b4e3c2ead9b5b98c2b9"
   },
   "engines": {
-    "apace": "28238e3675f7198c0b2c0f7f7ffbce1fea421f23",
-    "takia": "ffe368928eaa63bfe0daba7d87100099b3dc345d",
+    "apace": "b648c0f7c5a9fb34a2b9b407c65739bf8269debc",
+    "takia": "e00e513add8b7a59cc9e81860f2a8b47d1951acf",
     "wingy": "55caeccb369082453cf121d110b125b1e5386e2c"
   }
 }
