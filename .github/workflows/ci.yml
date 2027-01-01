@@ -92,7 +92,11 @@ jobs:
   widgets:
     needs: scope
     if: needs.scope.outputs.rust == 'true'
-    runs-on: windows-latest
+    runs-on: >-
+      ${{ github.ref == 'refs/heads/main' &&
+          (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
+          vars.WINDOWS_AMD64_RUNNER ||
+          'windows-latest' }}
     timeout-minutes: 120
     outputs:
       acceptance_artifact: ${{ steps.provenance.outputs.artifact_name }}
@@ -295,7 +299,11 @@ jobs:
       needs.scope.result == 'success' && needs.showcase.result == 'success' &&
       (needs.widgets.result == 'success' || (needs.scope.outputs.rust == 'false' && needs.widgets.result == 'skipped')) &&
       (needs.documentation.result == 'success' || (needs.scope.outputs.docs == 'false' && needs.documentation.result == 'skipped'))
-    runs-on: windows-latest
+    runs-on: >-
+      ${{ github.ref == 'refs/heads/main' &&
+          (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
+          vars.WINDOWS_AMD64_RUNNER ||
+          'windows-latest' }}
     timeout-minutes: 15
     concurrency:
       group: sapid-pages-production
